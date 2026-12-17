@@ -7,6 +7,9 @@ package push
 import (
 	"bytes"
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"log/slog"
@@ -25,7 +28,7 @@ type Pusher interface {
 // New builds the configured pusher.
 func New(cfg config.PushConfig, log *slog.Logger) Pusher {
 	if cfg.Driver == "webhook" {
-		return &Webhook{URL: cfg.WebhookURL, Client: &http.Client{Timeout: 10 * time.Second}}
+		return &Webhook{URL: cfg.WebhookURL, Secret: cfg.WebhookSecret, Client: &http.Client{Timeout: 10 * time.Second}}
 	}
 	return &Log{Log: log}
 }
@@ -41,10 +44,23 @@ func (l *Log) Push(ctx context.Context, j store.PushJob) error {
 	return nil
 }
 
+// SignatureHeader carries the HMAC-SHA256 of the request body, as
+// "sha256=<hex>", when the webhook has a secret. Gateways should recompute it
+// with the same secret and reject requests that do not match.
+const SignatureHeader = "X-Moulballon-Signature"
+
 // Webhook POSTs each job as JSON to a gateway URL.
 type Webhook struct {
 	URL    string
+	Secret string
 	Client *http.Client
+}
+
+// Sign returns the signature header value for body.
+func Sign(secret string, body []byte) string {
+	m := hmac.New(sha256.New, []byte(secret))
+	m.Write(body)
+	return "sha256=" + hex.EncodeToString(m.Sum(nil))
 }
 
 type webhookDevice struct {
@@ -79,6 +95,9 @@ func (w *Webhook) Push(ctx context.Context, j store.PushJob) error {
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
+	if w.Secret != "" {
+		req.Header.Set(SignatureHeader, Sign(w.Secret, body))
+	}
 	res, err := w.Client.Do(req)
 	if err != nil {
 		return err

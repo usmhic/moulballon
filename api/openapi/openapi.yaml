@@ -4,7 +4,8 @@ info:
   version: 1.0.0
   summary: Find football games, book pitches and build your football community.
   description: |
-    REST API shared by the Moul Ballon web app and mobile apps.
+    REST API used by the Moul Ballon web app, and open to other clients such as
+    mobile apps.
 
     * Authentication: `Authorization: Bearer <accessToken>`. Access tokens are
       short-lived JWTs; renew them with `POST /v1/auth/refresh` (refresh tokens

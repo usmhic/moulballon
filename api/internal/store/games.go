@@ -165,7 +165,7 @@ func (s *Store) CreateGame(ctx context.Context, n NewGame) (uuid.UUID, error) {
 			n.OrganizerID, n.Title, n.Description, n.StartsAt, n.DurationMinutes, n.Format, n.SkillLevel, n.MaxPlayers,
 			n.CityID, n.VenueID, n.BookingID, n.LocationName, n.Lat, n.Lng, n.Visibility, n.GroupID, n.ScheduleID,
 			n.PricePerPlayerCents).Scan(&id)
-		if mapErr(err) == ErrNotFound {
+		if errors.Is(mapErr(err), ErrNotFound) {
 			return ErrAlreadyJoined
 		}
 		if isFKViolation(err) {

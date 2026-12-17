@@ -1,6 +1,6 @@
 // Package seed loads demo data for local development: a venue owner with
 // three venues in Tangier, a handful of players, public games and a group.
-// Every account uses the password "moulballon". Venue names are fictional.
+// Every account uses the password "demo-password". Venue names are fictional.
 package seed
 
 import (
@@ -17,7 +17,7 @@ import (
 )
 
 // Password is the password of every demo account.
-const Password = "moulballon"
+const Password = "demo-password"
 
 type demoUser struct {
 	email, name, role, skill string
@@ -35,27 +35,33 @@ var users = []demoUser{
 }
 
 type demoVenue struct {
-	name, address string
-	lat, lng      float64
-	amenities     []string
-	pitches       []store.PitchInput
+	name, address, description string
+	lat, lng                   float64
+	amenities                  []string
+	pitches                    []store.PitchInput
 }
 
 var venues = []demoVenue{
-	{"Corniche Five Arena", "Avenue Mohammed VI, Malabata, Tanger", 35.7766, -5.7765,
+	{"Corniche Five Arena", "Avenue Mohammed VI, Malabata, Tanger",
+		"Trois terrains synthétiques éclairés face à la baie, avec vestiaires, douches et un café pour l'après-match.",
+		35.7766, -5.7765,
 		[]string{"parking", "showers", "changing_rooms", "lighting", "cafe"},
 		[]store.PitchInput{
 			{Name: "Terrain A", Format: "5v5", Surface: "artificial_turf", Lit: true, PricePerHourCents: 30000, SlotMinutes: 60},
 			{Name: "Terrain B", Format: "5v5", Surface: "artificial_turf", Lit: true, PricePerHourCents: 30000, SlotMinutes: 60},
 			{Name: "Grand terrain", Format: "7v7", Surface: "artificial_turf", Lit: true, PricePerHourCents: 50000, SlotMinutes: 90},
 		}},
-	{"Boukhalef Sport Park", "Route de l'aéroport, Boukhalef, Tanger", 35.7345, -5.8930,
+	{"Boukhalef Sport Park", "Route de l'aéroport, Boukhalef, Tanger",
+		"Un terrain à 6 et un grand terrain en gazon naturel pour les matchs à 11. Location de ballons et de chasubles sur place.",
+		35.7345, -5.8930,
 		[]string{"parking", "lighting", "equipment_rental", "prayer_room"},
 		[]store.PitchInput{
 			{Name: "Pitch 1", Format: "6v6", Surface: "artificial_turf", Lit: true, PricePerHourCents: 35000, SlotMinutes: 60},
 			{Name: "Stadium", Format: "11v11", Surface: "natural_grass", Lit: true, PricePerHourCents: 120000, SlotMinutes: 90},
 		}},
-	{"Mesnana Indoor Futsal", "Quartier Mesnana, Tanger", 35.7560, -5.8560,
+	{"Mesnana Indoor Futsal", "Quartier Mesnana, Tanger",
+		"Salle de futsal couverte, idéale les jours de pluie. Wi-Fi et trousse de secours sur place.",
+		35.7560, -5.8560,
 		[]string{"changing_rooms", "showers", "wifi", "first_aid"},
 		[]store.PitchInput{
 			{Name: "Salle 1", Format: "5v5", Surface: "futsal_court", Covered: true, Lit: true, PricePerHourCents: 40000, SlotMinutes: 60},
@@ -103,18 +109,21 @@ func Run(ctx context.Context, st *store.Store, log *slog.Logger) error {
 		everyDay[wd] = domain.DayHours{Opens: 9 * 60, Closes: 24 * 60}
 	}
 	var venueIDs []uuid.UUID
+	var pitches []domain.Pitch
 	for _, v := range venues {
 		created, err := st.CreateVenue(ctx, owner, store.VenueInput{
 			Name: v.name, Address: v.address, CityID: city, Lat: v.lat, Lng: v.lng, Amenities: v.amenities,
-			Description: "Demo venue created by `moulballon seed`.",
+			Description: v.description,
 		})
 		if err != nil {
 			return err
 		}
 		for _, pi := range v.pitches {
-			if _, err := st.CreatePitch(ctx, created.ID, pi); err != nil {
+			pitch, err := st.CreatePitch(ctx, created.ID, pi)
+			if err != nil {
 				return err
 			}
+			pitches = append(pitches, pitch)
 		}
 		if err := st.SetOpeningHours(ctx, created.ID, everyDay); err != nil {
 			return err
@@ -160,7 +169,26 @@ func Run(ctx context.Context, st *store.Store, log *slog.Logger) error {
 		}
 	}
 
-	group, err := st.CreateGroup(ctx, ids[2], "Les Lions de Tanger", "Weekly game between friends since 2019.", &city)
+	// A few cash bookings, so the owner's dashboard has something to show. They
+	// start at 19:00 or 20:00, leaving the late slots free for the browser tests.
+	for _, b := range []struct{ pitch, user, days, hour int }{
+		{0, 2, -2, 19}, {1, 5, -1, 20}, {3, 6, -1, 19}, {0, 3, 1, 19}, {5, 4, 2, 20}, {1, 2, 3, 19},
+	} {
+		p := pitches[b.pitch]
+		start := at(b.days, b.hour)
+		status := domain.BookingConfirmed
+		if b.days < 0 {
+			status = domain.BookingCompleted
+		}
+		if _, err := st.CreateBooking(ctx, store.NewBooking{
+			PitchID: p.ID, BookerID: ids[b.user], StartsAt: start, EndsAt: start.Add(time.Duration(p.SlotMinutes) * time.Minute),
+			Status: status, PaymentMethod: "cash", PriceCents: p.PricePerHourCents * p.SlotMinutes / 60,
+		}); err != nil {
+			return err
+		}
+	}
+
+	group, err := st.CreateGroup(ctx, ids[2], "Les Lions de Tanger", "Le match de la semaine entre amis, depuis 2019.", &city)
 	if err != nil {
 		return err
 	}
@@ -170,7 +198,7 @@ func Run(ctx context.Context, st *store.Store, log *slog.Logger) error {
 		}
 	}
 	if _, err := st.CreateSchedule(ctx, domain.Schedule{
-		GroupID: group.ID, CreatedBy: ids[2], Title: "Thursday night football", Weekday: int(time.Thursday),
+		GroupID: group.ID, CreatedBy: ids[2], Title: "Le foot du jeudi soir", Weekday: int(time.Thursday),
 		StartMinute: 21 * 60, DurationMinutes: 60, Format: "5v5", SkillLevel: "any", MaxPlayers: 10,
 		VenueID: &venueIDs[0], LocationName: venues[0].name, Lat: venues[0].lat, Lng: venues[0].lng, CityID: city,
 	}); err != nil {

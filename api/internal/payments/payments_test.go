@@ -3,6 +3,7 @@ package payments
 import (
 	"crypto/sha512"
 	"encoding/base64"
+	"errors"
 	"net/url"
 	"strings"
 	"testing"
@@ -57,7 +58,7 @@ func TestCMICheckoutAndCallback(t *testing.T) {
 	}
 
 	values.Set("amount", "1.00") // tampered
-	if _, err := c.VerifyCallback(values); err != ErrBadSignature {
+	if _, err := c.VerifyCallback(values); !errors.Is(err, ErrBadSignature) {
 		t.Fatal("tampered callback accepted")
 	}
 	declined := map[string]string{"oid": "MB1", "ProcReturnCode": "05", "Response": "Declined"}

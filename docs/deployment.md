@@ -1,0 +1,160 @@
+# Deployment
+
+Moul Ballon runs as two containers next to a PostgreSQL 18 database:
+
+- **api**: the Go server. It also runs the background jobs unless you start a
+  separate worker.
+- **web**: the SvelteKit server that renders the site and talks to the API.
+
+Both must be reachable from the internet. Players' browsers load the site from
+the web app, and also reach the API directly for venue photos, card payment
+pages and the payment provider's callbacks.
+
+## Images
+
+Each version tag (`v0.1.0`, …) publishes multi-platform images (amd64 and
+arm64) to the GitHub Container Registry:
+
+```text
+ghcr.io/usmhic/moulballon-api:<version>
+ghcr.io/usmhic/moulballon-web:<version>
+```
+
+To build them yourself, run `make docker` or `docker compose build`.
+
+## With Docker Compose
+
+The [`docker-compose.yml`](../docker-compose.yml) at the root is a complete
+stack and a good starting point for a single server.
+
+1. Copy `.env.example` to `.env` and change at least:
+   - `POSTGRES_PASSWORD` and `JWT_SECRET`, to long random values
+     (`openssl rand -hex 32`).
+   - `APP_ENV=production`.
+   - `PUBLIC_URL` and `WEB_URL`, to the public addresses of the API and the
+     site, e.g. `https://api.example.com` and `https://example.com`.
+   - The payment, mail and push settings you need. See
+     [configuration](configuration.md).
+2. Point `API_IMAGE` and `WEB_IMAGE` at the published images, or build them on
+   the server.
+3. Start it:
+
+   ```sh
+   docker compose up -d db api web
+   ```
+
+Leave out the `seed` service in production: it loads demo accounts with a
+public password, and refuses to run when `APP_ENV=production` anyway.
+
+The database port is not published. Only `docker-compose.dev.yml` publishes
+it, on `127.0.0.1`, for local development.
+
+## Database and migrations
+
+Migrations are embedded in the API binary. Either set `MIGRATE_ON_START=true`
+(the compose file does), or run them yourself before starting a new version:
+
+```sh
+docker compose run --rm api migrate up
+docker compose run --rm api migrate status
+```
+
+Migrations only move forward between releases. `migrate down` exists for
+development; read the migration before using it on real data.
+
+The database needs the `citext`, `cube`, `earthdistance`, `btree_gist` and
+`pg_trgm` extensions. The first migration creates them, so the database user
+needs permission to do so the first time, or an administrator creates them
+beforehand. Managed PostgreSQL services usually offer all five.
+
+## Health checks
+
+| Path       | Service | Meaning                                                   |
+| ---------- | ------- | --------------------------------------------------------- |
+| `/healthz` | api     | The process is up. Use it for liveness.                   |
+| `/readyz`  | api     | The process can reach the database. Use it for readiness. |
+| `/healthz` | web     | The web server is up.                                     |
+
+The images' own `HEALTHCHECK` uses `/healthz`. The API stops gracefully on
+`SIGTERM`, finishing requests in flight.
+
+## Behind a reverse proxy
+
+Put a reverse proxy such as nginx, Caddy or Traefik in front of both services
+to terminate HTTPS. Three things need care.
+
+**Upload size.** Venue photos and avatars can be up to 5 MB. Allow at least
+10 MB request bodies on both hosts (`client_max_body_size 10m;` in nginx). The
+web image already sets `BODY_SIZE_LIMIT=10M` for the same reason.
+
+**Visitor addresses on the web app.** The web app needs the visitor's address
+to pass it on to the API, which uses it to limit sign-in attempts. Behind one
+proxy that appends to `X-Forwarded-For`, set on the web service:
+
+```sh
+ADDRESS_HEADER=X-Forwarded-For
+XFF_DEPTH=1
+```
+
+**Visitor addresses on the API.** With `TRUST_PROXY=true`, the API takes the
+first `X-Forwarded-For` entry as the visitor's address. That entry must come
+from your own servers, never from the visitor, or anyone could pick their own
+address and get around the sign-in limit. The web app replaces the header on
+the requests it sends. For requests that come straight from the internet, make
+the proxy replace it too, rather than append to it:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    client_max_body_size 10m;
+}
+```
+
+If the API is reachable without going through such a proxy, leave
+`TRUST_PROXY` off. The sign-in limit then counts all visitors of the web app
+together, which is safe but stricter.
+
+## Media storage
+
+By default, uploaded photos are stored on disk at `STORAGE_LOCAL_DIR` (the
+`media` volume in compose) and served by the API under `/media/`. This needs a
+single API instance and a backed-up volume.
+
+For several instances, or to serve photos from a CDN, set `STORAGE_DRIVER=s3`
+with any S3-compatible store (AWS S3, Cloudflare R2, MinIO, …) and a publicly
+readable bucket. See [configuration](configuration.md#photo-storage).
+
+## Running the worker separately
+
+The API runs the background jobs (payment expiry, reminders, pushes, …) in the
+same process by default. The jobs are written so that several instances can
+run them at once without doing the same work twice. To keep them apart from web traffic,
+set `WORKER_ENABLED=false` on the API and run one more container with the same
+image and settings:
+
+```sh
+moulballon worker
+```
+
+## Backups
+
+Back up the database regularly, for example with
+`docker compose exec db pg_dump -U moulballon -Fc moulballon > moulballon.dump`,
+and the media volume or bucket. Restore with `pg_restore` into an empty
+database of the same major PostgreSQL version.
+
+## Before going live
+
+- `APP_ENV=production`. This refuses the sandbox payment provider and the demo
+  seed.
+- Strong `JWT_SECRET` and database password, kept out of the repository.
+- HTTPS on both hosts, with `PUBLIC_URL`, `WEB_URL` and the web app's `ORIGIN`
+  set to the `https://` addresses.
+- Real SMTP settings, so password reset mails reach players.
+- `PAYMENT_PROVIDER=none` (cash at the venue), or `cmi` with your merchant settings. See
+  [payments](payments.md).
+- Map tiles: the default style uses [OpenFreeMap](https://openfreemap.org).
+  Set `MAP_STYLE_URL` to use another provider.

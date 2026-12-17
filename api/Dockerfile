@@ -1,0 +1,31 @@
+# syntax=docker/dockerfile:1
+
+# Build the API as a static binary, cross-compiling for the target platform.
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY . .
+ARG VERSION=dev
+ARG TARGETOS TARGETARCH
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" \
+    -o /out/moulballon ./cmd/moulballon
+
+# Minimal runtime: the binary and an unprivileged user. Alpine already ships the
+# CA bundle (SMTP, S3, payment gateway); migrations and zoneinfo are embedded.
+FROM alpine:3.23
+RUN addgroup -S moulballon && adduser -S -G moulballon -H moulballon \
+    && mkdir -p /data/media && chown -R moulballon:moulballon /data
+COPY --from=build /out/moulballon /usr/local/bin/moulballon
+USER moulballon
+ENV APP_ENV=production \
+    HTTP_ADDR=:8080 \
+    STORAGE_LOCAL_DIR=/data/media \
+    LOG_FORMAT=json
+VOLUME ["/data/media"]
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
+    CMD ["moulballon", "healthcheck"]
+ENTRYPOINT ["moulballon"]
+CMD ["serve"]

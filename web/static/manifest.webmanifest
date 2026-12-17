@@ -1,11 +1,13 @@
 {
-	"name": "Moul Ballon",
-	"short_name": "Moul Ballon",
-	"description": "Find a game, book a pitch, play football.",
-	"start_url": "/",
-	"scope": "/",
-	"display": "standalone",
-	"background_color": "#f6f8f6",
-	"theme_color": "#0f7a3d",
-	"icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "name": "Moul Ballon",
+  "short_name": "Moul Ballon",
+  "description": "Find a game, book a pitch, play football.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f8f6",
+  "theme_color": "#0f7a3d",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
 }

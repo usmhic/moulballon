@@ -1,0 +1,3 @@
+# The web app has its own Prettier setup (see web/).
+web/
+api/openapi/openapi.yaml
