@@ -2,6 +2,7 @@
   import { enhance } from '$app/forms';
   import { page } from '$app/state';
   import type { PageProps } from './$types';
+  import { actionUrl } from '#lib/actions.js';
   import FormMessage from '#lib/components/FormMessage.svelte';
   import Icon from '#lib/components/Icon.svelte';
   import MapView from '#lib/components/MapView.svelte';
@@ -246,7 +247,7 @@
           {#if chosen}
             <form
               method="POST"
-              action="?/book"
+              action={actionUrl(page.url, 'book')}
               use:enhance
               class="flex flex-col gap-3 border-t border-line pt-4"
             >

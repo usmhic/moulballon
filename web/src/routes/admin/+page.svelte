@@ -1,6 +1,8 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
+  import { page } from '$app/state';
   import type { PageProps } from './$types';
+  import { actionUrl } from '#lib/actions.js';
   import FormMessage from '#lib/components/FormMessage.svelte';
   import { cityName, shortDate } from '#lib/format.js';
   import { useI18n } from '#lib/i18n/index.js';
@@ -52,7 +54,12 @@
                 {v.address} · {shortDate(v.createdAt, i18n.locale)}
               </span>
             </span>
-            <form method="POST" action="?/venue" use:enhance class="flex items-center gap-2">
+            <form
+              method="POST"
+              action={actionUrl(page.url, 'venue')}
+              use:enhance
+              class="flex items-center gap-2"
+            >
               <input type="hidden" name="id" value={v.id} />
               <select name="status" class="input w-auto py-1.5" aria-label={i18n.t('owner.status')}>
                 {#each data.statuses as s (s)}<option value={s} selected={s === v.status}>
@@ -82,7 +89,7 @@
             <span class="text-sm {c.active ? 'font-semibold' : 'text-muted'}">
               {cityName(c, i18n.locale)}
             </span>
-            <form method="POST" action="?/city" use:enhance>
+            <form method="POST" action={actionUrl(page.url, 'city')} use:enhance>
               <input type="hidden" name="id" value={c.id} /><input
                 type="hidden"
                 name="active"

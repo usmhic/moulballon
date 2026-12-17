@@ -2,6 +2,7 @@
   import { enhance } from '$app/forms';
   import { page } from '$app/state';
   import type { PageProps } from './$types';
+  import { actionUrl } from '#lib/actions.js';
   import EmptyState from '#lib/components/EmptyState.svelte';
   import Icon, { type IconName } from '#lib/components/Icon.svelte';
   import { dateTime } from '#lib/format.js';
@@ -35,7 +36,7 @@
   <div class="flex items-center justify-between gap-3">
     <h1 class="h1">{i18n.t('notifications.title')}</h1>
     {#if unread}
-      <form method="POST" action="?/readAll" use:enhance>
+      <form method="POST" action={actionUrl(page.url, 'readAll')} use:enhance>
         <button class="btn-ghost">
           <Icon name="check" size={18} />{i18n.t('notifications.readAll')}
         </button>
@@ -49,7 +50,7 @@
       <ul class="card divide-y divide-line overflow-hidden">
         {#each data.page.items as n (n.id)}
           <li>
-            <form method="POST" action="?/open">
+            <form method="POST" action={actionUrl(page.url, 'open')}>
               <input type="hidden" name="id" value={n.readAt ? '' : n.id} />
               <input type="hidden" name="href" value={notificationHref(n, page.data.user?.id)} />
               <button

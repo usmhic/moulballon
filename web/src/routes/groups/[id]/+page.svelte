@@ -2,6 +2,7 @@
   import { enhance } from '$app/forms';
   import { page } from '$app/state';
   import type { PageProps } from './$types';
+  import { actionUrl } from '#lib/actions.js';
   import Avatar from '#lib/components/Avatar.svelte';
   import EmptyState from '#lib/components/EmptyState.svelte';
   import FieldError from '#lib/components/FieldError.svelte';
@@ -64,7 +65,7 @@
           <Icon name="plus" size={18} />{i18n.t('groups.newGame')}
         </a>
         {#if g.myRole && g.myRole !== 'owner'}
-          <form method="POST" action="?/leave" use:enhance>
+          <form method="POST" action={actionUrl(page.url, 'leave')} use:enhance>
             <button class="btn-ghost">{i18n.t('groups.leave')}</button>
           </form>
         {/if}
@@ -89,7 +90,7 @@
               copied ? 'common.copied' : 'common.copy',
             )}
           </button>
-          <form method="POST" action="?/rotate" use:enhance>
+          <form method="POST" action={actionUrl(page.url, 'rotate')} use:enhance>
             <button class="btn-ghost" title={i18n.t('groups.rotateHint')}>
               <Icon name="repeat" size={18} />{i18n.t('groups.rotate')}
             </button>
@@ -158,12 +159,18 @@
                     name="role"
                     value={m.role === 'admin' ? 'member' : 'admin'}
                   />
-                  <button formaction="?/role" class="btn-ghost px-3 py-1.5 text-xs">
+                  <button
+                    formaction={actionUrl(page.url, 'role')}
+                    class="btn-ghost px-3 py-1.5 text-xs"
+                  >
                     {i18n.t(m.role === 'admin' ? 'groups.demote' : 'groups.promote')}
                   </button>
                 {/if}
                 {#if canRemove(m.role)}
-                  <button formaction="?/remove" class="btn-ghost px-3 py-1.5 text-xs text-red-700">
+                  <button
+                    formaction={actionUrl(page.url, 'remove')}
+                    class="btn-ghost px-3 py-1.5 text-xs text-red-700"
+                  >
                     {i18n.t('groups.remove')}
                   </button>
                 {/if}
@@ -181,7 +188,12 @@
               <a class="link" href="/players">{i18n.t('players.title')}</a>
             </p>
           {:else}
-            <form method="POST" action="?/invite" use:enhance class="mt-3 flex flex-wrap gap-2">
+            <form
+              method="POST"
+              action={actionUrl(page.url, 'invite')}
+              use:enhance
+              class="mt-3 flex flex-wrap gap-2"
+            >
               <select
                 name="userId"
                 class="input min-w-0 flex-1"
@@ -225,7 +237,7 @@
                 </span>
               </span>
               {#if data.manager}
-                <form method="POST" action="?/unschedule" use:enhance>
+                <form method="POST" action={actionUrl(page.url, 'unschedule')} use:enhance>
                   <input type="hidden" name="scheduleId" value={sc.id} />
                   <button class="btn-ghost px-2" aria-label={i18n.t('common.delete')}>
                     <Icon name="trash" size={18} />
@@ -239,7 +251,7 @@
       {#if data.manager}
         <form
           method="POST"
-          action="?/schedule"
+          action={actionUrl(page.url, 'schedule')}
           use:enhance
           class="card grid gap-4 p-5 sm:grid-cols-2"
         >
@@ -357,7 +369,12 @@
         </form>
       {/if}
     {:else if data.tab === 'settings' && data.manager}
-      <form method="POST" action="?/update" use:enhance class="card flex flex-col gap-4 p-5">
+      <form
+        method="POST"
+        action={actionUrl(page.url, 'update')}
+        use:enhance
+        class="card flex flex-col gap-4 p-5"
+      >
         <div>
           <label class="label" for="name">{i18n.t('groups.name')}</label>
           <input
@@ -392,7 +409,12 @@
           <h2 class="h2 text-red-700">{i18n.t('groups.delete')}</h2>
           <p class="mt-1 text-sm text-muted">{i18n.t('groups.deleteHint')}</p>
           {#if confirmDelete}
-            <form method="POST" action="?/delete" use:enhance class="mt-3 flex gap-2">
+            <form
+              method="POST"
+              action={actionUrl(page.url, 'delete')}
+              use:enhance
+              class="mt-3 flex gap-2"
+            >
               <button class="btn-danger">{i18n.t('groups.deleteConfirm')}</button>
               <button type="button" class="btn-ghost" onclick={() => (confirmDelete = false)}>
                 {i18n.t('common.back')}

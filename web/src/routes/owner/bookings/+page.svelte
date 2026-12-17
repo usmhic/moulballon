@@ -2,6 +2,7 @@
   import { enhance } from '$app/forms';
   import { page } from '$app/state';
   import type { PageProps } from './$types';
+  import { actionUrl } from '#lib/actions.js';
   import BookingRow from '#lib/components/BookingRow.svelte';
   import EmptyState from '#lib/components/EmptyState.svelte';
   import FormMessage from '#lib/components/FormMessage.svelte';
@@ -81,7 +82,12 @@
         <div class="flex flex-col gap-2">
           <BookingRow booking={b} href="/bookings/{b.id}" showBooker />
           {#if b.status === 'confirmed' && started(b.startsAt)}
-            <form method="POST" action="?/mark" use:enhance class="flex justify-end gap-2">
+            <form
+              method="POST"
+              action={actionUrl(page.url, 'mark')}
+              use:enhance
+              class="flex justify-end gap-2"
+            >
               <input type="hidden" name="id" value={b.id} />
               <button name="status" value="completed" class="btn-secondary px-3 py-1.5 text-xs">
                 <Icon name="check" size={14} />{i18n.t('owner.markCompleted')}

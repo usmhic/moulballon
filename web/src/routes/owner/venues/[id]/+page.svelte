@@ -1,6 +1,8 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
+  import { page } from '$app/state';
   import type { PageProps } from './$types';
+  import { actionUrl } from '#lib/actions.js';
   import FieldError from '#lib/components/FieldError.svelte';
   import FormMessage from '#lib/components/FormMessage.svelte';
   import Icon from '#lib/components/Icon.svelte';
@@ -152,7 +154,7 @@
           {i18n.t('owner.venue.viewPublic')}
         </a>{/if}
       {#if v.status !== 'suspended'}
-        <form method="POST" action="?/status" use:enhance>
+        <form method="POST" action={actionUrl(page.url, 'status')} use:enhance>
           {#if v.status === 'draft'}
             <input type="hidden" name="status" value="published" />
             <button
@@ -215,7 +217,12 @@
 
   <div class="mt-5">
     {#if data.tab === 'details'}
-      <form method="POST" action="?/update" use:enhance={keep} class="card flex flex-col gap-4 p-6">
+      <form
+        method="POST"
+        action={actionUrl(page.url, 'update')}
+        use:enhance={keep}
+        class="card flex flex-col gap-4 p-6"
+      >
         {#if which === 'details'}<FormMessage {form} success={i18n.t('common.saved')} />{/if}
         <VenueFields
           venue={v}
@@ -234,7 +241,7 @@
             {#if editing === p.id}
               <form
                 method="POST"
-                action="?/updatePitch"
+                action={actionUrl(page.url, 'updatePitch')}
                 use:enhance={done}
                 class="flex flex-col gap-3"
               >
@@ -273,7 +280,7 @@
                 >
                   <Icon name="edit" size={16} />{i18n.t('common.edit')}
                 </button>
-                <form method="POST" action="?/deletePitch" use:enhance>
+                <form method="POST" action={actionUrl(page.url, 'deletePitch')} use:enhance>
                   <input type="hidden" name="pitchId" value={p.id} />
                   <button class="btn-ghost px-2 text-red-700" aria-label={i18n.t('common.delete')}>
                     <Icon name="trash" size={18} />
@@ -286,7 +293,7 @@
         {#if adding || v.pitches.length === 0}
           <form
             method="POST"
-            action="?/addPitch"
+            action={actionUrl(page.url, 'addPitch')}
             use:enhance={done}
             class="card flex flex-col gap-3 p-5"
           >
@@ -312,7 +319,12 @@
         {/if}
       </div>
     {:else if data.tab === 'hours'}
-      <form method="POST" action="?/hours" use:enhance={keep} class="card flex flex-col gap-4 p-6">
+      <form
+        method="POST"
+        action={actionUrl(page.url, 'hours')}
+        use:enhance={keep}
+        class="card flex flex-col gap-4 p-6"
+      >
         <p class="text-sm text-muted">{i18n.t('owner.hours.hint')}</p>
         {#if which === 'hours'}<FormMessage {form} success={i18n.t('common.saved')} />{/if}
         <ul class="divide-y divide-line">
@@ -364,7 +376,12 @@
               {#if i === 0}<span class="chip absolute start-2 top-2 bg-white/90">
                   {i18n.t('owner.photos.cover')}
                 </span>{/if}
-              <form method="POST" action="?/deletePhoto" use:enhance class="absolute end-2 top-2">
+              <form
+                method="POST"
+                action={actionUrl(page.url, 'deletePhoto')}
+                use:enhance
+                class="absolute end-2 top-2"
+              >
                 <input type="hidden" name="photoId" value={ph.id} />
                 <button
                   class="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-red-700 shadow"
@@ -379,7 +396,7 @@
         {#if v.photos.length < 12}
           <form
             method="POST"
-            action="?/upload"
+            action={actionUrl(page.url, 'upload')}
             enctype="multipart/form-data"
             use:enhance
             class="mt-5 flex flex-wrap items-center gap-3"
@@ -415,7 +432,7 @@
                     {c.pitchName}{c.reason ? ` · ${c.reason}` : ''}
                   </span>
                 </span>
-                <form method="POST" action="?/deleteClosure" use:enhance>
+                <form method="POST" action={actionUrl(page.url, 'deleteClosure')} use:enhance>
                   <input type="hidden" name="pitchId" value={c.pitchId} /><input
                     type="hidden"
                     name="closureId"
@@ -432,7 +449,7 @@
         {#if v.pitches.length}
           <form
             method="POST"
-            action="?/addClosure"
+            action={actionUrl(page.url, 'addClosure')}
             use:enhance
             class="card grid gap-3 p-5 sm:grid-cols-2"
           >
