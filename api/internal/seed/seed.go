@@ -1,6 +1,6 @@
 // Package seed loads demo data for local development: a venue owner with
 // three venues in Tangier, a handful of players, public games and a group.
-// Every account uses the password "moulballon". Venue names are fictional.
+// Every account uses the password "demo-password". Venue names are fictional.
 package seed
 
 import (
@@ -17,7 +17,7 @@ import (
 )
 
 // Password is the password of every demo account.
-const Password = "moulballon"
+const Password = "demo-password"
 
 type demoUser struct {
 	email, name, role, skill string

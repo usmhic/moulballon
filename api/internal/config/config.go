@@ -1,5 +1,5 @@
 // Package config loads runtime configuration from environment variables.
-// Every variable is documented in docs/environment.md and .env.example.
+// Every variable is documented in docs/configuration.md and api/.env.example.
 package config
 
 import (
@@ -83,7 +83,7 @@ func Load() (Config, error) {
 	c := Config{
 		Env:             e.str("APP_ENV", "development"),
 		HTTPAddr:        e.str("HTTP_ADDR", ":8080"),
-		DatabaseURL:     e.str("DATABASE_URL", "postgres://moulballon:moulballon@localhost:5432/moulballon?sslmode=disable"),
+		DatabaseURL:     e.str("DATABASE_URL", "postgres://moulballon:local-dev-password@localhost:5432/moulballon?sslmode=disable"),
 		JWTSecret:       []byte(e.str("JWT_SECRET", "")),
 		AccessTokenTTL:  e.duration("ACCESS_TOKEN_TTL", 15*time.Minute),
 		RefreshTokenTTL: e.duration("REFRESH_TOKEN_TTL", 30*24*time.Hour),
