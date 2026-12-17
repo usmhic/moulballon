@@ -203,7 +203,7 @@
                 href={linkFor({ date: d })}
                 data-sveltekit-noscroll
                 data-sveltekit-replacestate
-                class="flex min-w-14 flex-col items-center rounded-xl border px-2 py-2 text-xs {d ===
+                class="flex min-w-14 shrink-0 flex-col items-center rounded-xl border px-2.5 py-2 text-xs whitespace-nowrap {d ===
                 data.date
                   ? 'border-pitch-600 bg-pitch-700 text-white'
                   : 'border-line bg-white'}"
