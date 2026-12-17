@@ -1,0 +1,10 @@
+# Lint configuration for the API contract (`npx @redocly/cli lint`).
+extends:
+  - minimal
+rules:
+  no-unused-components: error
+  operation-operationId-unique: error
+  path-parameters-defined: error
+  no-invalid-media-type-examples: error
+  no-server-example.com: off
+  operation-2xx-response: off # payment redirects answer 303

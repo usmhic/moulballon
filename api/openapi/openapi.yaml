@@ -1,0 +1,1885 @@
+openapi: 3.1.0
+info:
+  title: Moul Ballon API
+  version: 1.0.0
+  summary: Find football games, book pitches and build your football community.
+  description: |
+    REST API shared by the Moul Ballon web app and mobile apps.
+
+    * Authentication: `Authorization: Bearer <accessToken>`. Access tokens are
+      short-lived JWTs; renew them with `POST /v1/auth/refresh` (refresh tokens
+      rotate on every use and a reused token revokes the whole session).
+    * Errors always have the shape `{"error": {"code", "message", "fields?"}}`.
+      `code` is stable and meant for programs; `fields` maps invalid fields to
+      message codes (`required`, `invalid`, `too_short`, `too_long`, `out_of_range`).
+    * Times are RFC 3339 in UTC. Money is in cents of MAD (Moroccan dirham).
+    * Lists that can grow are paginated with `limit`/`offset` and return
+      `{"items": [...], "nextOffset": int|null}`.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:8080
+    description: Local development
+tags:
+  - name: auth
+    description: Accounts, sessions and password recovery
+  - name: me
+    description: The signed-in user
+  - name: reference
+    description: Cities and enumerations
+  - name: players
+    description: Player profiles, connections and endorsements
+  - name: venues
+    description: Stadiums, pitches, opening hours and availability
+  - name: bookings
+    description: Pitch bookings and online payment
+  - name: owner
+    description: Venue owner dashboard
+  - name: games
+    description: Pick-up games
+  - name: groups
+    description: Private communities and recurring games
+  - name: notifications
+    description: In-app notifications
+  - name: admin
+    description: Platform administration
+
+security:
+  - bearer: []
+
+paths:
+  /v1/auth/register:
+    post:
+      tags: [auth]
+      operationId: register
+      summary: Register
+      security: []
+      requestBody: { $ref: '#/components/requestBodies/Register' }
+      responses:
+        '201': { $ref: '#/components/responses/Session' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /v1/auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      summary: Login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '401': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /v1/auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refresh
+      summary: Refresh
+      security: []
+      requestBody: { $ref: '#/components/requestBodies/RefreshToken' }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '401': { $ref: '#/components/responses/Error' }
+  /v1/auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      summary: Logout
+      security: []
+      requestBody: { $ref: '#/components/requestBodies/RefreshToken' }
+      responses:
+        '204': { description: Session revoked }
+  /v1/auth/password/forgot:
+    post:
+      tags: [auth]
+      operationId: forgotPassword
+      summary: Forgot password
+      description: Always answers 204 so it cannot reveal whether an account exists.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string }
+      responses:
+        '204': { description: A reset link was e-mailed if the account exists }
+  /v1/auth/password/reset:
+    post:
+      tags: [auth]
+      operationId: resetPassword
+      summary: Reset password
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token: { type: string }
+                password: { type: string, minLength: 8, maxLength: 128 }
+      responses:
+        '204': { description: Password changed; every session is signed out }
+        '422': { $ref: '#/components/responses/Error' }
+
+  /v1/me:
+    get:
+      tags: [me]
+      operationId: getMe
+      summary: Get my account
+      responses:
+        '200': { $ref: '#/components/responses/User' }
+        '401': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [me]
+      operationId: updateMe
+      summary: Update my profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateMe' }
+      responses:
+        '200': { $ref: '#/components/responses/User' }
+        '422': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [me]
+      operationId: deleteMe
+      summary: Delete my account
+      description: Deletes (anonymises) the account. Owners must close their venues first.
+      requestBody: { $ref: '#/components/requestBodies/PasswordConfirm' }
+      responses:
+        '204': { description: Account deleted }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /v1/me/password:
+    post:
+      tags: [me]
+      operationId: changePassword
+      summary: Change password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string }
+                newPassword: { type: string, minLength: 8, maxLength: 128 }
+      responses:
+        '204': { description: Password changed }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /v1/me/avatar:
+    post:
+      tags: [me]
+      operationId: uploadAvatar
+      summary: Upload avatar
+      requestBody: { $ref: '#/components/requestBodies/Image' }
+      responses:
+        '200': { $ref: '#/components/responses/User' }
+        '422': { $ref: '#/components/responses/Error' }
+  /v1/me/games:
+    get:
+      tags: [me]
+      operationId: myGames
+      summary: List my games
+      parameters:
+        - $ref: '#/components/parameters/past'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Games I organise, play in, or that belong to my groups
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GamePage' }
+  /v1/me/bookings:
+    get:
+      tags: [me]
+      operationId: myBookings
+      summary: List my bookings
+      parameters:
+        - $ref: '#/components/parameters/past'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: My bookings
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BookingPage' }
+  /v1/me/groups:
+    get:
+      tags: [me]
+      operationId: myGroups
+      summary: List my groups
+      responses:
+        '200':
+          description: Groups I belong to
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Group' } }
+  /v1/me/invitations:
+    get:
+      tags: [me]
+      operationId: myInvitations
+      summary: List my group invitations
+      responses:
+        '200':
+          description: Pending group invitations addressed to me
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/GroupInvitation' } }
+  /v1/me/devices:
+    post:
+      tags: [me]
+      operationId: registerDevice
+      summary: Register device
+      requestBody: { $ref: '#/components/requestBodies/Device' }
+      responses:
+        '204': { description: Device registered for push notifications }
+    delete:
+      tags: [me]
+      operationId: unregisterDevice
+      summary: Unregister device
+      requestBody: { $ref: '#/components/requestBodies/Device' }
+      responses:
+        '204': { description: Device removed }
+
+  /v1/meta:
+    get:
+      tags: [reference]
+      operationId: meta
+      summary: Get reference enumerations
+      security: []
+      responses:
+        '200':
+          description: Enumerations used across the platform
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Meta' }
+  /v1/cities:
+    get:
+      tags: [reference]
+      operationId: listCities
+      summary: List cities
+      security: []
+      parameters:
+        - name: all
+          in: query
+          description: Include cities that are not open yet.
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: Cities
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/City' } }
+
+  /v1/players:
+    get:
+      tags: [players]
+      operationId: searchPlayers
+      summary: Search players
+      security: [{}, { bearer: [] }]
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: cityId, in: query, schema: { type: string } }
+        - { name: position, in: query, schema: { $ref: '#/components/schemas/Position' } }
+        - { name: skillLevel, in: query, schema: { $ref: '#/components/schemas/SkillLevel' } }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Players
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlayerPage' }
+  /v1/players/{id}:
+    get:
+      tags: [players]
+      operationId: getPlayer
+      summary: Get player
+      security: [{}, { bearer: [] }]
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200':
+          description: Public profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlayerProfile' }
+        '404': { $ref: '#/components/responses/Error' }
+  /v1/players/{id}/endorsements/{skill}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+      - name: skill
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/EndorsementSkill' }
+    put:
+      tags: [players]
+      operationId: endorse
+      summary: Endorse
+      responses:
+        '204': { description: Endorsed (idempotent) }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [players]
+      operationId: unendorse
+      summary: Unendorse
+      responses:
+        '204': { description: Endorsement removed }
+  /v1/connections:
+    get:
+      tags: [players]
+      operationId: listConnections
+      summary: List connections
+      responses:
+        '200':
+          description: Accepted and pending connections
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Connection' } }
+    post:
+      tags: [players]
+      operationId: requestConnection
+      summary: Request connection
+      description: Asks a player to connect. If they already asked you, you are connected at once.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string, format: uuid }
+      responses:
+        '200': { $ref: '#/components/responses/ConnectionState' }
+        '201': { $ref: '#/components/responses/ConnectionState' }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /v1/connections/{id}/accept:
+    post:
+      tags: [players]
+      operationId: acceptConnection
+      summary: Accept connection
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '204': { description: Connected }
+        '404': { $ref: '#/components/responses/Error' }
+  /v1/connections/{id}:
+    delete:
+      tags: [players]
+      operationId: deleteConnection
+      summary: Delete connection
+      description: Removes a connection, declines a request, or cancels one you sent.
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '204': { description: Removed }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /v1/venues:
+    get:
+      tags: [venues]
+      operationId: searchVenues
+      summary: Search venues
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/lat'
+        - $ref: '#/components/parameters/lng'
+        - $ref: '#/components/parameters/radiusKm'
+        - { name: cityId, in: query, schema: { type: string } }
+        - { name: format, in: query, schema: { $ref: '#/components/schemas/Format' } }
+        - { name: q, in: query, schema: { type: string } }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Published venues, nearest first when lat/lng are given
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VenuePage' }
+        '400': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [venues]
+      operationId: createVenue
+      summary: Create venue
+      description: Creates a draft venue (owners only).
+      requestBody: { $ref: '#/components/requestBodies/VenueInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Venue' }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /v1/venues/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      tags: [venues]
+      operationId: getVenue
+      summary: Get venue
+      security: [{}, { bearer: [] }]
+      responses:
+        '200':
+          description: Venue with pitches, photos and opening hours
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VenueDetail' }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [venues]
+      operationId: updateVenue
+      summary: Update venue
+      description: Publishing requires at least one pitch and opening hours.
+      requestBody: { $ref: '#/components/requestBodies/VenueInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Venue' }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /v1/venues/{id}/hours:
+    put:
+      tags: [venues]
+      operationId: setHours
+      summary: Set hours
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [hours]
+              properties:
+                hours: { type: array, maxItems: 7, items: { $ref: '#/components/schemas/OpeningHours' } }
+      responses:
+        '200':
+          description: Weekly opening hours
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/OpeningHours' } }
+        '422': { $ref: '#/components/responses/Error' }
+  /v1/venues/{id}/photos:
+    post:
+      tags: [venues]
+      operationId: uploadPhoto
+      summary: Upload photo
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { $ref: '#/components/requestBodies/Image' }
+      responses:
+        '201':
+          description: Photo added
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Photo' }
+        '422': { $ref: '#/components/responses/Error' }
+  /v1/venues/{id}/photos/{photoId}:
+    delete:
+      tags: [venues]
+      operationId: deletePhoto
+      summary: Delete photo
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - { name: photoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Photo deleted }
+  /v1/venues/{id}/pitches:
+    post:
+      tags: [venues]
+      operationId: createPitch
+      summary: Create pitch
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { $ref: '#/components/requestBodies/PitchInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Pitch' }
+        '422': { $ref: '#/components/responses/Error' }
+  /v1/pitches/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    patch:
+      tags: [venues]
+      operationId: updatePitch
+      summary: Update pitch
+      requestBody: { $ref: '#/components/requestBodies/PitchInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Pitch' }
+        '422': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [venues]
+      operationId: deletePitch
+      summary: Delete pitch
+      description: Deletes the pitch, or deactivates it when it has booking history.
+      responses:
+        '204': { description: Deleted }
+        '409': { $ref: '#/components/responses/Error' }
+  /v1/pitches/{id}/availability:
+    get:
+      tags: [venues]
+      operationId: availability
+      summary: Get pitch availability for a day
+      security: [{}, { bearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - name: date
+          in: query
+          description: Local date (YYYY-MM-DD) in the venue's timezone. Defaults to today.
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Slots of the day
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Availability' }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /v1/pitches/{id}/closures:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      tags: [venues]
+      operationId: listClosures
+      summary: List closures
+      responses:
+        '200':
+          description: Current and future closures
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Closure' } }
+    post:
+      tags: [venues]
+      operationId: createClosure
+      summary: Create closure
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [startsAt, endsAt]
+              properties:
+                startsAt: { type: string, format: date-time }
+                endsAt: { type: string, format: date-time }
+                reason: { type: string, maxLength: 200 }
+      responses:
+        '201':
+          description: Closure created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Closure' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /v1/pitches/{id}/closures/{closureId}:
+    delete:
+      tags: [venues]
+      operationId: deleteClosure
+      summary: Delete closure
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - { name: closureId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Closure removed }
+
+  /v1/bookings:
+    post:
+      tags: [bookings]
+      operationId: createBooking
+      summary: Create booking
+      description: |
+        Cash bookings are confirmed at once. Online bookings are `pending_payment`
+        and hold the slot for 15 minutes while the player pays (see checkout).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pitchId, startsAt]
+              properties:
+                pitchId: { type: string, format: uuid }
+                startsAt: { type: string, format: date-time }
+                durationMinutes: { type: integer, description: Defaults to the pitch slot length; up to 3 slots. }
+                paymentMethod: { $ref: '#/components/schemas/PaymentMethod' }
+                notes: { type: string, maxLength: 500 }
+      responses:
+        '201': { $ref: '#/components/responses/Booking' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /v1/bookings/{id}:
+    get:
+      tags: [bookings]
+      operationId: getBooking
+      summary: Get booking
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { $ref: '#/components/responses/Booking' }
+        '404': { $ref: '#/components/responses/Error' }
+  /v1/bookings/{id}/cancel:
+    post:
+      tags: [bookings]
+      operationId: cancelBooking
+      summary: Cancel booking
+      description: Players may cancel until 2 hours before kickoff; venue owners anytime.
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 200 }
+      responses:
+        '200': { $ref: '#/components/responses/Booking' }
+        '409': { $ref: '#/components/responses/Error' }
+  /v1/bookings/{id}/checkout:
+    post:
+      tags: [bookings]
+      operationId: checkoutBooking
+      summary: Checkout booking
+      description: Returns a signed URL that opens the payment gateway in a browser.
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200':
+          description: Checkout link
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Checkout' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /v1/payments/checkout/{id}:
+    get:
+      tags: [bookings]
+      operationId: checkoutPage
+      summary: Payment checkout page
+      description: HTML page that forwards the payer to the gateway. Opened from the link returned by checkout.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - { name: exp, in: query, required: true, schema: { type: integer } }
+        - { name: sig, in: query, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Checkout page, content: { text/html: { schema: { type: string } } } }
+        '303': { description: Already settled; redirects to the web app }
+        '403': { $ref: '#/components/responses/Error' }
+  /v1/payments/cmi/callback:
+    post:
+      tags: [bookings]
+      operationId: cmiCallback
+      summary: CMI payment callback
+      description: Server-to-server notification from CMI (form-encoded, HASH-verified).
+      security: []
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema: { type: object, additionalProperties: { type: string } }
+      responses:
+        '200': { description: '`ACTION=POSTAUTH` or `FAILURE`', content: { text/plain: { schema: { type: string } } } }
+  /v1/payments/sandbox/complete:
+    post:
+      tags: [bookings]
+      operationId: sandboxComplete
+      summary: Complete a sandbox payment
+      description: Development gateway. Disabled unless PAYMENT_PROVIDER=sandbox.
+      security: []
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema: { type: object, additionalProperties: { type: string } }
+      responses:
+        '303': { description: Redirects to the booking page of the web app }
+        '400': { $ref: '#/components/responses/Error' }
+
+  /v1/owner/summary:
+    get:
+      tags: [owner]
+      operationId: ownerSummary
+      summary: Get owner dashboard summary
+      responses:
+        '200':
+          description: Dashboard counters
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OwnerSummary' }
+  /v1/owner/venues:
+    get:
+      tags: [owner]
+      operationId: ownerVenues
+      summary: Owner venues
+      responses:
+        '200':
+          description: My venues (all statuses)
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Venue' } }
+  /v1/owner/bookings:
+    get:
+      tags: [owner]
+      operationId: ownerBookings
+      summary: Owner bookings
+      parameters:
+        - { name: venueId, in: query, schema: { type: string, format: uuid } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/BookingStatus' } }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Bookings across my venues
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BookingPage' }
+  /v1/owner/bookings/{id}/status:
+    post:
+      tags: [owner]
+      operationId: ownerSetBookingStatus
+      summary: Record what happened to a booking
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [completed, no_show] }
+      responses:
+        '200': { $ref: '#/components/responses/Booking' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /v1/games:
+    get:
+      tags: [games]
+      operationId: searchGames
+      summary: Search games
+      security: [{}, { bearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/lat'
+        - $ref: '#/components/parameters/lng'
+        - $ref: '#/components/parameters/radiusKm'
+        - { name: cityId, in: query, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: format, in: query, schema: { $ref: '#/components/schemas/Format' } }
+        - { name: skillLevel, in: query, schema: { $ref: '#/components/schemas/SkillLevel' } }
+        - { name: hideFull, in: query, schema: { type: boolean } }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Upcoming public games
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GamePage' }
+    post:
+      tags: [games]
+      operationId: createGame
+      summary: Create game
+      description: |
+        The location comes from `bookingId` (time and venue are taken from the
+        booking), from `venueId`, or from `lat`/`lng`/`cityId`/`locationName`.
+      requestBody: { $ref: '#/components/requestBodies/GameInput' }
+      responses:
+        '201': { $ref: '#/components/responses/GameDetail' }
+        '422': { $ref: '#/components/responses/Error' }
+  /v1/games/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      tags: [games]
+      operationId: getGame
+      summary: Get game
+      security: [{}, { bearer: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/GameDetail' }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [games]
+      operationId: updateGame
+      summary: Update game
+      requestBody: { $ref: '#/components/requestBodies/GameInput' }
+      responses:
+        '200': { $ref: '#/components/responses/GameDetail' }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /v1/games/{id}/cancel:
+    post:
+      tags: [games]
+      operationId: cancelGame
+      summary: Cancel game
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '204': { description: Cancelled; participants are notified }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /v1/games/{id}/join:
+    post:
+      tags: [games]
+      operationId: joinGame
+      summary: Join game
+      description: Joins the game, or its waitlist when it is full.
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { $ref: '#/components/responses/GameDetail' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /v1/games/{id}/leave:
+    post:
+      tags: [games]
+      operationId: leaveGame
+      summary: Leave game
+      description: Leaves the game; the first waitlisted player takes the spot.
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '204': { description: Left }
+        '409': { $ref: '#/components/responses/Error' }
+  /v1/games/{id}/invitations:
+    post:
+      tags: [games]
+      operationId: inviteToGame
+      summary: Invite to game
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userIds]
+              properties:
+                userIds: { type: array, minItems: 1, maxItems: 50, items: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Users newly invited
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [invited]
+                properties:
+                  invited: { type: array, items: { type: string, format: uuid } }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /v1/groups:
+    post:
+      tags: [groups]
+      operationId: createGroup
+      summary: Create group
+      requestBody: { $ref: '#/components/requestBodies/GroupInput' }
+      responses:
+        '201': { $ref: '#/components/responses/Group' }
+        '422': { $ref: '#/components/responses/Error' }
+  /v1/groups/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      tags: [groups]
+      operationId: getGroup
+      summary: Get group
+      responses:
+        '200': { $ref: '#/components/responses/Group' }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [groups]
+      operationId: updateGroup
+      summary: Update group
+      requestBody: { $ref: '#/components/requestBodies/GroupInput' }
+      responses:
+        '200': { $ref: '#/components/responses/Group' }
+        '403': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [groups]
+      operationId: deleteGroup
+      summary: Delete group
+      responses:
+        '204': { description: Group deleted }
+        '403': { $ref: '#/components/responses/Error' }
+  /v1/groups/{id}/invite-code:
+    post:
+      tags: [groups]
+      operationId: rotateInviteCode
+      summary: Rotate a group invite code
+      description: Replaces the invite code, invalidating links already shared.
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { $ref: '#/components/responses/Group' }
+  /v1/groups/{id}/members:
+    get:
+      tags: [groups]
+      operationId: groupMembers
+      summary: Group members
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200':
+          description: Members
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/GroupMember' } }
+  /v1/groups/{id}/members/{userId}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+      - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      tags: [groups]
+      operationId: setMemberRole
+      summary: Set member role
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: { type: string, enum: [admin, member] }
+      responses:
+        '204': { description: Role changed }
+        '403': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [groups]
+      operationId: removeMember
+      summary: Remove member
+      description: Removes a member, or leaves the group when userId is yourself.
+      responses:
+        '204': { description: Removed }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /v1/groups/{id}/invitations:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      tags: [groups]
+      operationId: groupInvitations
+      summary: Group invitations
+      responses:
+        '200':
+          description: Pending invitations
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/GroupInvitation' } }
+    post:
+      tags: [groups]
+      operationId: inviteToGroup
+      summary: Invite to group
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Invitation sent
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GroupInvitation' }
+        '409': { $ref: '#/components/responses/Error' }
+  /v1/groups/{id}/games:
+    get:
+      tags: [groups]
+      operationId: groupGames
+      summary: Group games
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200':
+          description: Upcoming games of the group
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Game' } }
+  /v1/groups/{id}/schedules:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      tags: [groups]
+      operationId: groupSchedules
+      summary: Group schedules
+      responses:
+        '200':
+          description: Recurring games
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Schedule' } }
+    post:
+      tags: [groups]
+      operationId: createSchedule
+      summary: Create schedule
+      description: Adds a weekly game; games are generated two weeks ahead.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ScheduleInput' }
+      responses:
+        '201':
+          description: Schedule created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Schedule' }
+        '422': { $ref: '#/components/responses/Error' }
+  /v1/groups/{id}/schedules/{scheduleId}:
+    delete:
+      tags: [groups]
+      operationId: deleteSchedule
+      summary: Delete schedule
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - { name: scheduleId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Deleted; games already generated stay }
+  /v1/invites/{code}:
+    get:
+      tags: [groups]
+      operationId: previewInvite
+      summary: Preview a group from its invite code
+      parameters: [{ $ref: '#/components/parameters/code' }]
+      responses:
+        '200': { $ref: '#/components/responses/Group' }
+        '404': { $ref: '#/components/responses/Error' }
+  /v1/invites/{code}/join:
+    post:
+      tags: [groups]
+      operationId: joinByInvite
+      summary: Join a group with an invite code
+      parameters: [{ $ref: '#/components/parameters/code' }]
+      responses:
+        '200': { $ref: '#/components/responses/Group' }
+        '409': { $ref: '#/components/responses/Error' }
+  /v1/invitations/{id}/accept:
+    post:
+      tags: [groups]
+      operationId: acceptInvitation
+      summary: Accept invitation
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { $ref: '#/components/responses/GroupInvitation' }
+        '404': { $ref: '#/components/responses/Error' }
+  /v1/invitations/{id}/decline:
+    post:
+      tags: [groups]
+      operationId: declineInvitation
+      summary: Decline invitation
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { $ref: '#/components/responses/GroupInvitation' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /v1/notifications:
+    get:
+      tags: [notifications]
+      operationId: listNotifications
+      summary: List notifications
+      parameters:
+        - { name: unread, in: query, schema: { type: boolean } }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Newest first
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationPage' }
+  /v1/notifications/unread-count:
+    get:
+      tags: [notifications]
+      operationId: unreadCount
+      summary: Count unread notifications
+      responses:
+        '200':
+          description: Unread notifications
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count]
+                properties:
+                  count: { type: integer }
+  /v1/notifications/read:
+    post:
+      tags: [notifications]
+      operationId: markRead
+      summary: Mark notifications as read
+      description: Marks the given notifications as read, or all of them when ids is empty or the body is omitted.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ids: { type: array, maxItems: 200, items: { type: string, format: uuid } }
+      responses:
+        '204': { description: Marked as read }
+
+  /v1/admin/stats:
+    get:
+      tags: [admin]
+      operationId: adminStats
+      summary: Get platform statistics
+      responses:
+        '200':
+          description: Platform counters
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminStats' }
+        '403': { $ref: '#/components/responses/Error' }
+  /v1/admin/venues:
+    get:
+      tags: [admin]
+      operationId: adminVenues
+      summary: List venues for moderation
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/VenueStatus' } }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Venues for moderation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VenuePage' }
+  /v1/admin/venues/{id}:
+    patch:
+      tags: [admin]
+      operationId: adminSetVenueStatus
+      summary: Moderate a venue
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { $ref: '#/components/schemas/VenueStatus' }
+      responses:
+        '200': { $ref: '#/components/responses/Venue' }
+  /v1/admin/cities/{id}:
+    patch:
+      tags: [admin]
+      operationId: adminSetCity
+      summary: Open or close a city
+      description: Opens (or closes) a city — this is how Moul Ballon expands.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [active]
+              properties:
+                active: { type: boolean }
+      responses:
+        '200':
+          description: City
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/City' }
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    code: { name: code, in: path, required: true, schema: { type: string } }
+    limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+    offset: { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+    past: { name: past, in: query, schema: { type: boolean } }
+    lat: { name: lat, in: query, schema: { type: number, minimum: -90, maximum: 90 } }
+    lng: { name: lng, in: query, schema: { type: number, minimum: -180, maximum: 180 } }
+    radiusKm: { name: radiusKm, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 15 } }
+
+  requestBodies:
+    Register:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [email, password, displayName]
+            properties:
+              email: { type: string, format: email }
+              password: { type: string, minLength: 8, maxLength: 128 }
+              displayName: { type: string, minLength: 2, maxLength: 60 }
+              role: { type: string, enum: [player, owner], default: player }
+              cityId: { type: string }
+              locale: { $ref: '#/components/schemas/Locale' }
+    RefreshToken:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [refreshToken]
+            properties:
+              refreshToken: { type: string }
+    PasswordConfirm:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [password]
+            properties:
+              password: { type: string }
+    Device:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [platform, token]
+            properties:
+              platform: { type: string, enum: [ios, android, web] }
+              token: { type: string }
+    Image:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required: [file]
+            properties:
+              file: { type: string, format: binary, description: "JPEG, PNG or WebP up to 5 MB" }
+    VenueInput:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/VenueInput' }
+    PitchInput:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/PitchInput' }
+    GameInput:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/GameInput' }
+    GroupInput:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name: { type: string, minLength: 3, maxLength: 60 }
+              description: { type: string, maxLength: 500 }
+              cityId: { type: [string, 'null'] }
+
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+    Session:
+      description: Signed-in session
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Session' }
+    User:
+      description: The current user
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/User' }
+    ConnectionState:
+      description: Connection state
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ConnectionState' }
+    Venue:
+      description: Venue
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Venue' }
+    Pitch:
+      description: Pitch
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Pitch' }
+    Booking:
+      description: Booking
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Booking' }
+    GameDetail:
+      description: Game with participants
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/GameDetail' }
+    Group:
+      description: Group
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Group' }
+    GroupInvitation:
+      description: Invitation
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/GroupInvitation' }
+
+  schemas:
+    ErrorBody:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            fields: { type: object, additionalProperties: { type: string } }
+
+    Role: { type: string, enum: [player, owner, admin] }
+    Locale: { type: string, enum: [en, fr, ar] }
+    Position: { type: string, enum: [goalkeeper, defender, midfielder, forward] }
+    SkillLevel: { type: string, enum: [beginner, intermediate, advanced, competitive] }
+    GameSkillLevel: { type: string, enum: [any, beginner, intermediate, advanced, competitive] }
+    Foot: { type: string, enum: [left, right, both] }
+    Format: { type: string, enum: [5v5, 6v6, 7v7, 8v8, 11v11] }
+    Surface: { type: string, enum: [artificial_turf, natural_grass, indoor, futsal_court] }
+    Amenity:
+      type: string
+      enum: [parking, showers, changing_rooms, lighting, cafe, wifi, equipment_rental, first_aid, prayer_room]
+    EndorsementSkill:
+      type: string
+      enum: [passing, shooting, dribbling, defending, goalkeeping, speed, teamwork, fair_play]
+    VenueStatus: { type: string, enum: [draft, published, suspended] }
+    BookingStatus: { type: string, enum: [pending_payment, confirmed, cancelled, completed, no_show, expired] }
+    PaymentMethod: { type: string, enum: [cash, online] }
+    Visibility: { type: string, enum: [public, group, private] }
+    ParticipantStatus: { type: string, enum: [joined, waitlisted, invited] }
+    GroupRole: { type: string, enum: [owner, admin, member] }
+
+    Meta:
+      type: object
+      required: [positions, skillLevels, gameSkillLevels, feet, formats, surfaces, amenities, endorsementSkills,
+        slotLengths, locales, currency, onlinePayments]
+      properties:
+        positions: { type: array, items: { $ref: '#/components/schemas/Position' } }
+        skillLevels: { type: array, items: { $ref: '#/components/schemas/SkillLevel' } }
+        gameSkillLevels: { type: array, items: { $ref: '#/components/schemas/GameSkillLevel' } }
+        feet: { type: array, items: { $ref: '#/components/schemas/Foot' } }
+        formats: { type: array, items: { $ref: '#/components/schemas/Format' } }
+        surfaces: { type: array, items: { $ref: '#/components/schemas/Surface' } }
+        amenities: { type: array, items: { $ref: '#/components/schemas/Amenity' } }
+        endorsementSkills: { type: array, items: { $ref: '#/components/schemas/EndorsementSkill' } }
+        slotLengths: { type: array, items: { type: integer } }
+        locales: { type: array, items: { $ref: '#/components/schemas/Locale' } }
+        currency: { type: string, const: MAD }
+        onlinePayments: { type: boolean }
+
+    City:
+      type: object
+      required: [id, regionId, name, nameFr, nameAr, lat, lng, active]
+      properties:
+        id: { type: string }
+        regionId: { type: string }
+        name: { type: string }
+        nameFr: { type: string }
+        nameAr: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+        active: { type: boolean }
+
+    Session:
+      type: object
+      required: [accessToken, refreshToken, expiresAt, user]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresAt: { type: string, format: date-time }
+        user: { $ref: '#/components/schemas/User' }
+
+    User:
+      type: object
+      required: [id, email, displayName, role, phone, bio, avatarUrl, cityId, locale, positions, skillLevel,
+        experienceYears, preferredFoot, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string }
+        displayName: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+        phone: { type: [string, 'null'] }
+        bio: { type: string }
+        avatarUrl: { type: [string, 'null'] }
+        cityId: { type: [string, 'null'] }
+        locale: { $ref: '#/components/schemas/Locale' }
+        positions: { type: array, items: { $ref: '#/components/schemas/Position' } }
+        skillLevel: { $ref: '#/components/schemas/SkillLevel' }
+        experienceYears: { type: integer }
+        preferredFoot: { oneOf: [{ $ref: '#/components/schemas/Foot' }, { type: 'null' }] }
+        createdAt: { type: string, format: date-time }
+
+    UpdateMe:
+      type: object
+      properties:
+        displayName: { type: string, minLength: 2, maxLength: 60 }
+        phone: { type: string, description: Empty string clears it. }
+        bio: { type: string, maxLength: 500 }
+        cityId: { type: string, description: Empty string clears it. }
+        locale: { $ref: '#/components/schemas/Locale' }
+        positions: { type: array, maxItems: 4, items: { $ref: '#/components/schemas/Position' } }
+        skillLevel: { $ref: '#/components/schemas/SkillLevel' }
+        experienceYears: { type: integer, minimum: 0, maximum: 60 }
+        preferredFoot: { type: string, enum: ['', left, right, both] }
+        role: { type: string, enum: [owner], description: A player may turn their account into a venue owner account. }
+
+    Player:
+      type: object
+      required: [id, displayName, avatarUrl, cityId, bio, role, positions, skillLevel, experienceYears, preferredFoot, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: string }
+        avatarUrl: { type: [string, 'null'] }
+        cityId: { type: [string, 'null'] }
+        bio: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+        positions: { type: array, items: { $ref: '#/components/schemas/Position' } }
+        skillLevel: { $ref: '#/components/schemas/SkillLevel' }
+        experienceYears: { type: integer }
+        preferredFoot: { oneOf: [{ $ref: '#/components/schemas/Foot' }, { type: 'null' }] }
+        createdAt: { type: string, format: date-time }
+
+    PlayerProfile:
+      allOf:
+        - $ref: '#/components/schemas/Player'
+        - type: object
+          required: [gamesPlayed, connectionsCount, endorsements, connection]
+          properties:
+            gamesPlayed: { type: integer }
+            connectionsCount: { type: integer }
+            endorsements: { type: array, items: { $ref: '#/components/schemas/EndorsementSummary' } }
+            connection: { oneOf: [{ $ref: '#/components/schemas/ConnectionState' }, { type: 'null' }] }
+
+    EndorsementSummary:
+      type: object
+      required: [skill, count, endorsedByMe]
+      properties:
+        skill: { $ref: '#/components/schemas/EndorsementSkill' }
+        count: { type: integer }
+        endorsedByMe: { type: boolean }
+
+    ConnectionState:
+      type: object
+      required: [id, status, outgoing]
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [pending, accepted] }
+        outgoing: { type: boolean, description: True when the viewer sent the request. }
+
+    Connection:
+      type: object
+      required: [id, status, outgoing, createdAt, player]
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [pending, accepted] }
+        outgoing: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        player: { $ref: '#/components/schemas/Player' }
+
+    VenueInput:
+      type: object
+      properties:
+        name: { type: string, minLength: 3, maxLength: 80 }
+        description: { type: string, maxLength: 2000 }
+        address: { type: string, minLength: 5, maxLength: 200 }
+        cityId: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+        phone: { type: string }
+        amenities: { type: array, items: { $ref: '#/components/schemas/Amenity' } }
+        status: { type: string, enum: [draft, published], description: Update only. }
+
+    Venue:
+      type: object
+      required: [id, ownerId, name, description, address, cityId, lat, lng, phone, amenities, status, timezone,
+        coverPhotoUrl, minPriceCents, formats, distanceKm, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        ownerId: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        address: { type: string }
+        cityId: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+        phone: { type: [string, 'null'] }
+        amenities: { type: array, items: { $ref: '#/components/schemas/Amenity' } }
+        status: { $ref: '#/components/schemas/VenueStatus' }
+        timezone: { type: string }
+        coverPhotoUrl: { type: [string, 'null'] }
+        minPriceCents: { type: [integer, 'null'] }
+        formats: { type: array, items: { $ref: '#/components/schemas/Format' } }
+        distanceKm: { type: [number, 'null'] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    VenueDetail:
+      allOf:
+        - $ref: '#/components/schemas/Venue'
+        - type: object
+          required: [ownerName, pitches, photos, hours]
+          properties:
+            ownerName: { type: string }
+            pitches: { type: array, items: { $ref: '#/components/schemas/Pitch' } }
+            photos: { type: array, items: { $ref: '#/components/schemas/Photo' } }
+            hours: { type: array, items: { $ref: '#/components/schemas/OpeningHours' } }
+
+    OpeningHours:
+      type: object
+      required: [weekday, opensAt, closesAt]
+      properties:
+        weekday: { type: integer, minimum: 0, maximum: 6, description: 0 = Sunday }
+        opensAt: { type: string, pattern: '^\d{2}:\d{2}$' }
+        closesAt: { type: string, pattern: '^\d{2}:\d{2}$', description: '"24:00" closes at midnight.' }
+
+    Photo:
+      type: object
+      required: [id, venueId, url, position, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        venueId: { type: string, format: uuid }
+        url: { type: string }
+        position: { type: integer }
+        createdAt: { type: string, format: date-time }
+
+    PitchInput:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        format: { $ref: '#/components/schemas/Format' }
+        surface: { $ref: '#/components/schemas/Surface' }
+        covered: { type: boolean }
+        lit: { type: boolean }
+        pricePerHourCents: { type: integer, minimum: 0, maximum: 1000000 }
+        slotMinutes: { type: integer, enum: [60, 90, 120] }
+        active: { type: boolean, description: Update only. }
+
+    Pitch:
+      type: object
+      required: [id, venueId, name, format, surface, covered, lit, pricePerHourCents, slotMinutes, active, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        venueId: { type: string, format: uuid }
+        name: { type: string }
+        format: { $ref: '#/components/schemas/Format' }
+        surface: { $ref: '#/components/schemas/Surface' }
+        covered: { type: boolean }
+        lit: { type: boolean }
+        pricePerHourCents: { type: integer }
+        slotMinutes: { type: integer }
+        active: { type: boolean }
+        createdAt: { type: string, format: date-time }
+
+    Closure:
+      type: object
+      required: [id, pitchId, startsAt, endsAt, reason, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        pitchId: { type: string, format: uuid }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        reason: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    Slot:
+      type: object
+      required: [startsAt, endsAt, available, priceCents]
+      properties:
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        available: { type: boolean }
+        priceCents: { type: integer }
+
+    Availability:
+      type: object
+      required: [pitchId, date, timezone, slotMinutes, slots]
+      properties:
+        pitchId: { type: string, format: uuid }
+        date: { type: string, format: date }
+        timezone: { type: string }
+        slotMinutes: { type: integer }
+        slots: { type: array, items: { $ref: '#/components/schemas/Slot' } }
+
+    Booking:
+      type: object
+      required: [id, pitchId, pitchName, pitchFormat, venueId, venueName, venueAddress, bookerId, bookerName,
+        bookerPhone, startsAt, endsAt, status, paymentMethod, priceCents, currency, notes, cancelledAt,
+        cancelReason, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        pitchId: { type: string, format: uuid }
+        pitchName: { type: string }
+        pitchFormat: { $ref: '#/components/schemas/Format' }
+        venueId: { type: string, format: uuid }
+        venueName: { type: string }
+        venueAddress: { type: string }
+        bookerId: { type: string, format: uuid }
+        bookerName: { type: string }
+        bookerPhone: { type: [string, 'null'] }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        status: { $ref: '#/components/schemas/BookingStatus' }
+        paymentMethod: { $ref: '#/components/schemas/PaymentMethod' }
+        priceCents: { type: integer }
+        currency: { type: string }
+        notes: { type: string }
+        cancelledAt: { type: [string, 'null'], format: date-time }
+        cancelReason: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+
+    Checkout:
+      type: object
+      required: [paymentId, url, expiresAt]
+      properties:
+        paymentId: { type: string, format: uuid }
+        url: { type: string, description: Open in a browser. }
+        expiresAt: { type: string, format: date-time }
+
+    OwnerSummary:
+      type: object
+      required: [venues, pitches, upcomingBookings, bookingsThisMonth, revenueThisMonthCents]
+      properties:
+        venues: { type: integer }
+        pitches: { type: integer }
+        upcomingBookings: { type: integer }
+        bookingsThisMonth: { type: integer }
+        revenueThisMonthCents: { type: integer }
+
+    GameInput:
+      type: object
+      properties:
+        title: { type: string, minLength: 3, maxLength: 80 }
+        description: { type: string, maxLength: 1000 }
+        startsAt: { type: string, format: date-time }
+        durationMinutes: { type: integer, minimum: 30, maximum: 240, default: 60 }
+        format: { $ref: '#/components/schemas/Format' }
+        skillLevel: { $ref: '#/components/schemas/GameSkillLevel' }
+        maxPlayers: { type: integer, minimum: 2, maximum: 30, description: Defaults to the format's player count. }
+        cityId: { type: string, description: Create only. }
+        venueId: { type: string, format: uuid, description: Create only. }
+        bookingId: { type: string, format: uuid, description: Create only. }
+        locationName: { type: string, maxLength: 120 }
+        lat: { type: number }
+        lng: { type: number }
+        visibility: { $ref: '#/components/schemas/Visibility' }
+        groupId: { type: string, format: uuid, description: Create only. }
+        pricePerPlayerCents: { type: integer, minimum: 0, maximum: 100000 }
+        invite: { type: array, maxItems: 50, items: { type: string, format: uuid }, description: Create only. }
+
+    Game:
+      type: object
+      required: [id, organizerId, organizerName, organizerAvatarUrl, title, description, startsAt, durationMinutes,
+        format, skillLevel, maxPlayers, playersCount, waitlistCount, cityId, venueId, venueName, bookingId,
+        locationName, lat, lng, visibility, groupId, groupName, pricePerPlayerCents, status, myStatus, distanceKm,
+        createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        organizerId: { type: string, format: uuid }
+        organizerName: { type: string }
+        organizerAvatarUrl: { type: [string, 'null'] }
+        title: { type: string }
+        description: { type: string }
+        startsAt: { type: string, format: date-time }
+        durationMinutes: { type: integer }
+        format: { $ref: '#/components/schemas/Format' }
+        skillLevel: { $ref: '#/components/schemas/GameSkillLevel' }
+        maxPlayers: { type: integer }
+        playersCount: { type: integer }
+        waitlistCount: { type: integer }
+        cityId: { type: string }
+        venueId: { type: [string, 'null'], format: uuid }
+        venueName: { type: [string, 'null'] }
+        bookingId: { type: [string, 'null'], format: uuid }
+        locationName: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+        visibility: { $ref: '#/components/schemas/Visibility' }
+        groupId: { type: [string, 'null'], format: uuid }
+        groupName: { type: [string, 'null'] }
+        pricePerPlayerCents: { type: integer }
+        status: { type: string, enum: [open, cancelled, completed] }
+        myStatus: { oneOf: [{ $ref: '#/components/schemas/ParticipantStatus' }, { type: 'null' }] }
+        distanceKm: { type: [number, 'null'] }
+        createdAt: { type: string, format: date-time }
+
+    Participant:
+      type: object
+      required: [userId, displayName, avatarUrl, skillLevel, positions, status, createdAt]
+      properties:
+        userId: { type: string, format: uuid }
+        displayName: { type: string }
+        avatarUrl: { type: [string, 'null'] }
+        skillLevel: { $ref: '#/components/schemas/SkillLevel' }
+        positions: { type: array, items: { $ref: '#/components/schemas/Position' } }
+        status: { $ref: '#/components/schemas/ParticipantStatus' }
+        createdAt: { type: string, format: date-time }
+
+    GameDetail:
+      allOf:
+        - $ref: '#/components/schemas/Game'
+        - type: object
+          required: [participants]
+          properties:
+            participants: { type: array, items: { $ref: '#/components/schemas/Participant' } }
+
+    Group:
+      type: object
+      required: [id, name, description, ownerId, cityId, membersCount, myRole, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        ownerId: { type: string, format: uuid }
+        cityId: { type: [string, 'null'] }
+        inviteCode: { type: [string, 'null'], description: Only shown to members. }
+        membersCount: { type: integer }
+        myRole: { oneOf: [{ $ref: '#/components/schemas/GroupRole' }, { type: 'null' }] }
+        createdAt: { type: string, format: date-time }
+
+    GroupMember:
+      type: object
+      required: [userId, displayName, avatarUrl, skillLevel, positions, role, joinedAt]
+      properties:
+        userId: { type: string, format: uuid }
+        displayName: { type: string }
+        avatarUrl: { type: [string, 'null'] }
+        skillLevel: { $ref: '#/components/schemas/SkillLevel' }
+        positions: { type: array, items: { $ref: '#/components/schemas/Position' } }
+        role: { $ref: '#/components/schemas/GroupRole' }
+        joinedAt: { type: string, format: date-time }
+
+    GroupInvitation:
+      type: object
+      required: [id, groupId, groupName, inviterId, inviterName, inviteeId, inviteeName, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        groupId: { type: string, format: uuid }
+        groupName: { type: string }
+        inviterId: { type: string, format: uuid }
+        inviterName: { type: string }
+        inviteeId: { type: string, format: uuid }
+        inviteeName: { type: string }
+        status: { type: string, enum: [pending, accepted, declined] }
+        createdAt: { type: string, format: date-time }
+
+    ScheduleInput:
+      type: object
+      required: [title, weekday, startTime, format]
+      properties:
+        title: { type: string, minLength: 3, maxLength: 80 }
+        weekday: { type: integer, minimum: 0, maximum: 6, description: 0 = Sunday }
+        startTime: { type: string, pattern: '^\d{2}:\d{2}$' }
+        durationMinutes: { type: integer, minimum: 30, maximum: 240, default: 60 }
+        format: { $ref: '#/components/schemas/Format' }
+        skillLevel: { $ref: '#/components/schemas/GameSkillLevel' }
+        maxPlayers: { type: integer, minimum: 2, maximum: 30 }
+        venueId: { type: string, format: uuid }
+        locationName: { type: string, maxLength: 120 }
+        lat: { type: number }
+        lng: { type: number }
+        cityId: { type: string }
+
+    Schedule:
+      type: object
+      required: [id, groupId, createdBy, title, weekday, startTime, durationMinutes, format, skillLevel, maxPlayers,
+        venueId, locationName, lat, lng, cityId, timezone, active, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        groupId: { type: string, format: uuid }
+        createdBy: { type: string, format: uuid }
+        title: { type: string }
+        weekday: { type: integer }
+        startTime: { type: string }
+        durationMinutes: { type: integer }
+        format: { $ref: '#/components/schemas/Format' }
+        skillLevel: { $ref: '#/components/schemas/GameSkillLevel' }
+        maxPlayers: { type: integer }
+        venueId: { type: [string, 'null'], format: uuid }
+        locationName: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+        cityId: { type: string }
+        timezone: { type: string }
+        active: { type: boolean }
+        createdAt: { type: string, format: date-time }
+
+    Notification:
+      type: object
+      required: [id, kind, data, readAt, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        kind:
+          type: string
+          description: Rendered by clients from `kind` and `data`.
+          enum: [booking.created, booking.confirmed, booking.cancelled, game.joined, game.left, game.invited,
+            game.promoted, game.cancelled, game.reminder, group.invited, group.joined, group.game_scheduled,
+            connection.requested, connection.accepted, endorsement.received]
+        data: { type: object, additionalProperties: true }
+        readAt: { type: [string, 'null'], format: date-time }
+        createdAt: { type: string, format: date-time }
+
+    AdminStats:
+      type: object
+      required: [users, owners, venues, games, bookings, groups]
+      properties:
+        users: { type: integer }
+        owners: { type: integer }
+        venues: { type: integer }
+        games: { type: integer }
+        bookings: { type: integer }
+        groups: { type: integer }
+
+    NextOffset: { type: [integer, 'null'] }
+    PlayerPage:
+      type: object
+      required: [items, nextOffset]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Player' } }
+        nextOffset: { $ref: '#/components/schemas/NextOffset' }
+    VenuePage:
+      type: object
+      required: [items, nextOffset]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Venue' } }
+        nextOffset: { $ref: '#/components/schemas/NextOffset' }
+    BookingPage:
+      type: object
+      required: [items, nextOffset]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Booking' } }
+        nextOffset: { $ref: '#/components/schemas/NextOffset' }
+    GamePage:
+      type: object
+      required: [items, nextOffset]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Game' } }
+        nextOffset: { $ref: '#/components/schemas/NextOffset' }
+    NotificationPage:
+      type: object
+      required: [items, nextOffset]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Notification' } }
+        nextOffset: { $ref: '#/components/schemas/NextOffset' }
