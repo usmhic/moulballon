@@ -1,6 +1,7 @@
 import type { Cookies } from '@sveltejs/kit';
 import type { Session } from '#lib/api/types.js';
 import { API_URL, COOKIE_SECURE } from './config.js';
+import { forwardedHeaders } from './client.js';
 
 const ACCESS = 'mb_access';
 const REFRESH = 'mb_refresh';
@@ -37,7 +38,7 @@ function refresh(token: string): Promise<Session | null> {
   if (hit) return hit.promise;
   const promise = fetch(`${API_URL}/v1/auth/refresh`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...forwardedHeaders() },
     body: JSON.stringify({ refreshToken: token }),
   })
     .then(async (res) => (res.ok ? ((await res.json()) as Session) : null))

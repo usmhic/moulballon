@@ -1,9 +1,20 @@
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import { createApi, maybe } from '#lib/server/api.js';
+import { withClientAddress } from '#lib/server/client.js';
 import { accessToken, clearSession } from '#lib/server/session.js';
 import { isLocale, negotiate } from '#lib/i18n/index.js';
 
-export const handle: Handle = async ({ event, resolve }) => {
+export const handle: Handle = ({ event, resolve }) => {
+  let address: string | null = null;
+  try {
+    address = event.getClientAddress();
+  } catch {
+    // Not available in every environment (e.g. some test runners).
+  }
+  return withClientAddress(address, () => handleRequest({ event, resolve }));
+};
+
+const handleRequest: Handle = async ({ event, resolve }) => {
   const cookieLocale = event.cookies.get('mb_locale');
   event.locals.locale = isLocale(cookieLocale)
     ? cookieLocale

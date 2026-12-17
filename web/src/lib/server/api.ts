@@ -2,6 +2,7 @@ import createClient, { type Middleware } from 'openapi-fetch';
 import { error, fail, type ActionFailure } from '@sveltejs/kit';
 import type { paths } from '#lib/api/schema.js';
 import type { ApiError } from '#lib/api/types.js';
+import { forwardedHeaders } from './client.js';
 import { API_URL } from './config.js';
 
 export type Api = ReturnType<typeof createApi>;
@@ -13,6 +14,7 @@ export function createApi(token: string | null, locale = 'fr', fetchImpl: typeof
     onRequest({ request }) {
       if (token) request.headers.set('Authorization', `Bearer ${token}`);
       request.headers.set('Accept-Language', locale);
+      for (const [k, v] of Object.entries(forwardedHeaders())) request.headers.set(k, v);
       return request;
     },
   };
