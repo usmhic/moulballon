@@ -1,0 +1,44 @@
+import { expect, test } from '@playwright/test';
+import { expectNoHorizontalScroll, expectNoRawKeys } from './helpers.js';
+
+const pages = ['/', '/games', '/venues', '/players', '/about', '/login', '/register'];
+
+for (const path of pages) {
+  test(`${path} renders translated text and fits the screen`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    await expectNoRawKeys(page);
+    await expectNoHorizontalScroll(page);
+  });
+}
+
+test('a visitor can open a game and a venue from the lists', async ({ page }) => {
+  await page.goto('/games');
+  await page.locator('main a[href^="/games/"]:not([href="/games/new"])').first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByText('Connecte-toi pour rejoindre')).toBeVisible();
+  await expectNoHorizontalScroll(page);
+
+  await page.goto('/venues');
+  await page.locator('main a[href^="/venues/"]').first().click();
+  await expect(page.getByRole('heading', { name: 'Réserver un créneau' })).toBeVisible();
+  await expectNoHorizontalScroll(page);
+});
+
+test('the language menu switches to English and to Arabic', async ({ page }) => {
+  await page.goto('/games');
+  await page.getByLabel('Langue').click();
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(page.getByRole('heading', { name: 'Games', level: 1 })).toBeVisible();
+
+  await page.getByLabel('Language').click();
+  await page.getByRole('button', { name: 'العربية' }).click();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  await expectNoHorizontalScroll(page);
+});
+
+test('the health endpoint answers', async ({ request }) => {
+  const res = await request.get('/healthz');
+  expect(res.ok()).toBe(true);
+});
