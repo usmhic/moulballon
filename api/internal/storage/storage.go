@@ -40,7 +40,7 @@ func New(cfg config.StorageConfig, publicURL string) (Store, error) {
 	case "s3":
 		return newS3(cfg)
 	default:
-		if err := os.MkdirAll(cfg.LocalDir, 0o755); err != nil {
+		if err := os.MkdirAll(cfg.LocalDir, 0o755); err != nil { //nolint:gosec // public media must be readable by the web server
 			return nil, err
 		}
 		return &Local{Dir: cfg.LocalDir, BaseURL: publicURL + "/media"}, nil
@@ -95,10 +95,10 @@ func (l *Local) Put(_ context.Context, key, _ string, data []byte) (string, erro
 	if err != nil {
 		return "", err
 	}
-	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil { //nolint:gosec // public media
 		return "", err
 	}
-	if err := os.WriteFile(p, data, 0o644); err != nil {
+	if err := os.WriteFile(p, data, 0o644); err != nil { //nolint:gosec // public media
 		return "", err
 	}
 	return l.BaseURL + "/" + key, nil

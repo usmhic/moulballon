@@ -127,8 +127,15 @@ func TestMiddleware(t *testing.T) {
 
 func TestRateLimiterAndClientIP(t *testing.T) {
 	l := NewRateLimiter(time.Hour, 2)
-	if !l.Allow("a") || !l.Allow("a") || l.Allow("a") || !l.Allow("b") {
-		t.Fatal("token bucket misbehaves")
+	// The bucket holds two tokens per key: the third call for "a" is refused,
+	// while "b" has its own bucket.
+	for i, want := range []bool{true, true, false} {
+		if got := l.Allow("a"); got != want {
+			t.Fatalf("call %d for a: got %v, want %v", i+1, got, want)
+		}
+	}
+	if !l.Allow("b") {
+		t.Fatal("a separate key must have its own bucket")
 	}
 	r := httptest.NewRequest("GET", "/", nil)
 	r.RemoteAddr = "10.0.0.1:1234"

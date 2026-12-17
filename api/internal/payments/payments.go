@@ -241,7 +241,7 @@ func (s *Sandbox) CallbackReply(approved bool) string {
 // ---------------------------------------------------------------------------
 
 // Signer creates expiring HMAC signatures for links opened outside the app
-// (e.g. the checkout page opened in a browser from the mobile app).
+// (e.g. the checkout page opened in a browser from a mobile app).
 type Signer struct{ key []byte }
 
 // NewSigner derives a dedicated key from the application secret.

@@ -1,0 +1,50 @@
+# Contributing to Moul Ballon
+
+Thanks for helping. Bug reports, translations, documentation and code are all
+welcome.
+
+## Before you start
+
+- For a bug, [open an issue](https://github.com/usmhic/moulballon/issues/new/choose)
+  with the steps to reproduce it.
+- For a new feature or a large change, open an issue first so we can agree on
+  the approach before you spend time on it.
+- For a security problem, follow [SECURITY.md](SECURITY.md) instead of opening
+  an issue.
+
+By taking part you agree to follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Making a change
+
+1. Fork the repository and create a branch from `dev`. `main` only receives
+   releases.
+2. Set up the project as [development](docs/development.md) describes.
+3. Make your change, with tests for new behaviour.
+4. Run the checks CI runs:
+
+   ```sh
+   make format-check lint typecheck test
+   ```
+
+5. Open a pull request against `dev` and fill in the template.
+
+### Guidelines
+
+- Keep pull requests focused on one change.
+- Write commit messages in the
+  [Conventional Commits](https://www.conventionalcommits.org/) style, for
+  example `fix(web): keep the selected tab after uploading a photo`.
+- Do not break existing API routes, settings or data. When a change has to,
+  provide a migration path and describe it under "Breaking" in
+  [CHANGELOG.md](CHANGELOG.md).
+- API changes update `api/openapi/openapi.yaml` and the generated web types
+  (`make api-types`).
+- Interface text goes in all three languages (French, English, Arabic). If you
+  don't speak one of them, add your best attempt and say so in the pull request.
+- Add a line to the "Unreleased" section of [CHANGELOG.md](CHANGELOG.md) for
+  anything users or operators will notice.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the
+[MIT License](LICENSE).

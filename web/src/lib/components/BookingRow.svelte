@@ -1,30 +1,55 @@
 <script lang="ts">
-	import type { Booking } from '#lib/api/types.js';
-	import { longDate, money, time } from '#lib/format.js';
-	import { useI18n } from '#lib/i18n/index.js';
-	import BookingStatus from './BookingStatus.svelte';
-	import Icon from './Icon.svelte';
+  import type { Booking } from '#lib/api/types.js';
+  import { longDate, money, time } from '#lib/format.js';
+  import { useI18n } from '#lib/i18n/index.js';
+  import BookingStatus from './BookingStatus.svelte';
+  import Icon from './Icon.svelte';
 
-	let { booking: b, href, showBooker = false }: { booking: Booking; href?: string; showBooker?: boolean } = $props();
-	const i18n = useI18n();
+  let {
+    booking: b,
+    href,
+    showBooker = false,
+  }: { booking: Booking; href?: string; showBooker?: boolean } = $props();
+  const i18n = useI18n();
 </script>
 
-<svelte:element this={href ? 'a' : 'div'} {href} class="card flex items-center gap-4 p-4 {href ? 'transition hover:shadow-lg' : ''}">
-	<div class="flex w-14 shrink-0 flex-col items-center rounded-xl bg-pitch-50 py-2 text-pitch-800">
-		<span class="text-xs font-medium uppercase">{new Intl.DateTimeFormat(i18n.locale, { month: 'short', timeZone: 'Africa/Casablanca' }).format(new Date(b.startsAt))}</span>
-		<span class="text-xl font-bold">{new Intl.DateTimeFormat('en', { day: 'numeric', timeZone: 'Africa/Casablanca' }).format(new Date(b.startsAt))}</span>
-	</div>
-	<div class="min-w-0 flex-1">
-		<p class="truncate font-semibold">{showBooker ? b.bookerName : b.venueName}</p>
-		<p class="truncate text-sm text-muted">
-			{longDate(b.startsAt, i18n.locale)} · {time(b.startsAt, i18n.locale)}–{time(b.endsAt, i18n.locale)}
-		</p>
-		<p class="truncate text-sm text-muted">{showBooker ? `${b.venueName} · ` : ''}{b.pitchName} · {b.pitchFormat}</p>
-	</div>
-	<div class="flex shrink-0 flex-col items-end gap-1.5">
-		<BookingStatus status={b.status} />
-		<span class="flex items-center gap-1 text-sm font-semibold">
-			<Icon name={b.paymentMethod === 'online' ? 'card' : 'cash'} size={14} />{money(b.priceCents, i18n.locale)}
-		</span>
-	</div>
+<svelte:element
+  this={href ? 'a' : 'div'}
+  {href}
+  class="card flex items-center gap-4 p-4 {href ? 'transition hover:shadow-lg' : ''}"
+>
+  <div class="flex w-14 shrink-0 flex-col items-center rounded-xl bg-pitch-50 py-2 text-pitch-800">
+    <span class="text-xs font-medium uppercase">
+      {new Intl.DateTimeFormat(i18n.locale, {
+        month: 'short',
+        timeZone: 'Africa/Casablanca',
+      }).format(new Date(b.startsAt))}
+    </span>
+    <span class="text-xl font-bold">
+      {new Intl.DateTimeFormat('en', { day: 'numeric', timeZone: 'Africa/Casablanca' }).format(
+        new Date(b.startsAt),
+      )}
+    </span>
+  </div>
+  <div class="min-w-0 flex-1">
+    <p class="truncate font-semibold">{showBooker ? b.bookerName : b.venueName}</p>
+    <p class="truncate text-sm text-muted">
+      {longDate(b.startsAt, i18n.locale)} · {time(b.startsAt, i18n.locale)}–{time(
+        b.endsAt,
+        i18n.locale,
+      )}
+    </p>
+    <p class="truncate text-sm text-muted">
+      {showBooker ? `${b.venueName} · ` : ''}{b.pitchName} · {b.pitchFormat}
+    </p>
+  </div>
+  <div class="flex shrink-0 flex-col items-end gap-1.5">
+    <BookingStatus status={b.status} />
+    <span class="flex items-center gap-1 text-sm font-semibold">
+      <Icon name={b.paymentMethod === 'online' ? 'card' : 'cash'} size={14} />{money(
+        b.priceCents,
+        i18n.locale,
+      )}
+    </span>
+  </div>
 </svelte:element>

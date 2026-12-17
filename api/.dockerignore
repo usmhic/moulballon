@@ -1,0 +1,9 @@
+# Only the Go sources are needed to build the API image.
+*
+!go.mod
+!go.sum
+!cmd/
+!internal/
+!migrations/
+!openapi/
+**/*_test.go

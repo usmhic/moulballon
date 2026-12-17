@@ -1,0 +1,137 @@
+# Moul Ballon
+
+Find a pickup football game, book a pitch and play with your crew. Moul Ballon
+is a web app for amateur football in Morocco, in French, English and Arabic.
+
+[![CI](https://github.com/usmhic/moulballon/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/usmhic/moulballon/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+<p>
+  <img src="docs/images/home.png" alt="Home page with upcoming games and nearby venues" width="64%">
+  <img src="docs/images/game-mobile.png" alt="A game on a phone, with the players who joined" width="25%">
+</p>
+<p>
+  <img src="docs/images/owner.png" alt="Venue owner dashboard with bookings and revenue" width="64%">
+  <img src="docs/images/venue-mobile-ar.png" alt="Venue page in Arabic, right to left, with free slots" width="25%">
+</p>
+
+## Features
+
+- **Pickup games:** browse games on a list or a map, filter by format and
+  level, join or take a spot on the waiting list, and organise your own.
+- **Pitch booking:** see each pitch's free slots, book up to three in a row,
+  and pay cash at the venue or by card online (CMI, the Moroccan card gateway).
+- **Groups:** a crew with its members, invite links and weekly games that are
+  scheduled automatically.
+- **Players:** profiles with positions and level, connections between players
+  and endorsements of each other's skills.
+- **Notifications:** in the app, and as push notifications to phones through a
+  gateway you run. Password resets go out by e-mail.
+- **Venue owners:** a dashboard to manage venues, pitches, prices, opening
+  hours, closures, photos and bookings.
+- **Administration:** review and publish venues and open new cities.
+- **Three languages:** French, English and Arabic (right to left), chosen from
+  the browser and saved per account.
+- **Works on phones:** responsive from 360px wide, with a web app manifest for
+  adding it to the home screen.
+
+## Quick start with Docker
+
+You need [Docker](https://docs.docker.com/get-docker/) with Compose v2.
+
+```sh
+git clone https://github.com/usmhic/moulballon.git
+cd moulballon
+docker compose up --build
+```
+
+Then open <http://localhost:3000>. The stack loads demo data for Tangier on the
+first start. Every demo account uses the password `demo-password`:
+
+| Account                   | Role                                      |
+| ------------------------- | ----------------------------------------- |
+| `yassine@moulballon.test` | Player who organises games                |
+| `salma@moulballon.test`   | Player (also `amine@`, `hamza@`, `nora@`) |
+| `owner@moulballon.test`   | Venue owner                               |
+| `admin@moulballon.test`   | Administrator                             |
+
+Card payments use a sandbox that simulates the gateway. The API listens on
+<http://localhost:8080>. Stop the stack with `docker compose down`, and add
+`-v` to delete its data. To change ports or settings, copy `.env.example` to
+`.env` and edit it.
+
+The demo setup is for trying the app on your machine. To run it for real users,
+see [deployment](docs/deployment.md).
+
+## Local development
+
+Prerequisites: Go 1.27, Node.js 22.17 or later with
+[pnpm](https://pnpm.io/installation) 11 (`corepack enable` installs it), Docker
+for the database, and optionally
+[golangci-lint](https://golangci-lint.run/welcome/install/) 2.
+
+```sh
+make install     # web dependencies and Go modules
+make dev-db      # PostgreSQL 18 on localhost:5432
+make dev-api     # API on http://localhost:8080; applies migrations
+make seed        # demo data (in another terminal)
+make dev-web     # web app with hot reload on http://localhost:5173
+```
+
+Copy `api/.env.example` to `api/.env` and `web/.env.example` to `web/.env` to
+change settings. Run the checks with `make lint format-check typecheck test`,
+and see `make help` for everything else. [Development](docs/development.md)
+covers tests, the browser tests and the API contract.
+
+## Project structure
+
+```text
+api/                  Go API, background worker and CLI (one binary: moulballon)
+  cmd/moulballon/       entry point: serve, worker, migrate, seed, healthcheck
+  internal/api/         HTTP handlers, one file per area
+  internal/domain/      business rules without I/O (booking windows, slots...)
+  internal/store/       PostgreSQL queries
+  internal/worker/      background jobs (payments expiry, reminders, pushes)
+  internal/...          auth, config, mail, payments, push, storage, seed
+  migrations/           SQL migrations, embedded in the binary
+  openapi/              OpenAPI 3.1 contract, checked against the routes by tests
+web/                  SvelteKit web app (server-rendered, Node.js)
+  src/routes/           pages and form actions
+  src/lib/components/   shared Svelte components
+  src/lib/i18n/         French, English and Arabic messages
+  src/lib/server/       API client, session cookies, form helpers
+  e2e/                  Playwright browser tests
+examples/             API client script and push gateway, see examples/README.md
+docs/                 architecture, configuration, deployment, development
+docker-compose.yml    the whole stack with demo data
+Makefile              lint, test, build and run commands, also used by CI
+```
+
+The API and the web app keep the stack's usual top-level folders (`api/`,
+`web/`) rather than `apps/<name>/`.
+
+## Configuration
+
+Both apps are configured with environment variables. Every variable, its
+default and its meaning is listed in [configuration](docs/configuration.md).
+
+## Documentation
+
+- [Architecture](docs/architecture.md): components, data flow and key decisions
+- [Configuration](docs/configuration.md): every environment variable
+- [Deployment](docs/deployment.md): images, reverse proxy, database, backups
+- [Development](docs/development.md): setup, tests, translations, the API contract
+- [API](docs/api.md): authentication, errors and conventions of the REST API
+- [Payments](docs/payments.md): cash, the CMI gateway and the sandbox
+- [Push notifications](docs/push-notifications.md): the webhook and its signature
+- [Examples](examples/README.md)
+
+## Contributing, security and license
+
+Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first and
+follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems
+privately as described in [SECURITY.md](SECURITY.md).
+
+Moul Ballon is released under the [MIT License](LICENSE). Map data ©
+[OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, served
+by [OpenFreeMap](https://openfreemap.org).

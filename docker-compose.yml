@@ -1,0 +1,95 @@
+# Moul Ballon: the whole stack on one machine.
+#
+#   docker compose up --build
+#
+# Then open http://localhost:3000 and sign in with a demo account
+# (see README.md). Every setting has a default; copy .env.example to .env
+# to change one.
+name: moulballon
+
+x-api: &api
+  build:
+    context: ./api
+    args:
+      VERSION: ${MOULBALLON_VERSION:-local}
+  image: ${API_IMAGE:-moulballon-api:local}
+  environment: &api-env
+    APP_ENV: ${APP_ENV:-development}
+    DATABASE_URL: postgres://moulballon:${POSTGRES_PASSWORD:-local-dev-password}@db:5432/moulballon?sslmode=disable
+    JWT_SECRET: ${JWT_SECRET:-}
+    PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+    WEB_URL: ${WEB_URL:-http://localhost:3000}
+    # The web app forwards each visitor's address, so rate limits apply per
+    # visitor rather than to the web server as a whole.
+    TRUST_PROXY: 'true'
+    MIGRATE_ON_START: 'true'
+    LOG_LEVEL: ${LOG_LEVEL:-info}
+    LOG_FORMAT: ${LOG_FORMAT:-text}
+    PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-sandbox}
+    CMI_CLIENT_ID: ${CMI_CLIENT_ID:-}
+    CMI_STORE_KEY: ${CMI_STORE_KEY:-}
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USERNAME: ${SMTP_USERNAME:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    SMTP_FROM: ${SMTP_FROM:-Moul Ballon <no-reply@moulballon.local>}
+    PUSH_DRIVER: ${PUSH_DRIVER:-log}
+    PUSH_WEBHOOK_URL: ${PUSH_WEBHOOK_URL:-}
+    PUSH_WEBHOOK_SECRET: ${PUSH_WEBHOOK_SECRET:-}
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: moulballon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-password}
+      POSTGRES_DB: moulballon
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U moulballon -d moulballon']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    <<: *api
+    restart: unless-stopped
+    command: ['serve']
+    ports:
+      - '${API_PORT:-8080}:8080'
+    volumes:
+      - media:/data/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Loads the demo venues, players and games once. It does nothing when the
+  # data is already there, and refuses to run when APP_ENV=production.
+  seed:
+    <<: *api
+    command: ['seed']
+    restart: 'no'
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    image: ${WEB_IMAGE:-moulballon-web:local}
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:8080
+      ORIGIN: ${WEB_URL:-http://localhost:3000}
+      MAP_STYLE_URL: ${MAP_STYLE_URL:-https://tiles.openfreemap.org/styles/liberty}
+      SOURCE_URL: ${SOURCE_URL:-}
+    ports:
+      - '${WEB_PORT:-3000}:3000'
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  media:
