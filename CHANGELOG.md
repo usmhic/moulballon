@@ -32,6 +32,7 @@ First public release.
 - `PUSH_WEBHOOK_SECRET`, which signs push webhook requests with HMAC-SHA256.
 - `TRUST_PROXY`, and the web app now passes the visitor's address to the API,
   so the sign-in limit applies per visitor.
+- Demo data in French, with bookings that fill the venue owner's dashboard.
 - Documentation: architecture, configuration, deployment, development, API,
   payments and push notifications.
 
@@ -50,6 +51,7 @@ First public release.
 - Missing and untranslated French, English and Arabic text.
 - Times in Africa/Casablanca were wrong in minimal Docker images, which lack
   time zone data.
-- Map loading in production builds, and layout overflows on small screens.
+- Map loading in production builds, and layout overflows on small screens,
+  including cut-off labels in the venue page's day picker.
 
 [Unreleased]: https://github.com/usmhic/moulballon/commits/dev
