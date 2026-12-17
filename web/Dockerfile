@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24-alpine AS base
+FROM node:25-alpine AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
 RUN corepack enable
 WORKDIR /app
@@ -16,7 +16,7 @@ RUN pnpm build
 FROM base AS prod-deps
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --prod --ignore-scripts
 
-FROM node:24-alpine
+FROM node:25-alpine
 WORKDIR /app
 # Photos can be up to 5 MB (checked by the app with a clear message), so allow
 # request bodies a little larger than adapter-node's 512 kB default.
