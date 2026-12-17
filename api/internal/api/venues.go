@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strings"
 	"time"
@@ -585,7 +586,7 @@ func (s *Server) createClosure(w http.ResponseWriter, r *http.Request) error {
 	}
 	c, err := s.store.CreateClosure(r.Context(), pitch.ID, principal(r).UserID, in.StartsAt, in.EndsAt, in.Reason)
 	if err != nil {
-		if err == store.ErrSlotTaken {
+		if errors.Is(err, store.ErrSlotTaken) {
 			return httpx.Conflict("overlaps_booking", "this period overlaps an existing booking; cancel it first")
 		}
 		return err

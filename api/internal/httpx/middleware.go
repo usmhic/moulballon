@@ -100,7 +100,7 @@ func Recover(log *slog.Logger) Middleware {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			defer func() {
 				if v := recover(); v != nil {
-					if v == http.ErrAbortHandler {
+					if v == http.ErrAbortHandler { //nolint:errorlint // recover() returns the sentinel itself, as net/http expects
 						panic(v)
 					}
 					log.ErrorContext(r.Context(), "panic", "value", v, "stack", string(debug.Stack()))

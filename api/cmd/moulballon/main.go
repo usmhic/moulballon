@@ -178,7 +178,7 @@ func serve(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 	if cfg.MigrateOnStart {
 		db := stdlib.OpenDBFromPool(pool)
 		err := migrations.Run(ctx, db, "up")
-		db.Close()
+		_ = db.Close()
 		if err != nil {
 			return fmt.Errorf("migrations: %w", err)
 		}
@@ -237,7 +237,8 @@ func healthcheck() error {
 		addr = "127.0.0.1" + addr
 	}
 	client := &http.Client{Timeout: 3 * time.Second}
-	res, err := client.Get("http://" + addr + "/healthz")
+	// The address comes from the server's own configuration, not from a request.
+	res, err := client.Get("http://" + addr + "/healthz") //nolint:gosec // G704: see above
 	if err != nil {
 		return err
 	}

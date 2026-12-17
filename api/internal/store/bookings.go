@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"time"
 
 	"github.com/google/uuid"
@@ -218,7 +219,7 @@ func (s *Store) SettlePayment(ctx context.Context, paymentID uuid.UUID, succeede
 		err := tx.db.QueryRow(ctx, `
 			UPDATE payments SET status = $2, provider_ref = $3, payload = $4, updated_at = now()
 			WHERE id = $1 AND status = 'pending' RETURNING booking_id`, paymentID, status, providerRef, raw).Scan(&bookingID)
-		if mapErr(err) == ErrNotFound {
+		if errors.Is(mapErr(err), ErrNotFound) {
 			p, err := tx.PaymentByID(ctx, paymentID)
 			if err != nil {
 				return err
