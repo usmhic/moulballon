@@ -23,7 +23,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "api:types": "openapi-typescript ../api/openapi/openapi.yaml -o src/lib/api/schema.d.ts && prettier --write src/lib/api/schema.d.ts"
+    "api:types": "openapi-typescript ../api/openapi/openapi.yaml -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
     "openapi-fetch": "^0.17.0"
