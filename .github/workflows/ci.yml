@@ -1,0 +1,175 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GOLANGCI_LINT_VERSION: v2.14
+
+jobs:
+  lint:
+    name: Lint and format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm --dir web install --frozen-lockfile
+      - name: golangci-lint (API)
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: ${{ env.GOLANGCI_LINT_VERSION }}
+          working-directory: api
+      - name: golangci-lint (push gateway example)
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: ${{ env.GOLANGCI_LINT_VERSION }}
+          working-directory: examples/push-gateway
+          args: --config ../../api/.golangci.yml
+      - run: make format-check
+      - run: make lint-web
+      - run: make lint-openapi
+      - name: API types match the OpenAPI contract
+        run: |
+          make api-types
+          git diff --exit-code -- web/src/lib/api/schema.d.ts \
+            || { echo "::error::Run 'make api-types' and commit web/src/lib/api/schema.d.ts"; exit 1; }
+
+  typecheck:
+    name: Type-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm --dir web install --frozen-lockfile
+      - run: make typecheck
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    env:
+      # Test-only credentials of the service container below; the database tests run against it.
+      TEST_DATABASE_URL: postgres://ci-only-user:ci-only-password@localhost:5432/moulballon_test?sslmode=disable
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: ci-only-user
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: moulballon_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ci-only-user -d moulballon_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm --dir web install --frozen-lockfile
+      - run: make test
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm --dir web install --frozen-lockfile
+      - run: make build
+
+  e2e:
+    name: Docker stack, browser tests and examples
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE: docker compose -f docker-compose.yml -f examples/push-gateway/compose.yaml
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm --dir web install --frozen-lockfile
+      - name: Build the images and start the stack
+        run: $COMPOSE up --build --detach --wait --wait-timeout 300 api web push-gateway
+      - name: Load the demo data
+        run: $COMPOSE run --rm seed
+      - name: Install the browser
+        run: pnpm --dir web exec playwright install --with-deps chromium
+      - name: Browser tests
+        run: pnpm --dir web test:e2e
+        env:
+          E2E_BASE_URL: http://localhost:3000
+      - name: API client example
+        run: node examples/api-client/client.mjs
+      - name: The push gateway received the notification
+        run: |
+          for _ in $(seq 1 20); do
+            if $COMPOSE logs push-gateway | grep -q 'kind=connection.requested'; then exit 0; fi
+            sleep 2
+          done
+          echo "::error::No push reached the example gateway"
+          exit 1
+      - name: Stack logs
+        if: failure()
+        run: $COMPOSE logs --no-color
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: playwright-report
+          path: web/playwright-report/
+          retention-days: 7
