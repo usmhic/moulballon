@@ -70,6 +70,8 @@ type PaymentsConfig struct {
 type PushConfig struct {
 	Driver     string // log | webhook
 	WebhookURL string
+	// WebhookSecret, when set, signs each webhook body (see package push).
+	WebhookSecret string
 }
 
 // IsProduction reports whether the API runs in production mode.
@@ -118,8 +120,9 @@ func Load() (Config, error) {
 			CMIGatewayURL: e.str("CMI_GATEWAY_URL", "https://testpayment.cmi.co.ma/fim/est3Dgate"),
 		},
 		Push: PushConfig{
-			Driver:     e.str("PUSH_DRIVER", "log"),
-			WebhookURL: e.str("PUSH_WEBHOOK_URL", ""),
+			Driver:        e.str("PUSH_DRIVER", "log"),
+			WebhookURL:    e.str("PUSH_WEBHOOK_URL", ""),
+			WebhookSecret: e.str("PUSH_WEBHOOK_SECRET", ""),
 		},
 	}
 	if e.err != nil {
