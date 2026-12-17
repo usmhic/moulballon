@@ -1,0 +1,55 @@
+# Changelog
+
+All notable changes to Moul Ballon are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+First public release.
+
+### Added
+
+- Pickup games: create public or private games with a level, price and player
+  limit, join, leave, waiting list, invitations, reminders and endorsements.
+- Groups with members, admins and recurring games.
+- Connections between players and a notification centre.
+- Venue pages with pitches, opening hours, photos and a map, and booking of
+  free slots, paid in cash at the venue or online by card through CMI.
+- Owner space to manage venues, pitches, prices, photos and bookings, and an
+  admin space to approve venues.
+- French, English and Arabic interface, with right-to-left layout in Arabic.
+- REST API described by OpenAPI 3.1, with a test that keeps the two in step.
+- Docker images for the API and the web app, and a Docker Compose stack that
+  starts the whole app with demo data.
+- CI that checks formatting, lint, types, unit tests, builds, and browser tests
+  against the Docker stack; images published to the GitHub Container Registry
+  for each version tag.
+- Examples: a script that uses the API without dependencies, and a push
+  gateway that receives the API's notifications.
+- `PUSH_WEBHOOK_SECRET`, which signs push webhook requests with HMAC-SHA256.
+- `TRUST_PROXY`, and the web app now passes the visitor's address to the API,
+  so the sign-in limit applies per visitor.
+- Documentation: architecture, configuration, deployment, development, API,
+  payments and push notifications.
+
+### Changed
+
+- The demo accounts' password is now `demo-password`, and the default local
+  database password is `local-dev-password`. A local database created with the
+  old defaults needs `POSTGRES_PASSWORD` or `DATABASE_URL` set to the old
+  password, or a fresh start with `docker compose down -v`.
+
+### Fixed
+
+- Photo uploads larger than 512 kB failed in the web app's production build.
+- After a form action, such as uploading a photo, owner and group pages went
+  back to their first tab and lost the filters.
+- Missing and untranslated French, English and Arabic text.
+- Times in Africa/Casablanca were wrong in minimal Docker images, which lack
+  time zone data.
+- Map loading in production builds, and layout overflows on small screens.
+
+[Unreleased]: https://github.com/usmhic/moulballon/commits/dev

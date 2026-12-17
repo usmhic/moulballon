@@ -30,8 +30,10 @@ push provider.
   `X-Moulballon-Signature: sha256=<hex>`, the HMAC-SHA256 of the raw body with
   that secret. Recompute it and compare in constant time before trusting the
   body, as `Verify` does.
-- Answer with a 2xx status once the notification is handed over. Any other
-  status, or no answer within 10 seconds, makes the API try again later.
+- Answer with a 2xx status once the notification is handed over. The API sends
+  each notification once and only logs a warning on another status or after 10
+  seconds without an answer, so queue and retry inside the gateway if you need
+  stronger delivery.
 
 ## Run it
 

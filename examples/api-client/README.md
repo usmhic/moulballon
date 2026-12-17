@@ -32,7 +32,7 @@ The demo accounts only exist when the API runs with `APP_ENV=development` or
 | --------------- | ------------------------- | -------------------------------------------- |
 | `API_URL`       | `http://localhost:8080`   | Base URL of the API                          |
 | `DEMO_EMAIL`    | `yassine@moulballon.test` | Demo player who sends the connection request |
-| `DEMO_PASSWORD` | `demo-password`              | Password of the demo accounts                |
+| `DEMO_PASSWORD` | `demo-password`           | Password of the demo accounts                |
 | `CITY`          | `tangier`                 | City to browse and sign up in                |
 
 Each run creates a new player. Sign-up and sign-in are rate limited per

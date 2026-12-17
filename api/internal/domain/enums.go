@@ -11,7 +11,7 @@ const (
 	RoleAdmin  = "admin"
 )
 
-// Enumerations shared by the API, the web app and the mobile apps.
+// Enumerations shared by the API and its clients (see GET /v1/meta).
 var (
 	Roles            = []string{RolePlayer, RoleOwner, RoleAdmin}
 	Positions        = []string{"goalkeeper", "defender", "midfielder", "forward"}
