@@ -54,7 +54,7 @@
 		<p class="mb-4 rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-800">{i18n.t(`owner.venue.${v.status}Notice`)}</p>
 	{/if}
 
-	<div class="grid gap-6 lg:grid-cols-[1fr_380px]">
+	<div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
 		<div class="flex flex-col gap-6">
 			<section class="card overflow-hidden">
 				<div class="relative aspect-[16/7] bg-gradient-to-br from-pitch-600 to-pitch-900">
@@ -80,7 +80,7 @@
 						</div>
 						{#if isManager}<a href="/owner/venues/{v.id}" class="btn-secondary"><Icon name="edit" size={18} />{i18n.t('common.edit')}</a>{/if}
 					</div>
-					{#if v.description}<p class="mt-4 whitespace-pre-line text-sm leading-relaxed">{v.description}</p>{/if}
+					{#if v.description}<p dir="auto" class="mt-4 whitespace-pre-line text-sm leading-relaxed">{v.description}</p>{/if}
 					{#if v.amenities.length}
 						<ul class="mt-4 flex flex-wrap gap-1.5">
 							{#each v.amenities as a (a)}<li class="chip bg-surface text-ink">{i18n.t(`amenity.${a}`)}</li>{/each}

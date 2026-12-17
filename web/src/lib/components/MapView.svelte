@@ -44,8 +44,15 @@
 		let disposed = false;
 		(async () => {
 			try {
-				const [ml] = await Promise.all([import('maplibre-gl'), import('maplibre-gl/dist/maplibre-gl.css')]);
+				const [ml, worker] = await Promise.all([
+					import('maplibre-gl'),
+					// MapLibre looks for its worker next to its own module, which is not
+					// where the bundler puts it, so hand it the emitted asset URL.
+					import('maplibre-gl/dist/maplibre-gl-worker.mjs?url'),
+					import('maplibre-gl/dist/maplibre-gl.css')
+				]);
 				if (disposed) return;
+				ml.setWorkerUrl(worker.default);
 				lib = ml;
 				const m = new ml.Map({
 					container,
@@ -56,6 +63,12 @@
 					zoom,
 					attributionControl: { compact: true }
 				});
+				// A style or tile server that cannot be reached leaves an empty canvas;
+				// show the fallback message instead.
+				m.on('error', () => {
+					if (!m.isStyleLoaded()) failed = true;
+				});
+				m.on('load', () => (failed = false));
 				m.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
 				if (picking) {
 					m.on('click', (e) => {

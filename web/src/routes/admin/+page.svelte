@@ -19,7 +19,7 @@
 	</dl>
 	<div class="mt-4"><FormMessage {form} /></div>
 
-	<div class="mt-6 grid gap-8 lg:grid-cols-[1fr_320px]">
+	<div class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
 		<section>
 			<div class="flex flex-wrap items-center justify-between gap-2">
 				<h2 class="h2">{i18n.t('admin.venues')}</h2>

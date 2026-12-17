@@ -12,7 +12,7 @@
 	<div class="min-w-0">
 		<p class="truncate font-semibold">{player.displayName}</p>
 		<p class="truncate text-sm text-muted">
-			{i18n.t(`skill.${player.skillLevel}`)}{#each player.positions as p (p)} · {i18n.t(`position.${p}`)}{/each}
+			{[i18n.t(`skill.${player.skillLevel}`), ...player.positions.map((pos) => i18n.t(`position.${pos}`))].join(' · ')}
 		</p>
 	</div>
 </a>

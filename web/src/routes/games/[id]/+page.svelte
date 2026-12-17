@@ -53,7 +53,7 @@
 
 <div class="page">
 	<a href="/games" class="btn-ghost -ms-3 mb-2 px-3"><Icon name="back" size={18} class="flip-rtl" />{i18n.t('nav.games')}</a>
-	<div class="grid gap-6 lg:grid-cols-[1fr_360px]">
+	<div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
 		<div class="flex flex-col gap-6">
 			<section class="card p-6">
 				<div class="flex flex-wrap items-center gap-2">
@@ -103,7 +103,7 @@
 						</div>
 					</div>
 				</dl>
-				{#if g.description}<p class="mt-5 whitespace-pre-line text-sm leading-relaxed">{g.description}</p>{/if}
+				{#if g.description}<p dir="auto" class="mt-5 whitespace-pre-line text-sm leading-relaxed">{g.description}</p>{/if}
 			</section>
 
 			<MapView styleUrl={page.data.mapStyle} markers={[{ lat: g.lat, lng: g.lng, title: g.locationName }]} zoom={14} class="h-64" />
@@ -118,7 +118,7 @@
 								<span class="min-w-0">
 									<span class="block truncate text-sm font-medium">{p.displayName}{p.userId === g.organizerId ? ` · ${i18n.t('game.organizer')}` : ''}</span>
 									<span class="block truncate text-xs text-muted">
-										{i18n.t(`skill.${p.skillLevel}`)}{#each p.positions as pos (pos)} · {i18n.t(`position.${pos}`)}{/each}
+										{[i18n.t(`skill.${p.skillLevel}`), ...p.positions.map((pos) => i18n.t(`position.${pos}`))].join(' · ')}
 									</span>
 								</span>
 							</a>

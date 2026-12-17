@@ -16,7 +16,7 @@
 	<p class="mt-4 text-sm text-muted">{i18n.t('invite.youAreInvited')}</p>
 	<h1 class="h1 mt-1">{data.group.name}</h1>
 	<p class="mt-1 text-sm text-muted">{i18n.t('groups.members', { n: data.group.membersCount })}</p>
-	{#if data.group.description}<p class="mt-4 whitespace-pre-line text-sm">{data.group.description}</p>{/if}
+	{#if data.group.description}<p dir="auto" class="mt-4 whitespace-pre-line text-sm">{data.group.description}</p>{/if}
 	<form method="POST" use:enhance class="mt-6 flex w-full flex-col gap-3">
 		<FormMessage {form} />
 		<button class="btn-primary w-full">{i18n.t('invite.join')}</button>

@@ -41,7 +41,7 @@
 								<Avatar name={c.player.displayName} url={c.player.avatarUrl} size={40} />
 								<span class="min-w-0">
 									<span class="block truncate font-semibold">{c.player.displayName}</span>
-									<span class="block truncate text-sm text-muted">{i18n.t(`skill.${c.player.skillLevel}`)}{#each c.player.positions as p (p)} · {i18n.t(`position.${p}`)}{/each}</span>
+									<span class="block truncate text-sm text-muted">{[i18n.t(`skill.${c.player.skillLevel}`), ...c.player.positions.map((pos) => i18n.t(`position.${pos}`))].join(' · ')}</span>
 								</span>
 							</a>
 							<form method="POST" use:enhance class="flex gap-2">

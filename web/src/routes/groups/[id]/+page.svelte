@@ -53,7 +53,7 @@
 				{/if}
 			</div>
 		</div>
-		{#if g.description}<p class="mt-4 whitespace-pre-line text-sm leading-relaxed">{g.description}</p>{/if}
+		{#if g.description}<p dir="auto" class="mt-4 whitespace-pre-line text-sm leading-relaxed">{g.description}</p>{/if}
 		{#if data.manager && inviteUrl}
 			<div class="mt-5 rounded-xl bg-surface p-4">
 				<p class="text-sm font-medium">{i18n.t('groups.inviteLink')}</p>
@@ -92,7 +92,7 @@
 							<Avatar name={m.displayName} url={m.avatarUrl} size={40} />
 							<span class="min-w-0">
 								<span class="block truncate font-semibold">{m.displayName}{m.userId === me?.id ? ` (${i18n.t('common.you')})` : ''}</span>
-								<span class="block truncate text-sm text-muted">{i18n.t(`skill.${m.skillLevel}`)}{#each m.positions as p (p)} · {i18n.t(`position.${p}`)}{/each}</span>
+								<span class="block truncate text-sm text-muted">{[i18n.t(`skill.${m.skillLevel}`), ...m.positions.map((pos) => i18n.t(`position.${pos}`))].join(' · ')}</span>
 							</span>
 						</a>
 						{#if m.role !== 'member'}<span class="chip">{i18n.t(`groupRole.${m.role}`)}</span>{/if}

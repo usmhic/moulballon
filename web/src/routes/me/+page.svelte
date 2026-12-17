@@ -22,7 +22,7 @@
 		<div class="min-w-0 flex-1">
 			<h1 class="h1 truncate">{i18n.t('me.hello', { name: user.displayName.split(' ')[0] })}</h1>
 			<p class="text-sm text-muted">
-				{i18n.t(`skill.${user.skillLevel}`)}{#each user.positions as p (p)} · {i18n.t(`position.${p}`)}{/each}
+				{[i18n.t(`skill.${user.skillLevel}`), ...user.positions.map((pos: string) => i18n.t(`position.${pos}`))].join(' · ')}
 			</p>
 		</div>
 		<div class="flex flex-wrap gap-2">

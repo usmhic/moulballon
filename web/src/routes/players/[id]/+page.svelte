@@ -54,7 +54,7 @@
 			</div>
 		</div>
 
-		{#if p.bio}<p class="mt-6 whitespace-pre-line text-sm leading-relaxed">{p.bio}</p>{/if}
+		{#if p.bio}<p dir="auto" class="mt-6 whitespace-pre-line text-sm leading-relaxed">{p.bio}</p>{/if}
 
 		<dl class="mt-6 grid grid-cols-3 gap-3 text-center">
 			<div class="rounded-xl bg-surface p-3"><dd class="text-2xl font-bold">{p.gamesPlayed}</dd><dt class="text-xs text-muted">{i18n.t('player.games')}</dt></div>

@@ -1,11 +1,13 @@
 import { getContext, setContext } from 'svelte';
-import { fr, type Messages } from './fr.js';
+import { fr, type Message, type MessageKey, type Messages } from './fr.js';
 import { en } from './en.js';
 import { ar } from './ar.js';
+import { intl } from '../format.js';
+
+export type { Message, MessageKey, Messages };
 
 export const locales = ['fr', 'en', 'ar'] as const;
 export type Locale = (typeof locales)[number];
-export type MessageKey = keyof Messages;
 
 export const dictionaries: Record<Locale, Messages> = { fr, en, ar };
 export const localeNames: Record<Locale, string> = { fr: 'Français', en: 'English', ar: 'العربية' };
@@ -25,14 +27,34 @@ export function negotiate(header: string | null): Locale {
 
 export type Translate = (key: MessageKey | (string & {}), params?: Record<string, string | number>) => string;
 
+const translators = new Map<Locale, Translate>();
+
+/**
+ * Returns the translate function for a locale. Missing keys fall back to
+ * French, then to the key itself. `{name}` placeholders are replaced from
+ * `params`, and plural messages pick their form from `params.n`.
+ */
 export function translator(locale: Locale): Translate {
-	const dict = dictionaries[locale] as Record<string, string>;
-	const fallback = fr as Record<string, string>;
-	return (key, params) => {
-		let s = dict[key] ?? fallback[key] ?? key;
+	const cached = translators.get(locale);
+	if (cached) return cached;
+	const dict = dictionaries[locale] as Record<string, Message>;
+	const fallback = fr as Record<string, Message>;
+	const plural = new Intl.PluralRules(intl(locale));
+	const t: Translate = (key, params) => {
+		const message = dict[key] ?? fallback[key];
+		if (message === undefined) return key;
+		let s: string;
+		if (typeof message === 'string') {
+			s = message;
+		} else {
+			const n = Number(params?.n ?? 0);
+			s = message[plural.select(n)] ?? message.other;
+		}
 		if (params) for (const [k, v] of Object.entries(params)) s = s.replaceAll(`{${k}}`, String(v));
 		return s;
 	};
+	translators.set(locale, t);
+	return t;
 }
 
 export interface I18n {
