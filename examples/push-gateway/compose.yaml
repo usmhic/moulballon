@@ -1,0 +1,25 @@
+# Adds the example push gateway to the main stack and points the API at it.
+# Run from the repository root:
+#
+#   docker compose -f docker-compose.yml -f examples/push-gateway/compose.yaml up --build
+#
+# Paths are relative to the repository root (the first compose file).
+services:
+  push-gateway:
+    build: ./examples/push-gateway
+    image: moulballon-push-gateway:local
+    environment:
+      PUSH_WEBHOOK_SECRET: ${PUSH_WEBHOOK_SECRET:-example-only-push-secret}
+    healthcheck:
+      test: ['CMD', 'push-gateway', 'healthcheck']
+      interval: 5s
+      retries: 10
+
+  api:
+    environment:
+      PUSH_DRIVER: webhook
+      PUSH_WEBHOOK_URL: http://push-gateway:9000/push
+      PUSH_WEBHOOK_SECRET: ${PUSH_WEBHOOK_SECRET:-example-only-push-secret}
+    depends_on:
+      push-gateway:
+        condition: service_healthy

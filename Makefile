@@ -2,6 +2,8 @@
 
 SHELL := /bin/bash
 WEB   := pnpm --dir web
+# Formats the Markdown, YAML and examples outside web/ (web/ has its own setup).
+PRETTIER := web/node_modules/.bin/prettier
 DEV_COMPOSE := docker compose -f docker-compose.yml -f docker-compose.dev.yml
 # Loads api/.env, when present, before running the API locally.
 API_ENV := set -a; if [ -f api/.env ]; then . api/.env; fi; set +a;
@@ -21,8 +23,9 @@ install: ## Install the web dependencies and download the Go modules
 
 .PHONY: lint lint-api lint-web lint-openapi
 lint: lint-api lint-web lint-openapi ## Run every linter
-lint-api: ## Lint the Go code (golangci-lint)
+lint-api: ## Lint the Go code of the API and the examples (golangci-lint)
 	cd api && golangci-lint run ./...
+	cd examples/push-gateway && golangci-lint run --config ../../api/.golangci.yml ./...
 lint-web: ## Lint the web app (Prettier and ESLint)
 	$(WEB) lint
 lint-openapi: ## Lint the OpenAPI contract (Redocly)
@@ -30,22 +33,28 @@ lint-openapi: ## Lint the OpenAPI contract (Redocly)
 
 .PHONY: format format-check
 format: ## Format all code
-	cd api && gofmt -w .
+	gofmt -w api examples
 	$(WEB) format
+	$(PRETTIER) --write .
 format-check: ## Check formatting without changing files
-	@unformatted="$$(cd api && gofmt -l .)"; \
+	@unformatted="$$(gofmt -l api examples)"; \
 	if [ -n "$$unformatted" ]; then echo "Run make format. Not formatted:"; echo "$$unformatted"; exit 1; fi
 	$(WEB) exec prettier --check .
+	$(PRETTIER) --check .
 
 .PHONY: typecheck
 typecheck: ## Type-check the Go and TypeScript code
 	cd api && go vet ./...
+	cd examples/push-gateway && go vet ./...
 	$(WEB) check
 
-.PHONY: test test-api test-web test-e2e
-test: test-api test-web ## Run the unit and integration tests
+.PHONY: test test-api test-web test-examples test-e2e
+test: test-api test-web test-examples ## Run the unit and integration tests
 test-api: ## Go tests; set TEST_DATABASE_URL to include the database tests
 	cd api && go test -race ./...
+test-examples: ## Tests of the examples
+	cd examples/push-gateway && go test ./...
+	node --check examples/api-client/client.mjs
 test-web: ## Web unit tests (Vitest)
 	$(WEB) test
 test-e2e: ## Browser tests (Playwright) against a running stack, see docs/development.md
