@@ -18,7 +18,9 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 FROM node:24-alpine
 WORKDIR /app
-ENV NODE_ENV=production PORT=3000
+# Photos can be up to 5 MB (checked by the app with a clear message), so allow
+# request bodies a little larger than adapter-node's 512 kB default.
+ENV NODE_ENV=production PORT=3000 BODY_SIZE_LIMIT=10M
 COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/build ./build
 COPY --chown=node:node package.json ./
