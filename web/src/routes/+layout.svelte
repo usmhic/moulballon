@@ -1,133 +1,175 @@
 <script lang="ts">
-	import '../app.css';
-	import { page } from '$app/state';
-	import type { LayoutProps } from './$types';
-	import Icon, { type IconName } from '#lib/components/Icon.svelte';
-	import Avatar from '#lib/components/Avatar.svelte';
-	import { localeNames, locales, provideI18n } from '#lib/i18n/index.js';
+  import '../app.css';
+  import { page } from '$app/state';
+  import type { LayoutProps } from './$types';
+  import Icon, { type IconName } from '#lib/components/Icon.svelte';
+  import Avatar from '#lib/components/Avatar.svelte';
+  import { localeNames, locales, provideI18n } from '#lib/i18n/index.js';
 
-	let { data, children }: LayoutProps = $props();
-	const i18n = provideI18n(() => data.locale);
+  let { data, children }: LayoutProps = $props();
+  const i18n = provideI18n(() => data.locale);
 
-	type NavItem = { href: string; label: string; icon: IconName };
-	const nav = $derived<NavItem[]>([
-		{ href: '/games', label: i18n.t('nav.games'), icon: 'ball' },
-		{ href: '/venues', label: i18n.t('nav.venues'), icon: 'pitch' },
-		{ href: '/players', label: i18n.t('nav.players'), icon: 'users' },
-		{ href: '/groups', label: i18n.t('nav.groups'), icon: 'group' }
-	]);
-	const mobileNav = $derived<NavItem[]>([
-		{ href: '/', label: i18n.t('nav.home'), icon: 'home' },
-		{ href: '/games', label: i18n.t('nav.games'), icon: 'ball' },
-		{ href: '/venues', label: i18n.t('nav.venues'), icon: 'pitch' },
-		{ href: '/groups', label: i18n.t('nav.groups'), icon: 'group' },
-		{ href: data.user ? '/me' : '/login', label: i18n.t('nav.me'), icon: 'user' }
-	]);
-	const active = (href: string) =>
-		href === '/' ? page.url.pathname === '/' : page.url.pathname === href || page.url.pathname.startsWith(href + '/');
-	const isOwner = $derived(data.user?.role === 'owner' || data.user?.role === 'admin');
+  type NavItem = { href: string; label: string; icon: IconName };
+  const nav = $derived<NavItem[]>([
+    { href: '/games', label: i18n.t('nav.games'), icon: 'ball' },
+    { href: '/venues', label: i18n.t('nav.venues'), icon: 'pitch' },
+    { href: '/players', label: i18n.t('nav.players'), icon: 'users' },
+    { href: '/groups', label: i18n.t('nav.groups'), icon: 'group' },
+  ]);
+  const mobileNav = $derived<NavItem[]>([
+    { href: '/', label: i18n.t('nav.home'), icon: 'home' },
+    { href: '/games', label: i18n.t('nav.games'), icon: 'ball' },
+    { href: '/venues', label: i18n.t('nav.venues'), icon: 'pitch' },
+    { href: '/groups', label: i18n.t('nav.groups'), icon: 'group' },
+    { href: data.user ? '/me' : '/login', label: i18n.t('nav.me'), icon: 'user' },
+  ]);
+  const active = (href: string) =>
+    href === '/'
+      ? page.url.pathname === '/'
+      : page.url.pathname === href || page.url.pathname.startsWith(href + '/');
+  const isOwner = $derived(data.user?.role === 'owner' || data.user?.role === 'admin');
 </script>
 
 <svelte:head>
-	<title>{i18n.t('app.name')}</title>
-	<meta name="description" content={i18n.t('app.tagline')} />
+  <title>{i18n.t('app.name')}</title>
+  <meta name="description" content={i18n.t('app.tagline')} />
 </svelte:head>
 
-<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2">
-	{i18n.t('common.skipToContent')}
+<a
+  href="#main"
+  class="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2"
+>
+  {i18n.t('common.skipToContent')}
 </a>
 
 <header class="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
-	<div class="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
-		<a href="/" class="flex items-center gap-2 font-extrabold tracking-tight text-pitch-800">
-			<span class="flex h-8 w-8 items-center justify-center rounded-lg bg-pitch-700 text-white"><Icon name="ball" size={20} /></span>
-			<span class="text-lg">{i18n.t('app.name')}</span>
-		</a>
-		<nav class="ms-4 hidden items-center gap-1 md:flex" aria-label={i18n.t('nav.main')}>
-			{#each nav as item (item.href)}
-				<a
-					href={item.href}
-					class="rounded-lg px-3 py-2 text-sm font-medium {active(item.href) ? 'bg-pitch-50 text-pitch-800' : 'text-muted hover:text-ink'}"
-					aria-current={active(item.href) ? 'page' : undefined}>{item.label}</a
-				>
-			{/each}
-			{#if isOwner}
-				<a
-					href="/owner"
-					class="rounded-lg px-3 py-2 text-sm font-medium {active('/owner') ? 'bg-pitch-50 text-pitch-800' : 'text-muted hover:text-ink'}"
-					>{i18n.t('nav.owner')}</a
-				>
-			{/if}
-		</nav>
-		<div class="ms-auto flex items-center gap-1">
-			<details class="relative">
-				<summary class="btn-ghost cursor-pointer list-none px-2.5" aria-label={i18n.t('nav.language')}>
-					<Icon name="globe" size={20} />
-					<span class="hidden text-xs uppercase sm:inline">{data.locale}</span>
-				</summary>
-				<form method="POST" action="/language" class="card absolute end-0 z-40 mt-2 flex w-40 flex-col p-1">
-					<input type="hidden" name="next" value={page.url.pathname + page.url.search} />
-					{#each locales as l (l)}
-						<button
-							name="locale"
-							value={l}
-							class="rounded-lg px-3 py-2 text-start text-sm hover:bg-pitch-50 {l === data.locale ? 'font-semibold text-pitch-800' : ''}"
-							lang={l}>{localeNames[l]}</button
-						>
-					{/each}
-				</form>
-			</details>
-			{#if data.user}
-				<a href="/notifications" class="btn-ghost relative px-2.5" aria-label={i18n.t('nav.notifications')}>
-					<Icon name="bell" size={20} />
-					{#if data.unread > 0}
-						<span class="absolute end-1 top-1 min-w-4 rounded-full bg-red-600 px-1 text-center text-[10px] leading-4 font-bold text-white">
-							{data.unread > 99 ? '99+' : data.unread}
-						</span>
-					{/if}
-				</a>
-				<a href="/me" class="ms-1 hidden items-center gap-2 rounded-full p-0.5 pe-3 hover:bg-pitch-50 sm:flex">
-					<Avatar name={data.user.displayName} url={data.user.avatarUrl} size={32} />
-					<span class="max-w-32 truncate text-sm font-medium">{data.user.displayName.split(' ')[0]}</span>
-				</a>
-			{:else}
-				<a href="/login" class="btn-ghost hidden sm:inline-flex">{i18n.t('nav.login')}</a>
-				<a href="/register" class="btn-primary">{i18n.t('nav.register')}</a>
-			{/if}
-		</div>
-	</div>
+  <div class="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
+    <a href="/" class="flex items-center gap-2 font-extrabold tracking-tight text-pitch-800">
+      <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-pitch-700 text-white">
+        <Icon name="ball" size={20} />
+      </span>
+      <span class="text-lg">{i18n.t('app.name')}</span>
+    </a>
+    <nav class="ms-4 hidden items-center gap-1 md:flex" aria-label={i18n.t('nav.main')}>
+      {#each nav as item (item.href)}
+        <a
+          href={item.href}
+          class="rounded-lg px-3 py-2 text-sm font-medium {active(item.href)
+            ? 'bg-pitch-50 text-pitch-800'
+            : 'text-muted hover:text-ink'}"
+          aria-current={active(item.href) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      {/each}
+      {#if isOwner}
+        <a
+          href="/owner"
+          class="rounded-lg px-3 py-2 text-sm font-medium {active('/owner')
+            ? 'bg-pitch-50 text-pitch-800'
+            : 'text-muted hover:text-ink'}"
+        >
+          {i18n.t('nav.owner')}
+        </a>
+      {/if}
+    </nav>
+    <div class="ms-auto flex items-center gap-1">
+      <details class="relative">
+        <summary
+          class="btn-ghost cursor-pointer list-none px-2.5"
+          aria-label={i18n.t('nav.language')}
+        >
+          <Icon name="globe" size={20} />
+          <span class="hidden text-xs uppercase sm:inline">{data.locale}</span>
+        </summary>
+        <form
+          method="POST"
+          action="/language"
+          class="card absolute end-0 z-40 mt-2 flex w-40 flex-col p-1"
+        >
+          <input type="hidden" name="next" value={page.url.pathname + page.url.search} />
+          {#each locales as l (l)}
+            <button
+              name="locale"
+              value={l}
+              class="rounded-lg px-3 py-2 text-start text-sm hover:bg-pitch-50 {l === data.locale
+                ? 'font-semibold text-pitch-800'
+                : ''}"
+              lang={l}
+            >
+              {localeNames[l]}
+            </button>
+          {/each}
+        </form>
+      </details>
+      {#if data.user}
+        <a
+          href="/notifications"
+          class="btn-ghost relative px-2.5"
+          aria-label={i18n.t('nav.notifications')}
+        >
+          <Icon name="bell" size={20} />
+          {#if data.unread > 0}
+            <span
+              class="absolute end-1 top-1 min-w-4 rounded-full bg-red-600 px-1 text-center text-[10px] leading-4 font-bold text-white"
+            >
+              {data.unread > 99 ? '99+' : data.unread}
+            </span>
+          {/if}
+        </a>
+        <a
+          href="/me"
+          class="ms-1 hidden items-center gap-2 rounded-full p-0.5 pe-3 hover:bg-pitch-50 sm:flex"
+        >
+          <Avatar name={data.user.displayName} url={data.user.avatarUrl} size={32} />
+          <span class="max-w-32 truncate text-sm font-medium">
+            {data.user.displayName.split(' ')[0]}
+          </span>
+        </a>
+      {:else}
+        <a href="/login" class="btn-ghost hidden sm:inline-flex">{i18n.t('nav.login')}</a>
+        <a href="/register" class="btn-primary">{i18n.t('nav.register')}</a>
+      {/if}
+    </div>
+  </div>
 </header>
 
 <main id="main" class="flex-1">
-	{@render children()}
+  {@render children()}
 </main>
 
 <footer class="hidden border-t border-line bg-white md:block">
-	<div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-sm text-muted">
-		<p>© {new Date().getFullYear()} {i18n.t('app.name')} · {i18n.t('footer.madeIn')}</p>
-		<nav class="flex gap-4">
-			<a href="/about" class="hover:text-ink">{i18n.t('footer.about')}</a>
-			<a href="https://github.com/usmhic/moulballon" class="hover:text-ink" rel="noopener">{i18n.t('footer.openSource')}</a>
-		</nav>
-	</div>
+  <div
+    class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-sm text-muted"
+  >
+    <p>© {new Date().getFullYear()} {i18n.t('app.name')} · {i18n.t('footer.madeIn')}</p>
+    <nav class="flex gap-4">
+      <a href="/about" class="hover:text-ink">{i18n.t('footer.about')}</a>
+      <a href="https://github.com/usmhic/moulballon" class="hover:text-ink" rel="noopener">
+        {i18n.t('footer.openSource')}
+      </a>
+    </nav>
+  </div>
 </footer>
 
 <nav
-	class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
-	aria-label={i18n.t('nav.main')}
+  class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+  aria-label={i18n.t('nav.main')}
 >
-	<ul class="grid grid-cols-5">
-		{#each mobileNav as item (item.label)}
-			<li>
-				<a
-					href={item.href}
-					class="flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium {active(item.href) ? 'text-pitch-700' : 'text-muted'}"
-					aria-current={active(item.href) ? 'page' : undefined}
-				>
-					<Icon name={item.icon} size={22} />
-					{item.label}
-				</a>
-			</li>
-		{/each}
-	</ul>
+  <ul class="grid grid-cols-5">
+    {#each mobileNav as item (item.label)}
+      <li>
+        <a
+          href={item.href}
+          class="flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium {active(item.href)
+            ? 'text-pitch-700'
+            : 'text-muted'}"
+          aria-current={active(item.href) ? 'page' : undefined}
+        >
+          <Icon name={item.icon} size={22} />
+          {item.label}
+        </a>
+      </li>
+    {/each}
+  </ul>
 </nav>

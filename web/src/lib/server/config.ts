@@ -9,8 +9,8 @@ export const MAP_STYLE_URL = env.MAP_STYLE_URL ?? 'https://tiles.openfreemap.org
 
 /** Send cookies with the Secure flag. Defaults to true unless ORIGIN is plain http. */
 export const COOKIE_SECURE = env.COOKIE_SECURE
-	? env.COOKIE_SECURE === 'true'
-	: !(env.ORIGIN ?? 'http://localhost').startsWith('http://');
+  ? env.COOKIE_SECURE === 'true'
+  : !(env.ORIGIN ?? 'http://localhost').startsWith('http://');
 
 /** Public link to the source code, shown on the About page when set. */
 export const SOURCE_URL = env.SOURCE_URL ?? '';
