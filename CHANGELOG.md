@@ -38,6 +38,13 @@ First public release.
 
 ### Changed
 
+- `main` is the only long-lived branch: pull requests, CI and Dependabot all
+  target it.
+- The `.env.example` files list every setting, grouped and commented, and
+  `docker-compose.yml` passes the photo storage, CMI gateway, CORS and proxy
+  address settings through.
+- Docker images use Alpine 3.24, and the workflows use the latest major
+  versions of their actions.
 - The demo accounts' password is now `demo-password`, and the default local
   database password is `local-dev-password`. A local database created with the
   old defaults needs `POSTGRES_PASSWORD` or `DATABASE_URL` set to the old
