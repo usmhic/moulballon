@@ -16,9 +16,9 @@ By taking part you agree to follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Making a change
 
-1. Fork the repository and create a branch from `main`, named for the change,
-   such as `fix/booking-timezone` or `docs/deployment`. `main` is the only
-   long-lived branch and is kept passing CI.
+1. Fork the repository and create a branch from `dev`, named for the change,
+   such as `fix/booking-timezone` or `docs/deployment`. `dev` is where work
+   comes together; `main` holds released code and only receives releases.
 2. Set up the project as [development](docs/development.md) describes.
 3. Make your change, with tests for new behaviour.
 4. Run the checks CI runs:
@@ -27,7 +27,7 @@ By taking part you agree to follow the [code of conduct](CODE_OF_CONDUCT.md).
    make format-check lint typecheck test
    ```
 
-5. Open a pull request against `main` and fill in the template. It is merged
+5. Open a pull request against `dev` and fill in the template. It is merged
    once CI passes and a maintainer has reviewed it.
 
 ### Guidelines

@@ -19,10 +19,12 @@ export function saveSession(cookies: Cookies, s: Session) {
   cookies.set(REFRESH, s.refreshToken, { ...base, maxAge: REFRESH_MAX_AGE });
 }
 
+/** Removes the session cookies, signing the browser out. */
 export function clearSession(cookies: Cookies) {
   for (const name of [ACCESS, REFRESH, EXPIRES]) cookies.delete(name, { path: '/' });
 }
 
+/** The refresh token stored for this browser, if any. */
 export function refreshToken(cookies: Cookies): string | undefined {
   return cookies.get(REFRESH);
 }

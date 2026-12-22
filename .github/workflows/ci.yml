@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [dev, main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -144,8 +144,27 @@ jobs:
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm --dir web install --frozen-lockfile
-      - name: Build the images and start the stack
-        run: $COMPOSE up --build --detach --wait --wait-timeout 300 api web push-gateway
+      - uses: docker/setup-buildx-action@v4
+      # Builds the stack's images from the compose files, reusing layers from
+      # earlier runs, and loads them for `docker compose up`.
+      - name: Build the images
+        uses: docker/bake-action@v7
+        with:
+          source: .
+          files: |
+            docker-compose.yml
+            examples/push-gateway/compose.yaml
+          targets: api,web,push-gateway
+          load: true
+          set: |
+            api.cache-from=type=gha,scope=compose-api
+            api.cache-to=type=gha,mode=max,scope=compose-api
+            web.cache-from=type=gha,scope=compose-web
+            web.cache-to=type=gha,mode=max,scope=compose-web
+            push-gateway.cache-from=type=gha,scope=compose-push-gateway
+            push-gateway.cache-to=type=gha,mode=max,scope=compose-push-gateway
+      - name: Start the stack
+        run: $COMPOSE up --detach --wait --wait-timeout 300 api web push-gateway
       - name: Load the demo data
         run: $COMPOSE run --rm seed
       - name: Install the browser

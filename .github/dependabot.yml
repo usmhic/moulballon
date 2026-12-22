@@ -3,6 +3,7 @@ updates:
   - package-ecosystem: gomod
     directories: ['/api', '/examples/push-gateway']
     schedule: { interval: weekly }
+    target-branch: dev
     commit-message: { prefix: 'chore(deps)' }
     groups:
       go:
@@ -11,6 +12,7 @@ updates:
   - package-ecosystem: npm
     directory: /web
     schedule: { interval: weekly }
+    target-branch: dev
     commit-message: { prefix: 'chore(deps)' }
     groups:
       web-minor:
@@ -19,6 +21,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    target-branch: dev
     commit-message: { prefix: 'ci' }
     groups:
       actions:
@@ -27,6 +30,7 @@ updates:
   - package-ecosystem: docker
     directories: ['/api', '/web', '/examples/push-gateway']
     schedule: { interval: weekly }
+    target-branch: dev
     commit-message: { prefix: 'chore(docker)' }
     ignore:
       # Stay on the Node.js long-term support line; move to the next one by hand.
@@ -36,4 +40,10 @@ updates:
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: weekly }
+    target-branch: dev
     commit-message: { prefix: 'chore(docker)' }
+    ignore:
+      # A new PostgreSQL major version can't open existing data without an
+      # upgrade, so move to it by hand, with a note in the changelog.
+      - dependency-name: postgres
+        update-types: ['version-update:semver-major']
