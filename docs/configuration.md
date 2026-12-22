@@ -120,3 +120,9 @@ variable it uses. It passes the API variables above through, except
 | `POSTGRES_PORT`          | `5432`                                         | Port of the database, only with `docker-compose.dev.yml`.   |
 | `API_IMAGE`, `WEB_IMAGE` | `moulballon-api:local`, `moulballon-web:local` | Images to build or run, e.g. a published `ghcr.io` image.   |
 | `MOULBALLON_VERSION`     | `local`                                        | Version printed by `moulballon version` in the built image. |
+| `STORAGE_PORT`           | `8333`                                         | Port of the `storage` profile's S3 endpoint.                |
+| `MAILPIT_PORT`           | `8025`                                         | Port of the `mail` profile's web inbox, on 127.0.0.1.       |
+| `BACKUP_KEEP_DAYS`       | `7`                                            | Days of daily dumps the `backup` profile keeps.             |
+
+The optional profiles (`storage`, `mail`, `backup`) are described in
+[scaling](scaling.md#supporting-services).

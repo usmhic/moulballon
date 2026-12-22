@@ -35,6 +35,15 @@ First public release.
 - Demo data in French, with bookings that fill the venue owner's dashboard.
 - Documentation: architecture, configuration, deployment, development, API,
   payments and push notifications.
+- Optional Compose profiles, off by default: `storage` (S3-compatible photo
+  storage with SeaweedFS), `mail` (Mailpit inbox for the app's e-mails) and
+  `backup` (daily `pg_dump` with a retention period).
+- A sign-out button on the "Moi" page. Until now there was no way to sign out
+  from the interface.
+- Scaling and hosting guide, a four-chapter tutorial for newcomers, and
+  `AGENTS.md` (with `CLAUDE.md` and Copilot instructions) for AI coding tools.
+- A test that every value of the API's enumerations shown in the interface has a
+  translation.
 
 ### Changed
 
@@ -54,6 +63,9 @@ First public release.
   database password is `local-dev-password`. A local database created with the
   old defaults needs `POSTGRES_PASSWORD` or `DATABASE_URL` set to the old
   password, or a fresh start with `docker compose down -v`.
+
+- The browser-test CI job stops after 30 minutes instead of hanging on a
+  stuck download.
 
 ### Fixed
 
