@@ -7,7 +7,7 @@ name: Docker images
 #
 # A version tag v1.2.3 publishes 1.2.3, 1.2, latest and sha-<commit> for amd64
 # and arm64. A push to main publishes main and sha-<commit> for amd64 only.
-# Pull requests and dev publish nothing; CI builds both images there.
+# Pull requests publish nothing; CI builds both images there.
 on:
   push:
     branches: [main]

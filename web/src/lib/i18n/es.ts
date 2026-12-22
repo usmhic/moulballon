@@ -3,7 +3,7 @@ import type { Messages } from './fr.js';
 export const es: Messages = {
   // App shell
   'app.name': 'Moul Ballon',
-  'app.tagline': 'Encuentra un partido, reserva una pista y juega al fútbol cerca de ti.',
+  'app.tagline': 'Encuentra partidos de fútbol, reserva pistas y juega con tu equipo.',
   'nav.main': 'Navegación principal',
   'nav.home': 'Inicio',
   'nav.games': 'Partidos',
@@ -25,6 +25,7 @@ export const es: Messages = {
 
   // Shared words
   'common.accept': 'Aceptar',
+  'common.allCities': 'Todo Marruecos',
   'common.all': 'Todos',
   'common.back': 'Volver',
   'common.cancel': 'Cancelar',
@@ -64,7 +65,7 @@ export const es: Messages = {
   'common.you': 'tú',
 
   // Home
-  'home.city': 'Tánger',
+  'home.cities': { one: '{n} ciudad en Marruecos', other: '{n} ciudades en Marruecos' },
   'home.hero.title': 'Tu próximo partido, a un toque.',
   'home.hero.subtitle':
     'Únete a partidos entre jugadores, reserva una pista por horas y mantén a tu equipo unido, todo en un mismo sitio.',
@@ -92,7 +93,7 @@ export const es: Messages = {
   'about.p1':
     'En Marruecos, el «moul ballon» es quien trae el balón: sin él no hay partido. Esta aplicación cumple ese mismo papel para todos los que aman el fútbol.',
   'about.p2':
-    'Los jugadores encuentran un partido o una pista cerca, los organizadores completan sus equipos y los propietarios gestionan sus reservas sin libreta ni un teléfono que no para de sonar.',
+    'Los jugadores encuentran un partido o una pista cerca, los organizadores completan sus equipos y los propietarios gestionan sus reservas sin libreta ni un teléfono que no para de sonar. Moul Ballon funciona en todo Marruecos, de Tánger a Agadir, y se abren más ciudades desde el espacio de administración.',
   'about.p3':
     'Moul Ballon es gratuito y de código abierto. Las ideas, los avisos de errores y las contribuciones son bienvenidos.',
   'about.source': 'Código fuente',

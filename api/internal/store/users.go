@@ -185,23 +185,26 @@ func (s *Store) CleanupTokens(ctx context.Context) error {
 // Cities
 // ---------------------------------------------------------------------------
 
+const cityColumns = `c.id, c.region_id, c.name, c.name_fr, c.name_ar, c.lat, c.lng, c.active, r.country_code`
+
 // ListCities lists cities, optionally only active ones.
 func (s *Store) ListCities(ctx context.Context, activeOnly bool) ([]domain.City, error) {
 	return many[domain.City](ctx, s.db, `
-		SELECT id, region_id, name, name_fr, name_ar, lat, lng, active FROM cities
-		WHERE active OR NOT $1 ORDER BY sort, name`, activeOnly)
+		SELECT `+cityColumns+` FROM cities c JOIN regions r ON r.id = c.region_id
+		WHERE c.active OR NOT $1 ORDER BY c.sort, c.name`, activeOnly)
 }
 
 // CityByID returns one city.
 func (s *Store) CityByID(ctx context.Context, id string) (domain.City, error) {
-	return one[domain.City](ctx, s.db, `SELECT id, region_id, name, name_fr, name_ar, lat, lng, active FROM cities WHERE id = $1`, id)
+	return one[domain.City](ctx, s.db, `
+		SELECT `+cityColumns+` FROM cities c JOIN regions r ON r.id = c.region_id WHERE c.id = $1`, id)
 }
 
 // SetCityActive enables or disables a city.
 func (s *Store) SetCityActive(ctx context.Context, id string, active bool) (domain.City, error) {
 	return one[domain.City](ctx, s.db, `
-		UPDATE cities SET active = $2 WHERE id = $1
-		RETURNING id, region_id, name, name_fr, name_ar, lat, lng, active`, id, active)
+		UPDATE cities c SET active = $2 FROM regions r WHERE c.id = $1 AND r.id = c.region_id
+		RETURNING `+cityColumns, id, active)
 }
 
 // truncate shortens s to at most n bytes without splitting a UTF-8 sequence.

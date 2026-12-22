@@ -13,7 +13,7 @@ export type Message = string | PluralMessage;
 export const fr = {
   // App shell
   'app.name': 'Moul Ballon',
-  'app.tagline': 'Trouve un match, réserve un terrain et joue au foot près de chez toi.',
+  'app.tagline': 'Trouve des matchs de foot, réserve des terrains et joue avec ton équipe.',
   'nav.main': 'Navigation principale',
   'nav.home': 'Accueil',
   'nav.games': 'Matchs',
@@ -35,6 +35,7 @@ export const fr = {
 
   // Shared words
   'common.accept': 'Accepter',
+  'common.allCities': 'Tout le Maroc',
   'common.all': 'Tous',
   'common.back': 'Retour',
   'common.cancel': 'Annuler',
@@ -74,7 +75,7 @@ export const fr = {
   'common.you': 'toi',
 
   // Home
-  'home.city': 'Tanger',
+  'home.cities': { one: '{n} ville au Maroc', other: '{n} villes au Maroc' },
   'home.hero.title': 'Ton prochain match est à portée de main.',
   'home.hero.subtitle':
     'Rejoins des matchs entre joueurs, réserve un terrain à l’heure et garde ton équipe soudée, au même endroit.',
@@ -101,7 +102,7 @@ export const fr = {
   'about.p1':
     'Au Maroc, le « moul ballon », c’est celui qui apporte le ballon : sans lui, pas de match. Cette application joue le même rôle pour tous ceux qui aiment le foot.',
   'about.p2':
-    'Les joueurs trouvent un match ou un terrain près de chez eux, les organisateurs complètent leurs équipes et les gérants suivent leurs réservations sans carnet ni téléphone qui sonne sans arrêt.',
+    'Les joueurs trouvent un match ou un terrain près de chez eux, les organisateurs complètent leurs équipes et les gérants suivent leurs réservations sans carnet ni téléphone qui sonne sans arrêt. Moul Ballon fonctionne dans tout le Maroc, de Tanger à Agadir, et d’autres villes s’ouvrent depuis l’espace d’administration.',
   'about.p3':
     'Moul Ballon est gratuit et open source. Les idées, signalements de bugs et contributions sont les bienvenus.',
   'about.source': 'Code source',

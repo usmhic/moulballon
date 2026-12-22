@@ -1,4 +1,4 @@
-<!-- Pull requests go into `dev`. Release pull requests go from `dev` into `main`. -->
+<!-- Pull requests go into `main`. Releases are version tags on `main`. -->
 
 ## Before
 

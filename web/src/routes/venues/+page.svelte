@@ -6,6 +6,7 @@
   import LocateButton from '#lib/components/LocateButton.svelte';
   import MapView from '#lib/components/MapView.svelte';
   import VenueCard from '#lib/components/VenueCard.svelte';
+  import { cityName } from '#lib/format.js';
   import { useI18n } from '#lib/i18n/index.js';
 
   let { data }: PageProps = $props();
@@ -53,6 +54,17 @@
         aria-label={i18n.t('common.search')}
       />
     </div>
+    <select
+      name="city"
+      class="input w-auto"
+      onchange={(e) => e.currentTarget.form?.requestSubmit()}
+      aria-label={i18n.t('auth.city')}
+    >
+      <option value="all" selected={data.cityId === 'all'}>{i18n.t('common.allCities')}</option>
+      {#each data.cities as c (c.id)}
+        <option value={c.id} selected={data.cityId === c.id}>{cityName(c, i18n.locale)}</option>
+      {/each}
+    </select>
     <select
       name="format"
       class="input w-auto"

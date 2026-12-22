@@ -22,6 +22,10 @@ First public release.
   admin space to approve venues.
 - French, English, Arabic and Spanish interface, with right-to-left layout in
   Arabic.
+- All of Morocco: the twelve regions and about forty cities, twelve of them
+  open from the start, a city menu on the games and venues pages, and demo
+  data in Tangier, Casablanca, Rabat, Marrakech and Agadir. Cities carry a
+  `countryCode` for later expansion.
 - A green palette built for contrast (WCAG AA for text), self-hosted Inter,
   Plus Jakarta Sans and Noto Sans Arabic typefaces, and a design guide in
   `docs/design.md`.
@@ -84,4 +88,4 @@ First public release.
 - Map loading in production builds, and layout overflows on small screens,
   including cut-off labels in the venue page's day picker.
 
-[Unreleased]: https://github.com/usmhic/moulballon/commits/dev
+[Unreleased]: https://github.com/usmhic/moulballon/commits/main

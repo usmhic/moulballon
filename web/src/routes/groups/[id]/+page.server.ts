@@ -31,10 +31,12 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
     tab === 'members' && manager ? api.GET('/v1/connections') : null,
     tab === 'schedules' && manager
       ? api.GET('/v1/venues', {
-          params: { query: { cityId: group.cityId ?? 'tangier', limit: 100 } },
+          params: {
+            query: { cityId: group.cityId ?? locals.user?.cityId ?? undefined, limit: 100 },
+          },
         })
       : null,
-    tab === 'settings' && manager ? api.GET('/v1/cities') : null,
+    (tab === 'settings' || tab === 'schedules') && manager ? api.GET('/v1/cities') : null,
   ]);
   const memberList = members ? must(members) : [];
   return {

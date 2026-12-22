@@ -11,7 +11,7 @@ docker compose up --build
 ```
 
 The first build takes a few minutes. Compose starts four things: PostgreSQL,
-the API on port 8080, a one-off `seed` job that loads demo data for Tangier, and
+the API on port 8080, a one-off `seed` job that loads demo data for five cities, and
 the web app on port 3000. You are ready when the log shows the web app as
 healthy and the `seed` job has printed `demo data loaded`.
 

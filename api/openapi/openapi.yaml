@@ -1393,7 +1393,7 @@ components:
 
     City:
       type: object
-      required: [id, regionId, name, nameFr, nameAr, lat, lng, active]
+      required: [id, regionId, name, nameFr, nameAr, lat, lng, active, countryCode]
       properties:
         id: { type: string }
         regionId: { type: string }
@@ -1403,6 +1403,10 @@ components:
         lat: { type: number }
         lng: { type: number }
         active: { type: boolean }
+        countryCode:
+          type: string
+          pattern: '^[A-Z]{2}$'
+          description: ISO 3166-1 alpha-2 code of the city's country, such as MA.
 
     Session:
       type: object

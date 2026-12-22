@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { page } from '$app/state';
   import type { City, Venue } from '#lib/api/types.js';
+  import { cityCentre, DEFAULT_CITY_ID } from '#lib/cities.js';
   import { cityName } from '#lib/format.js';
   import { useI18n } from '#lib/i18n/index.js';
   import FieldError from './FieldError.svelte';
@@ -21,8 +23,10 @@
   } = $props();
   const i18n = useI18n();
   const val = <T,>(k: string, fallback: T): T => (k in values ? (values[k] as T) : fallback);
-  // The marker starts where the venue is (or Tangier) and follows the owner's clicks.
-  let pick = $state<{ lat: number; lng: number }>({ lat: 35.7595, lng: -5.834 });
+  // The marker starts where the venue is (or in the owner's city) and follows the owner's clicks.
+  let pick = $state<{ lat: number; lng: number }>(
+    untrack(() => cityCentre(cities, venue?.cityId ?? page.data.user?.cityId)),
+  );
   $effect.pre(() => {
     const lat = val<number | undefined>('lat', venue?.lat);
     const lng = val<number | undefined>('lng', venue?.lng);
@@ -62,7 +66,8 @@
     <select class="input" id="cityId" name="cityId">
       {#each cities as c (c.id)}<option
           value={c.id}
-          selected={c.id === val('cityId', venue?.cityId ?? 'tangier')}
+          selected={c.id ===
+            val('cityId', venue?.cityId ?? page.data.user?.cityId ?? DEFAULT_CITY_ID)}
         >
           {cityName(c, i18n.locale)}
         </option>{/each}

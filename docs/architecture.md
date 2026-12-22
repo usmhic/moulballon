@@ -72,11 +72,14 @@ that ship with every PostgreSQL: `citext`, `cube`, `earthdistance`,
   impossible, even with two requests at the same instant.
 - "Near me" searches for venues and games use `earthdistance` with GiST
   indexes, so PostGIS is not needed.
-- Cities and regions are rows: opening a new city is a matter of setting
-  `active` on it from the admin page.
-- Times are stored in UTC. Venues and games are in Morocco, and slots are
-  computed in `Africa/Casablanca`; the time zone database is embedded in the
-  binary.
+- Cities and regions are rows: the twelve regions of Morocco and about forty
+  cities ship with the migrations, and opening a city is a matter of setting
+  `active` on it from the admin page. Each region carries an ISO country code
+  (`MA`), returned as `countryCode` on every city, so a second country is more
+  rows, not a new schema. See [scaling](scaling.md#new-cities-and-countries).
+- Times are stored in UTC. Venues and schedules have their own time zone
+  column (`Africa/Casablanca` for now); slots are computed in it, and the time
+  zone database is embedded in the binary.
 
 ## Web app (`web/`)
 

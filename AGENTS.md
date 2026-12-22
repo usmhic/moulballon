@@ -105,7 +105,8 @@ unset), document it in `docs/configuration.md`, and add it to the matching
 ## Conventions
 
 - Conventional Commits (`feat(api): …`, `fix(web): …`, `docs: …`). Branch from
-  `dev`, open pull requests against `dev`; `main` only receives releases.
+  `main`, open pull requests against `main`, the only long-lived branch;
+  releases are version tags on it.
 - Go: gofmt/goimports, golangci-lint config in `api/.golangci.yml`, wrap errors
   with context, no global state outside `main`. Times are stored in UTC and
   shown in `Africa/Casablanca`.

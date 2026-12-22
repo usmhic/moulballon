@@ -5,6 +5,7 @@
   import FieldError from '#lib/components/FieldError.svelte';
   import FormMessage from '#lib/components/FormMessage.svelte';
   import Icon from '#lib/components/Icon.svelte';
+  import { DEFAULT_CITY_ID } from '#lib/cities.js';
   import { cityName } from '#lib/format.js';
   import { useI18n } from '#lib/i18n/index.js';
 
@@ -98,7 +99,7 @@
     <label class="label" for="cityId">{i18n.t('auth.city')}</label>
     <select class="input" id="cityId" name="cityId">
       {#each data.cities as c (c.id)}
-        <option value={c.id} selected={(form?.values?.cityId ?? 'tangier') === c.id}>
+        <option value={c.id} selected={(form?.values?.cityId ?? DEFAULT_CITY_ID) === c.id}>
           {cityLabel(c)}
         </option>
       {/each}

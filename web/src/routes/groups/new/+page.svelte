@@ -5,13 +5,14 @@
   import FieldError from '#lib/components/FieldError.svelte';
   import FormMessage from '#lib/components/FormMessage.svelte';
   import Icon from '#lib/components/Icon.svelte';
+  import { DEFAULT_CITY_ID } from '#lib/cities.js';
   import { cityName } from '#lib/format.js';
   import { useI18n } from '#lib/i18n/index.js';
 
   let { data, form }: PageProps = $props();
   const i18n = useI18n();
   const v = $derived((form?.values ?? {}) as Record<string, string | null>);
-  const cityId = $derived(v.cityId ?? page.data.user?.cityId ?? 'tangier');
+  const cityId = $derived(v.cityId ?? page.data.user?.cityId ?? DEFAULT_CITY_ID);
 </script>
 
 <svelte:head><title>{i18n.t('groups.create')} · {i18n.t('app.name')}</title></svelte:head>

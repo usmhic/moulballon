@@ -3,6 +3,7 @@
   import GameCard from '#lib/components/GameCard.svelte';
   import Icon, { type IconName } from '#lib/components/Icon.svelte';
   import VenueCard from '#lib/components/VenueCard.svelte';
+  import { cityName } from '#lib/format.js';
   import { useI18n } from '#lib/i18n/index.js';
 
   let { data }: PageProps = $props();
@@ -31,7 +32,9 @@
   ></div>
   <div class="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
     <span class="chip bg-lime-300/15 text-lime-200 ring-1 ring-lime-300/30">
-      <Icon name="pin" size={14} />{i18n.t('home.city')}
+      <Icon name="pin" size={14} />{data.city
+        ? cityName(data.city, i18n.locale)
+        : i18n.t('home.cities', { n: data.cityCount })}
     </span>
     <h1 class="mt-5 max-w-2xl text-4xl leading-[1.08] font-extrabold sm:text-6xl">
       {i18n.t('home.hero.title')}

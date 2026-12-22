@@ -104,7 +104,7 @@ Arabic too.
 
 Commit with a [Conventional Commit](https://www.conventionalcommits.org/)
 message, add a line to `CHANGELOG.md` under "Unreleased", and open a pull
-request against `dev`:
+request against `main`:
 
 ```sh
 git commit -am "feat: add drinking water as a venue amenity"

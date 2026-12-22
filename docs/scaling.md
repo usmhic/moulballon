@@ -108,6 +108,47 @@ Only add these when measurements show the need:
   see slow queries and endpoints.
 - **More regions** only if most players are far from the first one.
 
+## New cities and countries
+
+Moul Ballon covers all of Morocco today. Growing it is mostly data, with a
+short list of code changes for the first country outside Morocco.
+
+**A new Moroccan city.** The twelve regions and about forty cities are in the
+migrations. An administrator opens one from the admin page; it then shows in
+every city menu, and venues and games can be created there. A city that is not
+in the list is one `INSERT` in a new migration (name in English, French and
+Arabic, latitude and longitude).
+
+**What is already ready for another country:**
+
+- Regions carry an ISO 3166-1 country code, and every city in the API has
+  `countryCode`.
+- Venues and group schedules store a time zone, and the API computes their
+  slots from it.
+- The interface has four languages and adding one is a short list of files
+  (see [development](development.md#translations)).
+- Payments go through a `Provider` interface (`api/internal/payments`), with
+  CMI and a sandbox behind it.
+- Searches by distance work anywhere, and maps use OpenStreetMap data, which
+  covers the world.
+
+**What a second country still needs:**
+
+1. **Currency.** Prices are integers in centimes of dirhams and
+   `/v1/config` returns `MAD`. Add a currency per country (on `regions` or a
+   `countries` table), return it with venues and games, and format money with
+   it in `web/src/lib/format.ts`.
+2. **Time zones in the web app.** `web/src/lib/format.ts` and
+   `web/src/lib/server/forms.ts` show and read times in `Africa/Casablanca`,
+   and so do a few messages in `api/internal/api/bookings.go`. Pass the
+   venue's or the city's time zone instead.
+3. **A payment provider** for that country, as a new `Provider`.
+4. **Legal checks:** data protection (law 09-08 and the CNDP in Morocco, GDPR
+   in Europe), consumer rules and invoices.
+
+None of this changes the API's routes: each step adds fields, so existing
+clients keep working.
+
 ## Where each service is hosted
 
 Most players are in Morocco. Western European regions (Paris, Madrid,

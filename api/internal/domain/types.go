@@ -17,6 +17,8 @@ type City struct {
 	Lat      float64 `json:"lat" db:"lat"`
 	Lng      float64 `json:"lng" db:"lng"`
 	Active   bool    `json:"active" db:"active"`
+	// CountryCode is the ISO 3166-1 alpha-2 code of the city's country, from its region.
+	CountryCode string `json:"countryCode" db:"country_code"`
 }
 
 // User is the private view of an account (only returned to its owner).

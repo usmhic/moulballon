@@ -10,10 +10,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { Map as MlMap, Marker } from 'maplibre-gl';
+  import { COUNTRY_VIEW } from '#lib/cities.js';
   import { useI18n } from '#lib/i18n/index.js';
-
-  // Tangier city centre: the default view until we know better.
-  const TANGIER: [number, number] = [-5.834, 35.7595];
 
   let {
     styleUrl,
@@ -57,10 +55,14 @@
         const m = new ml.Map({
           container,
           style: styleUrl,
+          // With nothing to show, the map opens on the whole country.
           center: pick
             ? [pick.lng, pick.lat]
-            : (center ?? (markers[0] ? [markers[0].lng, markers[0].lat] : TANGIER)),
-          zoom,
+            : (center ??
+              (markers[0]
+                ? [markers[0].lng, markers[0].lat]
+                : [COUNTRY_VIEW.lng, COUNTRY_VIEW.lat])),
+          zoom: pick || center || markers.length ? zoom : COUNTRY_VIEW.zoom,
           attributionControl: { compact: true },
         });
         // A style or tile server that cannot be reached leaves an empty canvas;

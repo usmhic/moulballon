@@ -131,6 +131,6 @@ ports, or `CDP_URL` to use a Chromium that is already running.
 
 ## Commits and pull requests
 
-Work on a branch from `dev` and open the pull request against `dev`; `main`
-only receives releases from `dev`. See
+Work on a branch from `main` and open the pull request against `main`, the
+only long-lived branch; releases are version tags on it. See
 [CONTRIBUTING](../CONTRIBUTING.md).
