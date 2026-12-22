@@ -6,12 +6,16 @@ import { intl } from '../format.js';
 
 export type { Message, MessageKey, Messages };
 
+/** Supported languages; French is the default and the reference dictionary. */
 export const locales = ['fr', 'en', 'ar'] as const;
 export type Locale = (typeof locales)[number];
 
+/** Messages for each language. */
 export const dictionaries: Record<Locale, Messages> = { fr, en, ar };
+/** Each language's name in that language, for the language picker. */
 export const localeNames: Record<Locale, string> = { fr: 'Français', en: 'English', ar: 'العربية' };
 
+/** Narrows a value to a supported locale. */
 export function isLocale(v: unknown): v is Locale {
   return typeof v === 'string' && (locales as readonly string[]).includes(v);
 }
@@ -68,6 +72,7 @@ export interface I18n {
 
 const KEY = Symbol('i18n');
 
+/** A fixed translator for one locale, for code outside components. */
 export function createI18n(locale: Locale): I18n {
   return { locale, dir: locale === 'ar' ? 'rtl' : 'ltr', t: translator(locale) };
 }
@@ -89,6 +94,7 @@ export function provideI18n(get: () => Locale) {
   return ctx;
 }
 
+/** The translator provided by the root layout, for components. */
 export function useI18n(): I18n {
   return getContext<I18n>(KEY);
 }

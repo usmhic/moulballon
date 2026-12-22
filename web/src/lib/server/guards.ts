@@ -14,6 +14,7 @@ export function requireOwner(locals: App.Locals, url: URL): User {
   return u;
 }
 
+/** Requires an administrator; anyone else gets a 404, so the page stays hidden. */
 export function requireAdmin(locals: App.Locals, url: URL): User {
   const u = requireUser(locals, url);
   if (u.role !== 'admin') error(404, { message: 'Not found' });

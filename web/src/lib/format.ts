@@ -1,14 +1,17 @@
 // Formatting helpers. Every date is shown in Morocco's time zone, whatever the
 // device time zone, because games and bookings happen locally.
 
+/** Time zone used for every date shown in the app. */
 export const TIMEZONE = 'Africa/Casablanca';
 
 const intlLocale: Record<string, string> = { fr: 'fr-MA', en: 'en-GB', ar: 'ar-MA' };
 
+/** The Intl locale for an app locale, e.g. `ar` → `ar-MA`; French for anything unknown. */
 export function intl(locale: string): string {
   return intlLocale[locale] ?? 'fr-MA';
 }
 
+/** Formats an amount in cents as dirhams, without decimals for whole amounts. */
 export function money(cents: number | null | undefined, locale: string): string {
   const n = (cents ?? 0) / 100;
   return new Intl.NumberFormat(intl(locale), {
@@ -24,6 +27,7 @@ function fmt(iso: string | Date, locale: string, opts: Intl.DateTimeFormatOption
   );
 }
 
+/** Short weekday, day, month and time, e.g. "ven. 18 déc., 20:00". */
 export const dateTime = (iso: string | Date, locale: string) =>
   fmt(iso, locale, {
     weekday: 'short',
@@ -33,12 +37,15 @@ export const dateTime = (iso: string | Date, locale: string) =>
     minute: '2-digit',
   });
 
+/** Full weekday, day and month, e.g. "vendredi 18 décembre". */
 export const longDate = (iso: string | Date, locale: string) =>
   fmt(iso, locale, { weekday: 'long', day: 'numeric', month: 'long' });
 
+/** Day, short month and year, e.g. "18 déc. 2026". */
 export const shortDate = (iso: string | Date, locale: string) =>
   fmt(iso, locale, { day: 'numeric', month: 'short', year: 'numeric' });
 
+/** 24-hour time, e.g. "20:00". */
 export const time = (iso: string | Date, locale: string) =>
   fmt(iso, locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
@@ -69,6 +76,7 @@ export function addDays(date: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Name of a weekday numbered from 0 (Sunday) to 6. */
 export function weekdayName(
   weekday: number,
   locale: string,
@@ -80,6 +88,7 @@ export function weekdayName(
   );
 }
 
+/** Formats a distance in kilometres, with one decimal at most; empty when unknown. */
 export function km(value: number | null | undefined, locale: string): string {
   if (value == null) return '';
   return new Intl.NumberFormat(intl(locale), {
@@ -89,6 +98,7 @@ export function km(value: number | null | undefined, locale: string): string {
   }).format(value);
 }
 
+/** Up to two initials from a name, for avatars. */
 export function initials(name: string): string {
   return name
     .split(/\s+/)

@@ -15,6 +15,10 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
 # Minimal runtime: the binary and an unprivileged user. Alpine already ships the
 # CA bundle (SMTP, S3, payment gateway); migrations and zoneinfo are embedded.
 FROM alpine:3.25
+LABEL org.opencontainers.image.title="moulballon-api" \
+      org.opencontainers.image.description="Moul Ballon API, background worker and CLI" \
+      org.opencontainers.image.source="https://github.com/usmhic/moulballon" \
+      org.opencontainers.image.licenses="MIT"
 RUN addgroup -S moulballon && adduser -S -G moulballon -H moulballon \
     && mkdir -p /data/media && chown -R moulballon:moulballon /data
 COPY --from=build /out/moulballon /usr/local/bin/moulballon

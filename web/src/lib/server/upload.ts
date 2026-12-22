@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { API_URL } from './config.js';
 
+/** Largest photo the API accepts (5 MB); checked here first for a clear message. */
 export const MAX_IMAGE_BYTES = 5 << 20;
 
 /**

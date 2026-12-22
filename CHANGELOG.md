@@ -43,8 +43,14 @@ First public release.
 - The `.env.example` files list every setting, grouped and commented, and
   `docker-compose.yml` passes the photo storage, CMI gateway, CORS and proxy
   address settings through.
-- Docker images use Alpine 3.24, and the workflows use the latest major
+- Docker images use Alpine 3.25, and the workflows use the latest major
   versions of their actions.
+- Published images get `1.2.3`, `1.2`, `1` (from 1.0.0), `latest` and
+  `sha-<commit>` tags, with a title and description shown on the registry.
+  The web image builds its JavaScript once, on the build machine, so
+  multi-platform builds are faster, and CI reuses image layers between runs.
+- Dependabot leaves PostgreSQL major versions alone, since they need a data
+  upgrade.
 - The demo accounts' password is now `demo-password`, and the default local
   database password is `local-dev-password`. A local database created with the
   old defaults needs `POSTGRES_PASSWORD` or `DATABASE_URL` set to the old

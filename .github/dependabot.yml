@@ -37,3 +37,8 @@ updates:
     directory: /
     schedule: { interval: weekly }
     commit-message: { prefix: 'chore(docker)' }
+    ignore:
+      # A new PostgreSQL major version can't open existing data without an
+      # upgrade, so move to it by hand, with a note in the changelog.
+      - dependency-name: postgres
+        update-types: ['version-update:semver-major']

@@ -49,12 +49,14 @@ func WithRequestID(next http.Handler) http.Handler {
 	})
 }
 
+// statusRecorder remembers the status and size of a response for the logger.
 type statusRecorder struct {
 	http.ResponseWriter
 	status int
 	bytes  int
 }
 
+// WriteHeader records the first status written.
 func (s *statusRecorder) WriteHeader(code int) {
 	if s.status == 0 {
 		s.status = code
@@ -62,6 +64,7 @@ func (s *statusRecorder) WriteHeader(code int) {
 	s.ResponseWriter.WriteHeader(code)
 }
 
+// Write records an implicit 200 and counts the bytes written.
 func (s *statusRecorder) Write(b []byte) (int, error) {
 	if s.status == 0 {
 		s.status = http.StatusOK
@@ -71,6 +74,7 @@ func (s *statusRecorder) Write(b []byte) (int, error) {
 	return n, err
 }
 
+// Unwrap lets http.ResponseController reach the underlying writer.
 func (s *statusRecorder) Unwrap() http.ResponseWriter { return s.ResponseWriter }
 
 // Logger logs one structured line per request.
