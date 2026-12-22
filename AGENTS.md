@@ -1,0 +1,126 @@
+# AGENTS.md
+
+Guide for AI coding agents working on Moul Ballon. Humans are welcome too: it
+is the shortest accurate summary of how to build, test and change the project.
+
+## What this is
+
+Moul Ballon is a pickup football and pitch booking app for Morocco, in French
+(default), English and Arabic (right to left).
+
+- `api/`: Go 1.27 REST API, background worker and CLI in one binary
+  (`moulballon`). PostgreSQL 18 with hand-written SQL (pgx), embedded goose
+  migrations, OpenAPI 3.1 contract in `api/openapi/openapi.yaml`.
+- `web/`: SvelteKit 3 (Svelte 5 runes), Tailwind CSS 4, Node adapter. Server
+  rendered; every change is a form action. Talks only to the API, through a
+  client typed from the OpenAPI contract.
+- `examples/`: an API client script and a push gateway, both tested in CI.
+- `docs/`: architecture, scaling, configuration, deployment, development, API,
+  payments, push notifications, and a tutorial.
+
+## Setup and commands
+
+Requirements: Go 1.27, Node.js 24 with pnpm 11 (`corepack enable`), Docker with
+Compose, `make`, golangci-lint 2. Run everything from the repository root.
+
+```sh
+make install          # web dependencies and Go modules
+make dev-db           # PostgreSQL on 127.0.0.1:5432
+cp api/.env.example api/.env && cp web/.env.example web/.env
+make dev-api          # API on :8080 (migrates on start)
+make seed             # demo data; every demo account uses "demo-password"
+make dev-web          # web app on :5173
+docker compose up --build   # or: the whole stack on :3000 with demo data
+```
+
+Checks (CI runs the same targets):
+
+```sh
+make format-check     # gofmt + Prettier   (make format to fix)
+make lint             # golangci-lint, ESLint, Redocly
+make typecheck        # go vet + svelte-check
+make test             # Go (-race) + Vitest + examples
+make build
+```
+
+- Database tests run only when `TEST_DATABASE_URL` points to a disposable
+  database; the API tests drop and recreate its `public` schema. See
+  `docs/development.md`.
+- Browser tests: start the stack with `docker compose up -d --wait db api web`,
+  run `docker compose run --rm seed`, then `make test-e2e`. Sign-in is limited
+  to 10 attempts a minute per address, so wait a minute between full runs.
+
+## Repository map
+
+| Path                                                           | What lives there                                            |
+| -------------------------------------------------------------- | ----------------------------------------------------------- |
+| `api/cmd/moulballon/`                                          | CLI entry point: serve, worker, migrate, seed, healthcheck  |
+| `api/internal/api/`                                            | HTTP handlers; `server.go` `Routes()` lists every route     |
+| `api/internal/domain/`                                         | Types, enums and rules without I/O (slots, deadlines)       |
+| `api/internal/store/`                                          | SQL queries, one method per statement or transaction        |
+| `api/internal/{auth,httpx,payments,push,mail,storage,worker}/` | Cross-cutting pieces                                        |
+| `api/migrations/`                                              | Numbered SQL migrations (goose), embedded in the binary     |
+| `api/openapi/openapi.yaml`                                     | The API contract                                            |
+| `web/src/routes/`                                              | Pages: `+page.server.ts` (load, actions) and `+page.svelte` |
+| `web/src/lib/server/`                                          | API client, session cookies, form helpers, guards           |
+| `web/src/lib/i18n/{fr,en,ar}.ts`                               | Messages; French is the reference                           |
+| `web/src/lib/api/schema.d.ts`                                  | Generated from the contract; never edit by hand             |
+| `web/e2e/`                                                     | Playwright tests                                            |
+
+## How to make common changes
+
+**New or changed endpoint**
+
+1. Add the handler in `api/internal/api/<area>.go` (signature
+   `func (s *Server) x(w http.ResponseWriter, r *http.Request) error`; return
+   `httpx` errors) and the route in `Routes()` with its access level.
+2. Put rules in `api/internal/domain/` and SQL in `api/internal/store/`.
+3. Describe it in `api/openapi/openapi.yaml`. `TestOpenAPIContract` fails when a
+   route is missing from the contract.
+4. Run `make api-types` and commit `web/src/lib/api/schema.d.ts`; CI fails if it
+   is out of date.
+5. Add Go tests (handlers are tested against a real database in `api_test.go`).
+
+**New page or form**: `+page.server.ts` loads with
+`createApi(locals.token, locals.locale)` and `must(...)`; actions return
+`failed(r)` on API errors. Point forms at actions with
+`actionUrl(page.url, 'name')` from `#lib/actions.js`, never a bare `?/name`, so
+the page keeps its tab and filters. Guard pages with `requireUser`,
+`requireOwner` or `requireAdmin`.
+
+**New text**: add the key to `fr.ts` first, then `en.ts` and `ar.ts` with the
+same placeholders; `i18n.test.ts` checks all three. Plural messages are objects
+keyed by CLDR category (`one`, `few`, `many`, `other`…) and read `n`.
+
+**Database change**: add the next numbered file in `api/migrations/` with
+`-- +goose Up` and `-- +goose Down` sections. Keep it backward compatible with
+the running code (add columns as nullable or with defaults).
+
+**New setting**: read it in `api/internal/config/config.go` (empty means
+unset), document it in `docs/configuration.md`, and add it to the matching
+`.env.example` file(s) and, for Compose, to `docker-compose.yml`.
+
+## Conventions
+
+- Conventional Commits (`feat(api): …`, `fix(web): …`, `docs: …`). Branch from
+  `dev`, open pull requests against `dev`; `main` only receives releases.
+- Go: gofmt/goimports, golangci-lint config in `api/.golangci.yml`, wrap errors
+  with context, no global state outside `main`. Times are stored in UTC and
+  shown in `Africa/Casablanca`.
+- TypeScript: strict, Prettier (printWidth 100, single quotes, trailing
+  commas), ESLint. Svelte 5 runes only.
+- API errors are English with a stable `code`; the web app translates codes.
+- UI: works from 360 px wide, right to left in Arabic, keyboard accessible.
+- Update `CHANGELOG.md` under "Unreleased" for anything users or operators
+  notice, and the docs when behaviour or settings change.
+
+## Never
+
+- Commit secrets or real credentials. Example values must be obviously fake.
+- Edit a migration that has been released; add a new one.
+- Edit `web/src/lib/api/schema.d.ts` by hand.
+- Rename or remove routes, response fields, settings or env variables without a
+  migration path and a "Breaking" note in the changelog.
+- Skip, disable or weaken tests to make CI pass.
+- Add a new service to the stack without making it optional (a Compose profile
+  and a setting whose default keeps today's behaviour). See `docs/scaling.md`.

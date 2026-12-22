@@ -35,6 +35,11 @@
       <a href="/settings" class="btn-secondary">
         <Icon name="settings" size={18} />{i18n.t('nav.settings')}
       </a>
+      <form method="POST" action="/logout">
+        <button type="submit" class="btn-ghost">
+          <Icon name="logout" size={18} />{i18n.t('nav.logout')}
+        </button>
+      </form>
     </div>
     {#if data.profile}
       <dl class="grid w-full grid-cols-3 gap-3 text-center">

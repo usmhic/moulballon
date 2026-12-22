@@ -10,6 +10,12 @@ test('a new player can sign up', async ({ page }) => {
   await page.getByRole('button', { name: 'Créer mon compte' }).click();
   await expect(page).not.toHaveURL(/\/register/);
   await expectNoRawKeys(page);
+
+  await page.goto('/me');
+  await page.getByRole('button', { name: 'Se déconnecter' }).click();
+  await expect(page).toHaveURL('/');
+  await page.goto('/me');
+  await expect(page).toHaveURL(/\/login/);
 });
 
 test.describe('signed in as a player', () => {

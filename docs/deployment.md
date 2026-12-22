@@ -155,10 +155,28 @@ moulballon worker
 
 ## Backups
 
-Back up the database regularly, for example with
-`docker compose exec db pg_dump -U moulballon -Fc moulballon > moulballon.dump`,
-and the media volume or bucket. Restore with `pg_restore` into an empty
-database of the same major PostgreSQL version.
+Back up the database regularly, and the media volume or bucket. On a single
+server, the `backup` profile writes a compressed dump every day to the
+`backups` volume and keeps the last `BACKUP_KEEP_DAYS` days (7 by default):
+
+```sh
+docker compose --profile backup up -d backup
+docker compose exec backup ls /backups
+```
+
+Copy the dumps off the server, for example to object storage. To take one by
+hand instead:
+`docker compose exec db pg_dump -U moulballon -Fc moulballon > moulballon.dump`.
+
+Restore a dump with `pg_restore` into a database of the same major PostgreSQL
+version; `--clean` replaces what is there, so stop the API first:
+
+```sh
+docker compose exec -T db pg_restore -U moulballon -d moulballon --clean --if-exists < moulballon.dump
+```
+
+Managed PostgreSQL services make their own backups; see
+[scaling](scaling.md).
 
 ## Before going live
 

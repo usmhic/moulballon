@@ -126,7 +126,9 @@ Every variable, its default and its meaning is listed in
 
 ## Documentation
 
+- [Tutorial](docs/tutorial/README.md): a guided first hour with the code, start here
 - [Architecture](docs/architecture.md): components, data flow and key decisions
+- [Scaling and hosting](docs/scaling.md): from one server to many, hosting, costs and optional services
 - [Configuration](docs/configuration.md): every environment variable
 - [Deployment](docs/deployment.md): images, reverse proxy, database, backups
 - [Development](docs/development.md): setup, tests, translations, the API contract
@@ -134,6 +136,7 @@ Every variable, its default and its meaning is listed in
 - [Payments](docs/payments.md): cash, the CMI gateway and the sandbox
 - [Push notifications](docs/push-notifications.md): the webhook and its signature
 - [Examples](examples/README.md)
+- [AGENTS.md](AGENTS.md): commands and conventions for AI coding agents (and humans in a hurry)
 
 ## Contributing, security and license
 

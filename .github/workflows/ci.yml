@@ -131,6 +131,8 @@ jobs:
   e2e:
     name: Docker stack, browser tests and examples
     runs-on: ubuntu-latest
+    # A stuck download (browser, images) fails the job instead of holding it for hours.
+    timeout-minutes: 30
     env:
       COMPOSE: docker compose -f docker-compose.yml -f examples/push-gateway/compose.yaml
     steps:
@@ -163,6 +165,8 @@ jobs:
             web.cache-to=type=gha,mode=max,scope=compose-web
             push-gateway.cache-from=type=gha,scope=compose-push-gateway
             push-gateway.cache-to=type=gha,mode=max,scope=compose-push-gateway
+      - name: Check the optional services' compose profiles
+        run: docker compose --profile storage --profile mail --profile backup config --quiet
       - name: Start the stack
         run: $COMPOSE up --detach --wait --wait-timeout 300 api web push-gateway
       - name: Load the demo data

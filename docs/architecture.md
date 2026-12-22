@@ -1,5 +1,9 @@
 # Architecture
 
+This page explains how Moul Ballon works today. [Scaling and hosting](scaling.md)
+covers how to run it for more players, and the [tutorial](tutorial/README.md)
+walks through the code with a real request.
+
 Moul Ballon has three parts: a PostgreSQL database, a Go API that owns all data
 and rules, and a SvelteKit web app that renders pages on the server and talks
 to the API.

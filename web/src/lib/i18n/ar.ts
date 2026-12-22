@@ -19,6 +19,7 @@ export const ar: Messages = {
   'nav.settings': 'الإعدادات',
   'nav.language': 'اللغة',
   'nav.login': 'تسجيل الدخول',
+  'nav.logout': 'تسجيل الخروج',
   'nav.register': 'إنشاء حساب',
   'footer.madeIn': 'صُنع في المغرب',
   'footer.about': 'حول التطبيق',

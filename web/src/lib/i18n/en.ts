@@ -17,6 +17,7 @@ export const en: Messages = {
   'nav.settings': 'Settings',
   'nav.language': 'Language',
   'nav.login': 'Sign in',
+  'nav.logout': 'Sign out',
   'nav.register': 'Sign up',
   'footer.madeIn': 'Made in Morocco',
   'footer.about': 'About',

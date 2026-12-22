@@ -27,6 +27,7 @@ export const fr = {
   'nav.settings': 'Paramètres',
   'nav.language': 'Langue',
   'nav.login': 'Connexion',
+  'nav.logout': 'Se déconnecter',
   'nav.register': 'Inscription',
   'footer.madeIn': 'Fait au Maroc',
   'footer.about': 'À propos',
