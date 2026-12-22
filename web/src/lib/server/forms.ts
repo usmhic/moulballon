@@ -1,15 +1,18 @@
 // Helpers to read typed values out of submitted forms.
 
+/** A trimmed text field, or an empty string when it is missing. */
 export function str(fd: FormData, name: string): string {
   const v = fd.get(name);
   return typeof v === 'string' ? v.trim() : '';
 }
 
+/** A trimmed text field, or undefined when it is empty. */
 export function optStr(fd: FormData, name: string): string | undefined {
   const v = str(fd, name);
   return v === '' ? undefined : v;
 }
 
+/** A whole number, rounded, or undefined when empty or not a number. */
 export function int(fd: FormData, name: string): number | undefined {
   const v = str(fd, name);
   if (v === '') return undefined;
@@ -17,6 +20,7 @@ export function int(fd: FormData, name: string): number | undefined {
   return Number.isFinite(n) ? Math.round(n) : undefined;
 }
 
+/** A number, or undefined when empty or not a number. */
 export function num(fd: FormData, name: string): number | undefined {
   const v = str(fd, name);
   if (v === '') return undefined;
@@ -32,11 +36,13 @@ export function cents(fd: FormData, name: string): number | undefined {
   return Number.isFinite(n) ? Math.round(n * 100) : undefined;
 }
 
+/** A checkbox: true for "on", "true" or "1". */
 export function bool(fd: FormData, name: string): boolean {
   const v = fd.get(name);
   return v === 'on' || v === 'true' || v === '1';
 }
 
+/** Every non-empty value of a repeated field, e.g. a group of checkboxes. */
 export function all(fd: FormData, name: string): string[] {
   return fd.getAll(name).filter((v): v is string => typeof v === 'string' && v !== '');
 }
@@ -48,6 +54,7 @@ export function localDateTime(fd: FormData, name: string): string | undefined {
   return casablancaToUtc(v);
 }
 
+/** Converts a Casablanca wall-clock "YYYY-MM-DDTHH:MM" into an ISO instant. */
 export function casablancaToUtc(local: string): string {
   // Find the offset Casablanca had at that wall-clock time (handles Ramadan DST changes).
   const guess = new Date(`${local}:00Z`);

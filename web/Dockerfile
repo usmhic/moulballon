@@ -1,22 +1,34 @@
 # syntax=docker/dockerfile:1
+#
+# Image: moulballon-web. Build it from the repository root with
+#   docker build -t moulballon-web:local web
+# or build the whole stack with `docker compose build`.
 
-FROM node:24-alpine AS base
+# The app is built once, on the machine running the build, because its output is
+# plain JavaScript. Only the production dependencies are installed for the
+# target platform, which keeps multi-platform builds fast.
+FROM --platform=$BUILDPLATFORM node:24-alpine AS build
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
 RUN corepack enable
 WORKDIR /app
 COPY package.json pnpm-lock.yaml .npmrc ./
-
-# All dependencies, to build.
-FROM base AS build
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
 
 # Production dependencies only, for the runtime image.
-FROM base AS prod-deps
+FROM node:24-alpine AS prod-deps
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
+RUN corepack enable
+WORKDIR /app
+COPY package.json pnpm-lock.yaml .npmrc ./
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --prod --ignore-scripts
 
 FROM node:24-alpine
+LABEL org.opencontainers.image.title="moulballon-web" \
+      org.opencontainers.image.description="Moul Ballon web app (SvelteKit, Node.js)" \
+      org.opencontainers.image.source="https://github.com/usmhic/moulballon" \
+      org.opencontainers.image.licenses="MIT"
 WORKDIR /app
 # Photos can be up to 5 MB (checked by the app with a clear message), so allow
 # request bodies a little larger than adapter-node's 512 kB default.

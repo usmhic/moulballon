@@ -24,23 +24,36 @@ type Error struct {
 	Fields  map[string]string `json:"fields,omitempty"`
 }
 
+// Error implements the error interface as "code: message".
 func (e *Error) Error() string { return e.Code + ": " + e.Message }
 
-// Constructors for common errors.
+// BadRequest is a 400 error for a request the API cannot read.
 func BadRequest(msg string) *Error { return &Error{Status: 400, Code: "bad_request", Message: msg} }
+
+// Unauthorized is a 401 error for a request without a valid access token.
 func Unauthorized() *Error {
 	return &Error{Status: 401, Code: "unauthorized", Message: "authentication required"}
 }
+
+// Forbidden is a 403 error for a signed-in user who may not do this.
 func Forbidden() *Error {
 	return &Error{Status: 403, Code: "forbidden", Message: "you are not allowed to do this"}
 }
+
+// NotFound is a 404 error; what names the missing thing, e.g. "venue".
 func NotFound(what string) *Error {
 	return &Error{Status: 404, Code: "not_found", Message: what + " not found"}
 }
+
+// Conflict is a 409 error with a specific code, e.g. a slot already taken.
 func Conflict(code, msg string) *Error { return &Error{Status: 409, Code: code, Message: msg} }
+
+// Unprocessable is a 422 error for a request that is valid but breaks a rule.
 func Unprocessable(code, msg string) *Error {
 	return &Error{Status: 422, Code: code, Message: msg}
 }
+
+// TooManyRequests is a 429 error from the rate limiter.
 func TooManyRequests() *Error {
 	return &Error{Status: 429, Code: "rate_limited", Message: "too many requests, slow down"}
 }

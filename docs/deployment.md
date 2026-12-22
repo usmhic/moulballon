@@ -12,13 +12,27 @@ pages and the payment provider's callbacks.
 
 ## Images
 
-Each version tag (`v0.1.0`, …) publishes multi-platform images (amd64 and
-arm64) to the GitHub Container Registry:
+Two images are published to the GitHub Container Registry:
 
-```text
-ghcr.io/usmhic/moulballon-api:<version>
-ghcr.io/usmhic/moulballon-web:<version>
-```
+| Image                           | What it runs                               |
+| ------------------------------- | ------------------------------------------ |
+| `ghcr.io/usmhic/moulballon-api` | The API, the background worker and the CLI |
+| `ghcr.io/usmhic/moulballon-web` | The web app                                |
+
+| Tag            | Published when           | Platforms    |
+| -------------- | ------------------------ | ------------ |
+| `1.2.3`, `1.2` | the version tag `v1.2.3` | amd64, arm64 |
+| `latest`       | the newest version tag   | amd64, arm64 |
+| `main`         | each merge into `main`   | amd64        |
+| `sha-<commit>` | either of the above      | as above     |
+
+Pin a full version such as `0.1.0` in production, and move to a new one on
+purpose. `main` follows the latest merged code and suits a staging server.
+
+Both images run as an unprivileged user, have a health check and carry the
+standard `org.opencontainers.image.*` labels (title, description, source,
+version, revision). Their compile steps run on the build machine's own
+platform, so arm64 images build without slow emulation.
 
 To build them yourself, run `make docker` or `docker compose build`.
 

@@ -1,4 +1,4 @@
-<!-- Pull requests go into `main`. Fill in each section; delete what does not apply. -->
+<!-- Pull requests go into `dev`. Release pull requests go from `dev` into `main`. -->
 
 ## Before
 
