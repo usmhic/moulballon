@@ -61,6 +61,36 @@ describe('dictionaries', () => {
   });
 });
 
+// Values of the API's enumerations that the interface shows, and the prefix of
+// their translation keys (e.g. amenity.parking). A new value added to the
+// OpenAPI contract fails here until it has a label in French.
+const enumLabels: Record<string, string> = {
+  Position: 'position',
+  SkillLevel: 'skill',
+  GameSkillLevel: 'skill',
+  Foot: 'foot',
+  Surface: 'surface',
+  Amenity: 'amenity',
+  EndorsementSkill: 'endorse',
+  VenueStatus: 'venueStatus',
+  BookingStatus: 'bookingStatus',
+  Visibility: 'visibility',
+  ParticipantStatus: 'participant',
+  GroupRole: 'groupRole',
+};
+
+describe('API enumerations', () => {
+  const schema = readFileSync(join(import.meta.dirname, '..', 'api', 'schema.d.ts'), 'utf8');
+
+  it.each(Object.entries(enumLabels))('%s values have a label', (name, prefix) => {
+    const line = schema.match(new RegExp(`^\\s+${name}: ((?:"[^"]+"(?: \\| )?)+);$`, 'm'));
+    expect(line, `${name} in schema.d.ts`).toBeTruthy();
+    const values = [...line![1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    const missing = values.filter((v) => !(`${prefix}.${v}` in fr));
+    expect(missing).toEqual([]);
+  });
+});
+
 describe('translator', () => {
   it('replaces placeholders', () => {
     expect(translator('en')('me.hello', { name: 'Salma' })).toBe('Hi Salma');

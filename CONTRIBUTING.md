@@ -46,6 +46,22 @@ By taking part you agree to follow the [code of conduct](CODE_OF_CONDUCT.md).
 - Add a line to the "Unreleased" section of [CHANGELOG.md](CHANGELOG.md) for
   anything users or operators will notice.
 
+## Using AI tools
+
+AI coding assistants are welcome. [AGENTS.md](AGENTS.md) gives them (and you)
+the commands and conventions of this project; `CLAUDE.md` and
+`.github/copilot-instructions.md` point to it.
+
+- You are responsible for everything you submit: read, run and test it as if
+  you had written it yourself.
+- Say in the pull request when an AI tool wrote a substantial part of it.
+- Never paste secrets, real personal data or private information into prompts.
+
+## Learning the codebase
+
+New here? The [tutorial](docs/tutorial/README.md) runs the app, follows a
+booking through every layer and walks you through a first change.
+
 ## License
 
 By contributing, you agree that your contributions are licensed under the
