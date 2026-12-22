@@ -14,7 +14,7 @@ const API_URL = (process.env.API_URL ?? 'http://localhost:8080').replace(/\/$/, 
 // Demo accounts exist only when the API runs with demo data (never in production).
 const DEMO_EMAIL = process.env.DEMO_EMAIL ?? 'yassine@moulballon.test';
 const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? 'demo-password';
-const CITY = process.env.CITY ?? 'tangier';
+const CITY = process.env.CITY ?? 'casablanca';
 
 /** Calls the API and returns the parsed JSON body (or null for 204). */
 async function api(method, path, { token, body, query } = {}) {

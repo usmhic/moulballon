@@ -6,6 +6,7 @@
   import Icon from '#lib/components/Icon.svelte';
   import LocateButton from '#lib/components/LocateButton.svelte';
   import MapView from '#lib/components/MapView.svelte';
+  import { cityName } from '#lib/format.js';
   import { useI18n } from '#lib/i18n/index.js';
 
   let { data }: PageProps = $props();
@@ -44,6 +45,17 @@
         value={q.get('lng')}
       />{/if}
     <input type="hidden" name="view" value={data.view} />
+    <select
+      name="city"
+      class="input w-auto"
+      onchange={(e) => e.currentTarget.form?.requestSubmit()}
+      aria-label={i18n.t('auth.city')}
+    >
+      <option value="all" selected={data.cityId === 'all'}>{i18n.t('common.allCities')}</option>
+      {#each data.cities as c (c.id)}
+        <option value={c.id} selected={data.cityId === c.id}>{cityName(c, i18n.locale)}</option>
+      {/each}
+    </select>
     <select
       name="when"
       class="input w-auto"

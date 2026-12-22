@@ -1,4 +1,7 @@
 <script lang="ts">
+  import '@fontsource-variable/inter';
+  import '@fontsource-variable/plus-jakarta-sans';
+  import '@fontsource-variable/noto-sans-arabic';
   import '../app.css';
   import { page } from '$app/state';
   import type { LayoutProps } from './$types';
@@ -44,8 +47,10 @@
 
 <header class="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
   <div class="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
-    <a href="/" class="flex items-center gap-2 font-extrabold tracking-tight text-pitch-800">
-      <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-pitch-700 text-white">
+    <a href="/" class="font-display flex items-center gap-2 font-extrabold text-pitch-900">
+      <span
+        class="flex h-8 w-8 items-center justify-center rounded-xl bg-pitch-900 text-lime-300 shadow-card"
+      >
         <Icon name="ball" size={20} />
       </span>
       <span class="text-lg">{i18n.t('app.name')}</span>

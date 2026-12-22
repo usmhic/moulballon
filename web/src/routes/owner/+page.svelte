@@ -37,19 +37,21 @@
   <dl class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
     <div class="card p-4">
       <dt class="text-sm text-muted">{i18n.t('owner.stat.upcoming')}</dt>
-      <dd class="mt-1 text-2xl font-bold">{s.upcomingBookings}</dd>
+      <dd class="font-display tabular mt-1 text-2xl font-extrabold">{s.upcomingBookings}</dd>
     </div>
     <div class="card p-4">
       <dt class="text-sm text-muted">{i18n.t('owner.stat.month')}</dt>
-      <dd class="mt-1 text-2xl font-bold">{s.bookingsThisMonth}</dd>
+      <dd class="font-display tabular mt-1 text-2xl font-extrabold">{s.bookingsThisMonth}</dd>
     </div>
     <div class="card p-4">
       <dt class="text-sm text-muted">{i18n.t('owner.stat.revenue')}</dt>
-      <dd class="mt-1 text-2xl font-bold">{money(s.revenueThisMonthCents, i18n.locale)}</dd>
+      <dd class="font-display tabular mt-1 text-2xl font-extrabold">
+        {money(s.revenueThisMonthCents, i18n.locale)}
+      </dd>
     </div>
     <div class="card p-4">
       <dt class="text-sm text-muted">{i18n.t('owner.stat.pitches')}</dt>
-      <dd class="mt-1 text-2xl font-bold">
+      <dd class="font-display tabular mt-1 text-2xl font-extrabold">
         {s.pitches}
         <span class="text-sm font-medium text-muted">
           / {i18n.t('owner.stat.venues', { n: s.venues })}

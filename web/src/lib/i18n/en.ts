@@ -3,7 +3,7 @@ import type { Messages } from './fr.js';
 export const en: Messages = {
   // App shell
   'app.name': 'Moul Ballon',
-  'app.tagline': 'Find a game, book a pitch and play football near you.',
+  'app.tagline': 'Find pickup football games, book pitches, and play with your crew.',
   'nav.main': 'Main navigation',
   'nav.home': 'Home',
   'nav.games': 'Games',
@@ -25,6 +25,7 @@ export const en: Messages = {
 
   // Shared words
   'common.accept': 'Accept',
+  'common.allCities': 'All of Morocco',
   'common.all': 'All',
   'common.back': 'Back',
   'common.cancel': 'Cancel',
@@ -63,7 +64,7 @@ export const en: Messages = {
   'common.you': 'you',
 
   // Home
-  'home.city': 'Tangier',
+  'home.cities': { one: '{n} city in Morocco', other: '{n} cities in Morocco' },
   'home.hero.title': 'Your next game is one tap away.',
   'home.hero.subtitle':
     'Join pickup games, book a pitch by the hour and keep your team together, all in one place.',
@@ -88,7 +89,7 @@ export const en: Messages = {
   'about.p1':
     'In Morocco, the “moul ballon” is the one who brings the ball: without them, there is no game. This app plays the same role for everyone who loves football.',
   'about.p2':
-    'Players find a game or a pitch near them, organisers fill their teams, and venue owners manage their bookings without a notebook or a phone that never stops ringing.',
+    'Players find a game or a pitch near them, organisers fill their teams, and venue owners manage their bookings without a notebook or a phone that never stops ringing. Moul Ballon works across Morocco, from Tangier to Agadir, and more cities open from the admin space.',
   'about.p3':
     'Moul Ballon is free and open source. Ideas, bug reports and contributions are welcome.',
   'about.source': 'Source code',

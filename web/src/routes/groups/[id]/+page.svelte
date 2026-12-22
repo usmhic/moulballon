@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { enhance } from '$app/forms';
   import { page } from '$app/state';
   import type { PageProps } from './$types';
   import { actionUrl } from '#lib/actions.js';
+  import { cityCentre, DEFAULT_CITY_ID } from '#lib/cities.js';
   import Avatar from '#lib/components/Avatar.svelte';
   import EmptyState from '#lib/components/EmptyState.svelte';
   import FieldError from '#lib/components/FieldError.svelte';
@@ -23,7 +25,9 @@
   );
   let copied = $state(false);
   let where = $state<'venue' | 'other'>('venue');
-  let pick = $state<{ lat: number; lng: number }>({ lat: 35.7595, lng: -5.834 });
+  let pick = $state<{ lat: number; lng: number }>(
+    untrack(() => cityCentre(data.cities, data.group.cityId ?? page.data.user?.cityId)),
+  );
   let confirmDelete = $state(false);
 
   async function copy() {
@@ -358,7 +362,11 @@
               <input class="input" id="locationName" name="locationName" required maxlength="120" />
               <FieldError {form} name="locationName" />
             </div>
-            <input type="hidden" name="cityId" value={g.cityId ?? 'tangier'} />
+            <input
+              type="hidden"
+              name="cityId"
+              value={g.cityId ?? page.data.user?.cityId ?? DEFAULT_CITY_ID}
+            />
             <input type="hidden" name="lat" value={pick.lat} />
             <input type="hidden" name="lng" value={pick.lng} />
             <div class="sm:col-span-2">

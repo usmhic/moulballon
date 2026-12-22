@@ -72,11 +72,14 @@ that ship with every PostgreSQL: `citext`, `cube`, `earthdistance`,
   impossible, even with two requests at the same instant.
 - "Near me" searches for venues and games use `earthdistance` with GiST
   indexes, so PostGIS is not needed.
-- Cities and regions are rows: opening a new city is a matter of setting
-  `active` on it from the admin page.
-- Times are stored in UTC. Venues and games are in Morocco, and slots are
-  computed in `Africa/Casablanca`; the time zone database is embedded in the
-  binary.
+- Cities and regions are rows: the twelve regions of Morocco and about forty
+  cities ship with the migrations, and opening a city is a matter of setting
+  `active` on it from the admin page. Each region carries an ISO country code
+  (`MA`), returned as `countryCode` on every city, so a second country is more
+  rows, not a new schema. See [scaling](scaling.md#new-cities-and-countries).
+- Times are stored in UTC. Venues and schedules have their own time zone
+  column (`Africa/Casablanca` for now); slots are computed in it, and the time
+  zone database is embedded in the binary.
 
 ## Web app (`web/`)
 
@@ -93,8 +96,8 @@ forms when it does.
   never reach browser JavaScript. `hooks.server.ts` refreshes the access token
   when it is about to expire and forwards the visitor's address to the API in
   `X-Forwarded-For`, so the API's rate limits apply per visitor.
-- **Languages:** `src/lib/i18n/` holds French (the reference), English and
-  Arabic messages, with plural forms. The language comes from the
+- **Languages:** `src/lib/i18n/` holds French (the reference), English,
+  Arabic and Spanish messages, with plural forms. The language comes from the
   `mb_locale` cookie, then the account's setting, then the browser's
   `Accept-Language`. Arabic pages are rendered right to left.
 - **Maps:** [MapLibre GL](https://maplibre.org) with

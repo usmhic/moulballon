@@ -13,7 +13,7 @@
     {#if left > 0}
       <span class="text-pitch-700">{i18n.t('game.spotsLeft', { n: left })}</span>
     {:else}
-      <span class="text-sun-500">
+      <span class="text-sun-700">
         {waitlist > 0 ? i18n.t('game.waitlistCount', { n: waitlist }) : i18n.t('game.full')}
       </span>
     {/if}

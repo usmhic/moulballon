@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [dev, main]
+    branches: [main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -177,6 +177,18 @@ jobs:
         run: pnpm --dir web test:e2e
         env:
           E2E_BASE_URL: http://localhost:3000
+      # Checks that the screenshot script still works, and keeps the pictures
+      # for a week so the README's can be refreshed from them.
+      - name: Screenshots for the docs
+        run: pnpm --dir web screenshots
+        env:
+          E2E_BASE_URL: http://localhost:3000
+          API_URL: http://localhost:8080
+      - uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: docs/images/
+          retention-days: 7
       - name: API client example
         run: node examples/api-client/client.mjs
       - name: The push gateway received the notification

@@ -1,19 +1,28 @@
 # Moul Ballon
 
-Find a pickup football game, book a pitch and play with your crew. Moul Ballon
-is a web app for amateur football in Morocco, in French, English and Arabic.
+**Find pickup football games, book pitches, and play with your crew.**
+
+Moul Ballon is an open source web app for amateur football across Morocco,
+from Tangier to Agadir, in French, Arabic, English and Spanish. Players find a
+game or a free pitch near them, organisers fill their teams, and venue owners
+take bookings without a notebook. Cities, regions and languages are data:
+opening a city is a switch on the admin page, and the groundwork for other
+countries is in place.
 
 [![CI](https://github.com/usmhic/moulballon/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/usmhic/moulballon/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 <p>
-  <img src="docs/images/home.png" alt="Home page with upcoming games and nearby venues" width="64%">
-  <img src="docs/images/game-mobile.png" alt="A game on a phone, with the players who joined" width="25%">
+  <img src="docs/images/home.png" alt="Home page with the hero, upcoming games and venues" width="64%">
+  <img src="docs/images/game-mobile.png" alt="A game on a phone, with its time, place, price and players" width="25%">
 </p>
 <p>
   <img src="docs/images/owner.png" alt="Venue owner dashboard with bookings and revenue" width="64%">
-  <img src="docs/images/venue-mobile-ar.png" alt="Venue page in Arabic, right to left, with free slots" width="25%">
+  <img src="docs/images/venue-mobile-ar.png" alt="Venue page in Arabic, laid out right to left" width="25%">
 </p>
+
+More screenshots (the games list, a game in French, the home page in Spanish
+and a player's profile) are in the [screenshot gallery](docs/design.md#screenshots).
 
 ## Features
 
@@ -29,9 +38,16 @@ is a web app for amateur football in Morocco, in French, English and Arabic.
   gateway you run. Password resets go out by e-mail.
 - **Venue owners:** a dashboard to manage venues, pitches, prices, opening
   hours, closures, photos and bookings.
+- **All of Morocco:** the twelve regions and their main cities are built in,
+  with twelve large cities open from the start; an administrator opens more
+  from the admin page. Lists show the player's city first, or the whole
+  country to visitors.
 - **Administration:** review and publish venues and open new cities.
-- **Three languages:** French, English and Arabic (right to left), chosen from
-  the browser and saved per account.
+- **Four languages:** French, Arabic (right to left), English and Spanish,
+  chosen from the browser and saved per account.
+- **A clear, accessible design:** a green palette and self-hosted typefaces
+  (Inter, Plus Jakarta Sans and Noto Sans Arabic), with text contrast that
+  meets WCAG AA. See [design](docs/design.md).
 - **Works on phones:** responsive from 360px wide, with a web app manifest for
   adding it to the home screen.
 
@@ -45,8 +61,9 @@ cd moulballon
 docker compose up --build
 ```
 
-Then open <http://localhost:3000>. The stack loads demo data for Tangier on the
-first start. Every demo account uses the password `demo-password`:
+Then open <http://localhost:3000>. The stack loads demo data on the first
+start: eight venues and eight games in Tangier, Casablanca, Rabat, Marrakech
+and Agadir. Every demo account uses the password `demo-password`:
 
 | Account                   | Role                                      |
 | ------------------------- | ----------------------------------------- |
@@ -98,11 +115,12 @@ api/                  Go API, background worker and CLI (one binary: moulballon)
 web/                  SvelteKit web app (server-rendered, Node.js)
   src/routes/           pages and form actions
   src/lib/components/   shared Svelte components
-  src/lib/i18n/         French, English and Arabic messages
+  src/lib/i18n/         French, English, Arabic and Spanish messages
   src/lib/server/       API client, session cookies, form helpers
   e2e/                  Playwright browser tests
+  scripts/              screenshots for the docs (pnpm screenshots)
 examples/             API client script and push gateway, see examples/README.md
-docs/                 architecture, configuration, deployment, development
+docs/                 architecture, design, configuration, deployment, development
 docker-compose.yml    the whole stack with demo data
 Makefile              lint, test, build and run commands, also used by CI
 ```
@@ -128,15 +146,25 @@ Every variable, its default and its meaning is listed in
 
 - [Tutorial](docs/tutorial/README.md): a guided first hour with the code, start here
 - [Architecture](docs/architecture.md): components, data flow and key decisions
-- [Scaling and hosting](docs/scaling.md): from one server to many, hosting, costs and optional services
+- [Design](docs/design.md): colours, typography, components, accessibility and screenshots
+- [Scaling and hosting](docs/scaling.md): from one server to many, new cities and countries, hosting, costs and optional services
 - [Configuration](docs/configuration.md): every environment variable
 - [Deployment](docs/deployment.md): images, reverse proxy, database, backups
-- [Development](docs/development.md): setup, tests, translations, the API contract
+- [Development](docs/development.md): setup, tests, translations, screenshots, the API contract
 - [API](docs/api.md): authentication, errors and conventions of the REST API
 - [Payments](docs/payments.md): cash, the CMI gateway and the sandbox
 - [Push notifications](docs/push-notifications.md): the webhook and its signature
 - [Examples](examples/README.md)
 - [AGENTS.md](AGENTS.md): commands and conventions for AI coding agents (and humans in a hurry)
+
+## Open source
+
+Moul Ballon is built in the open and welcomes contributions of every size:
+translations, bug reports, design and code. Start with the
+[tutorial](docs/tutorial/README.md), a guided first hour with the code, and
+[CONTRIBUTING.md](CONTRIBUTING.md). The project uses only open source building blocks (Go,
+PostgreSQL, SvelteKit, Tailwind CSS, MapLibre, OpenStreetMap data and
+Fontsource fonts), so you can run every part of it yourself.
 
 ## Contributing, security and license
 
@@ -144,6 +172,11 @@ Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first and
 follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems
 privately as described in [SECURITY.md](SECURITY.md).
 
-Moul Ballon is released under the [MIT License](LICENSE). Map data ©
+Moul Ballon is released under the [MIT License](LICENSE). The typefaces are
+[Inter](https://rsms.me/inter/),
+[Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) and
+[Noto Sans Arabic](https://notofonts.github.io/), all under the SIL Open Font
+License and served from the app itself through
+[Fontsource](https://fontsource.org). Map data ©
 [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, served
 by [OpenFreeMap](https://openfreemap.org).

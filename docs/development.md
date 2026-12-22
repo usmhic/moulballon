@@ -85,18 +85,52 @@ Never edit a migration that has been released.
 
 ## Translations
 
-The interface is in French (the default), English and Arabic, which is shown
-right to left. Strings live in `web/src/lib/i18n/{fr,en,ar}.ts`. A unit test
-checks that all three languages have the same keys and use only the
-placeholders of the French message,
-so add a string to all three files at once. Plural forms follow
-`Intl.PluralRules`, which has more forms in Arabic.
+The interface is in French (the default), English, Arabic, which is shown
+right to left, and Spanish. Strings live in
+`web/src/lib/i18n/{fr,en,ar,es}.ts`. A unit test checks that every language has
+the same keys and uses only the placeholders of the French message, so add a
+string to all four files at once. Plural forms follow `Intl.PluralRules`, which
+has more forms in Arabic.
+
+City names come from the API in English, French and Arabic. Spanish pages show
+the French name (Tanger, Tétouan), which is also the usual Spanish spelling
+for most Moroccan cities.
+
+To add a language:
+
+1. Copy `en.ts` to a new file named with its two-letter code and translate it.
+2. Add the code to `locales`, `dictionaries` and `localeNames` in
+   `web/src/lib/i18n/index.ts`, and to `intlLocale` in `web/src/lib/format.ts`.
+3. Add it to `Locales` in `api/internal/domain/enums.go`, to the `Locale` enum
+   in `api/openapi/openapi.yaml` (then `make api-types`), and to the
+   `users_locale_check` constraint in a new migration, as
+   `00003_spanish_locale.sql` does for Spanish.
+4. Give the password reset e-mail a translation in `api/internal/api/auth.go`.
+   Languages that CMI's payment page doesn't offer fall back to French in
+   `api/internal/payments/payments.go`.
 
 The API returns English error messages with a stable `code`; the web app shows
 its own translated message for each code.
 
+## Screenshots
+
+The pictures in the README and in [design](design.md#screenshots) are taken by
+`web/scripts/screenshots.mjs` from the demo data, so they can be refreshed
+whenever the interface changes:
+
+```sh
+docker compose up --build -d && docker compose run --rm seed
+pnpm --dir web exec playwright install chromium   # once
+pnpm --dir web screenshots                        # writes docs/images/*.png
+```
+
+The script signs in as the demo accounts, sets the language with the
+`mb_locale` cookie and hides maps, whose tiles would change the pictures from
+one run to the next. Set `E2E_BASE_URL` and `API_URL` for a stack on other
+ports, or `CDP_URL` to use a Chromium that is already running.
+
 ## Commits and pull requests
 
-Work on a branch from `dev` and open the pull request against `dev`; `main`
-only receives releases from `dev`. See
+Work on a branch from `main` and open the pull request against `main`, the
+only long-lived branch; releases are version tags on it. See
 [CONTRIBUTING](../CONTRIBUTING.md).

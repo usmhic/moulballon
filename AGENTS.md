@@ -6,7 +6,7 @@ is the shortest accurate summary of how to build, test and change the project.
 ## What this is
 
 Moul Ballon is a pickup football and pitch booking app for Morocco, in French
-(default), English and Arabic (right to left).
+(default), English, Arabic (right to left) and Spanish.
 
 - `api/`: Go 1.27 REST API, background worker and CLI in one binary
   (`moulballon`). PostgreSQL 18 with hand-written SQL (pgx), embedded goose
@@ -63,9 +63,11 @@ make build
 | `api/openapi/openapi.yaml`                                     | The API contract                                            |
 | `web/src/routes/`                                              | Pages: `+page.server.ts` (load, actions) and `+page.svelte` |
 | `web/src/lib/server/`                                          | API client, session cookies, form helpers, guards           |
-| `web/src/lib/i18n/{fr,en,ar}.ts`                               | Messages; French is the reference                           |
+| `web/src/lib/i18n/{fr,en,ar,es}.ts`                            | Messages; French is the reference                           |
+| `web/src/app.css`                                              | Colour, type and component tokens; see `docs/design.md`     |
 | `web/src/lib/api/schema.d.ts`                                  | Generated from the contract; never edit by hand             |
 | `web/e2e/`                                                     | Playwright tests                                            |
+| `web/scripts/screenshots.mjs`                                  | Takes `docs/images/*.png` from the demo data                |
 
 ## How to make common changes
 
@@ -88,8 +90,8 @@ make build
 the page keeps its tab and filters. Guard pages with `requireUser`,
 `requireOwner` or `requireAdmin`.
 
-**New text**: add the key to `fr.ts` first, then `en.ts` and `ar.ts` with the
-same placeholders; `i18n.test.ts` checks all three. Plural messages are objects
+**New text**: add the key to `fr.ts` first, then `en.ts`, `ar.ts` and `es.ts`
+with the same placeholders; `i18n.test.ts` checks all four. Plural messages are objects
 keyed by CLDR category (`one`, `few`, `many`, `other`…) and read `n`.
 
 **Database change**: add the next numbered file in `api/migrations/` with
@@ -103,7 +105,8 @@ unset), document it in `docs/configuration.md`, and add it to the matching
 ## Conventions
 
 - Conventional Commits (`feat(api): …`, `fix(web): …`, `docs: …`). Branch from
-  `dev`, open pull requests against `dev`; `main` only receives releases.
+  `main`, open pull requests against `main`, the only long-lived branch;
+  releases are version tags on it.
 - Go: gofmt/goimports, golangci-lint config in `api/.golangci.yml`, wrap errors
   with context, no global state outside `main`. Times are stored in UTC and
   shown in `Africa/Casablanca`.
@@ -111,6 +114,10 @@ unset), document it in `docs/configuration.md`, and add it to the matching
   commas), ESLint. Svelte 5 runes only.
 - API errors are English with a stable `code`; the web app translates codes.
 - UI: works from 360 px wide, right to left in Arabic, keyboard accessible.
+  Use the `pitch`, `lime`, `sun`, `ink`, `muted`, `line` and `surface` colours
+  and the `.btn-*`, `.card`, `.chip`, `.input`, `.h1` classes from
+  `web/src/app.css` rather than new colours or one-off styles. Use logical
+  properties (`ms-`, `pe-`, `start-`) so layouts flip in Arabic.
 - Update `CHANGELOG.md` under "Unreleased" for anything users or operators
   notice, and the docs when behaviour or settings change.
 

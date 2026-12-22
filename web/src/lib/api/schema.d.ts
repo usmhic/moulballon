@@ -1294,7 +1294,7 @@ export interface components {
         /** @enum {string} */
         Role: "player" | "owner" | "admin";
         /** @enum {string} */
-        Locale: "en" | "fr" | "ar";
+        Locale: "en" | "fr" | "ar" | "es";
         /** @enum {string} */
         Position: "goalkeeper" | "defender" | "midfielder" | "forward";
         /** @enum {string} */
@@ -1347,6 +1347,8 @@ export interface components {
             lat: number;
             lng: number;
             active: boolean;
+            /** @description ISO 3166-1 alpha-2 code of the city's country, such as MA. */
+            countryCode: string;
         };
         Session: {
             accessToken: string;

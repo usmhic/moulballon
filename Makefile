@@ -51,7 +51,8 @@ typecheck: ## Type-check the Go and TypeScript code
 .PHONY: test test-api test-web test-examples test-e2e
 test: test-api test-web test-examples ## Run the unit and integration tests
 test-api: ## Go tests; set TEST_DATABASE_URL to include the database tests
-	cd api && go test -race ./...
+	# One package at a time: the database tests of several packages share TEST_DATABASE_URL.
+	cd api && go test -race -p 1 ./...
 test-examples: ## Tests of the examples
 	cd examples/push-gateway && go test ./...
 	node --check examples/api-client/client.mjs

@@ -209,6 +209,9 @@ func resetEmail(locale, name, link string) (string, string) {
 	case "ar":
 		return "إعادة تعيين كلمة المرور - Moul Ballon",
 			"مرحبا " + name + "،\n\nلإعادة تعيين كلمة المرور، افتح الرابط التالي (صالح لمدة ساعة):\n" + link + "\n\nإذا لم تطلب ذلك، تجاهل هذه الرسالة."
+	case "es":
+		return "Restablece tu contraseña de Moul Ballon",
+			"Hola " + name + ",\n\nAbre este enlace para elegir una nueva contraseña (válido durante una hora):\n" + link + "\n\nSi no lo has pedido tú, puedes ignorar este correo."
 	case "en":
 		return "Reset your Moul Ballon password",
 			"Hi " + name + ",\n\nOpen this link to choose a new password (valid for one hour):\n" + link + "\n\nIf you did not ask for this, you can ignore this e-mail."
