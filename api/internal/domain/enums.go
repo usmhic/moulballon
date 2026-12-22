@@ -23,7 +23,7 @@ var (
 	Amenities        = []string{"parking", "showers", "changing_rooms", "lighting", "cafe", "wifi", "equipment_rental", "first_aid", "prayer_room"}
 	EndorsementSkill = []string{"passing", "shooting", "dribbling", "defending", "goalkeeping", "speed", "teamwork", "fair_play"}
 	SlotLengths      = []int{60, 90, 120}
-	Locales          = []string{"en", "fr", "ar"}
+	Locales          = []string{"en", "fr", "ar", "es"}
 	GameVisibilities = []string{"public", "group", "private"}
 	PaymentMethods   = []string{"cash", "online"}
 	VenueStatuses    = []string{"draft", "published", "suspended"}

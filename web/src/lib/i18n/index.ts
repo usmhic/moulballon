@@ -2,18 +2,24 @@ import { getContext, setContext } from 'svelte';
 import { fr, type Message, type MessageKey, type Messages } from './fr.js';
 import { en } from './en.js';
 import { ar } from './ar.js';
+import { es } from './es.js';
 import { intl } from '../format.js';
 
 export type { Message, MessageKey, Messages };
 
 /** Supported languages; French is the default and the reference dictionary. */
-export const locales = ['fr', 'en', 'ar'] as const;
+export const locales = ['fr', 'en', 'ar', 'es'] as const;
 export type Locale = (typeof locales)[number];
 
 /** Messages for each language. */
-export const dictionaries: Record<Locale, Messages> = { fr, en, ar };
+export const dictionaries: Record<Locale, Messages> = { fr, en, ar, es };
 /** Each language's name in that language, for the language picker. */
-export const localeNames: Record<Locale, string> = { fr: 'Français', en: 'English', ar: 'العربية' };
+export const localeNames: Record<Locale, string> = {
+  fr: 'Français',
+  en: 'English',
+  ar: 'العربية',
+  es: 'Español',
+};
 
 /** Narrows a value to a supported locale. */
 export function isLocale(v: unknown): v is Locale {

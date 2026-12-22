@@ -112,7 +112,7 @@
     const m = map;
     if (!m || !lib || !pick) return;
     if (!pickMarker)
-      pickMarker = new lib.Marker({ color: '#0f7a3d' }).setLngLat([pick.lng, pick.lat]).addTo(m);
+      pickMarker = new lib.Marker({ color: '#0f7648' }).setLngLat([pick.lng, pick.lat]).addTo(m);
     else pickMarker.setLngLat([pick.lng, pick.lat]);
   });
 </script>

@@ -59,5 +59,6 @@ describe('cityName', () => {
     expect(cityName(tangier, 'en')).toBe('Tangier');
     expect(cityName(tangier, 'fr')).toBe('Tanger');
     expect(cityName(tangier, 'ar')).toBe('طنجة');
+    expect(cityName(tangier, 'es')).toBe(tangier.nameFr);
   });
 });

@@ -42,7 +42,7 @@ type Notification struct {
 	NotificationID string          `json:"notificationId"`
 	UserID         string          `json:"userId"`
 	Kind           string          `json:"kind"`   // e.g. "game.joined", see the API's domain package
-	Locale         string          `json:"locale"` // fr, en or ar: the recipient's language
+	Locale         string          `json:"locale"` // fr, en, ar or es: the recipient's language
 	Data           json.RawMessage `json:"data"`   // kind-specific details (game title, player name...)
 	Devices        []Device        `json:"devices"`
 }

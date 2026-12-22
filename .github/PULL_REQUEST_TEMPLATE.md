@@ -24,4 +24,4 @@
 - [ ] No breaking change, or it is described under "Breaking" in `CHANGELOG.md` with a migration path
 - [ ] `CHANGELOG.md` updated under "Unreleased"
 - [ ] Docs updated (`README.md`, `docs/`, `.env.example`) if behaviour or settings changed
-- [ ] New user-facing text translated in French, English and Arabic
+- [ ] New user-facing text translated in French, English, Arabic and Spanish

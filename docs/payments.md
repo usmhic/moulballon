@@ -52,7 +52,8 @@ To go live:
    before switching to production.
 
 Amounts are sent in dirhams (currency code 504), and the payment page opens in
-the player's language (French, English or Arabic).
+the player's language (French, English or Arabic; CMI has no Spanish page,
+so Spanish speakers get French).
 
 ## Sandbox
 

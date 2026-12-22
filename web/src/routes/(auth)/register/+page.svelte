@@ -5,14 +5,14 @@
   import FieldError from '#lib/components/FieldError.svelte';
   import FormMessage from '#lib/components/FormMessage.svelte';
   import Icon from '#lib/components/Icon.svelte';
+  import { cityName } from '#lib/format.js';
   import { useI18n } from '#lib/i18n/index.js';
 
   let { data, form }: PageProps = $props();
   const i18n = useI18n();
   let busy = $state(false);
   let role = $state(untrack(() => form?.values?.role ?? data.role));
-  const cityName = (c: (typeof data.cities)[number]) =>
-    i18n.locale === 'ar' ? c.nameAr : i18n.locale === 'fr' ? c.nameFr : c.name;
+  const cityLabel = (c: (typeof data.cities)[number]) => cityName(c, i18n.locale);
 </script>
 
 <svelte:head><title>{i18n.t('auth.register.title')} · {i18n.t('app.name')}</title></svelte:head>
@@ -99,7 +99,7 @@
     <select class="input" id="cityId" name="cityId">
       {#each data.cities as c (c.id)}
         <option value={c.id} selected={(form?.values?.cityId ?? 'tangier') === c.id}>
-          {cityName(c)}
+          {cityLabel(c)}
         </option>
       {/each}
     </select>

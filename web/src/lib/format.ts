@@ -4,7 +4,7 @@
 /** Time zone used for every date shown in the app. */
 export const TIMEZONE = 'Africa/Casablanca';
 
-const intlLocale: Record<string, string> = { fr: 'fr-MA', en: 'en-GB', ar: 'ar-MA' };
+const intlLocale: Record<string, string> = { fr: 'fr-MA', en: 'en-GB', ar: 'ar-MA', es: 'es-ES' };
 
 /** The Intl locale for an app locale, e.g. `ar` → `ar-MA`; French for anything unknown. */
 export function intl(locale: string): string {
@@ -108,10 +108,13 @@ export function initials(name: string): string {
     .join('');
 }
 
-/** The city's name in the reader's language. */
+/**
+ * The city's name in the reader's language. Spanish uses the French name, the
+ * one on signs in Morocco (Tanger, Tétouan), as cities have no Spanish name yet.
+ */
 export function cityName(
   c: { name: string; nameFr: string; nameAr: string },
   locale: string,
 ): string {
-  return locale === 'ar' ? c.nameAr : locale === 'fr' ? c.nameFr : c.name;
+  return locale === 'ar' ? c.nameAr : locale === 'fr' || locale === 'es' ? c.nameFr : c.name;
 }
