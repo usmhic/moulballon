@@ -104,7 +104,13 @@ lists a few more.
 
 ## Docker Compose
 
-`docker-compose.yml` passes most API variables through, and adds these:
+`docker-compose.yml` reads a `.env` file next to it; `.env.example` lists every
+variable it uses. It passes the API variables above through, except
+`HTTP_ADDR`, `STORAGE_LOCAL_DIR`, `WORKER_ENABLED`, `ACCESS_TOKEN_TTL` and
+`REFRESH_TOKEN_TTL`, which keep their defaults, and `TRUST_PROXY` and
+`MIGRATE_ON_START`, which it sets to `true`. It passes `MAP_STYLE_URL`,
+`SOURCE_URL` and `ADDRESS_HEADER` to the web app, sets the web app's `ORIGIN` to
+`WEB_URL`, and adds these:
 
 | Variable                 | Default                                        | Meaning                                                     |
 | ------------------------ | ---------------------------------------------- | ----------------------------------------------------------- |

@@ -3,7 +3,6 @@ updates:
   - package-ecosystem: gomod
     directories: ['/api', '/examples/push-gateway']
     schedule: { interval: weekly }
-    target-branch: dev
     commit-message: { prefix: 'chore(deps)' }
     groups:
       go:
@@ -12,7 +11,6 @@ updates:
   - package-ecosystem: npm
     directory: /web
     schedule: { interval: weekly }
-    target-branch: dev
     commit-message: { prefix: 'chore(deps)' }
     groups:
       web-minor:
@@ -21,7 +19,6 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
-    target-branch: dev
     commit-message: { prefix: 'ci' }
     groups:
       actions:
@@ -30,11 +27,13 @@ updates:
   - package-ecosystem: docker
     directories: ['/api', '/web', '/examples/push-gateway']
     schedule: { interval: weekly }
-    target-branch: dev
     commit-message: { prefix: 'chore(docker)' }
+    ignore:
+      # Stay on the Node.js long-term support line; move to the next one by hand.
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: weekly }
-    target-branch: dev
     commit-message: { prefix: 'chore(docker)' }

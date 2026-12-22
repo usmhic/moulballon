@@ -97,5 +97,5 @@ its own translated message for each code.
 
 ## Commits and pull requests
 
-Work on a branch from `dev` and open the pull request against `dev`. See
+Work on a branch from `main` and open the pull request against `main`. See
 [CONTRIBUTING](../CONTRIBUTING.md).

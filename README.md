@@ -112,8 +112,17 @@ The API and the web app keep the stack's usual top-level folders (`api/`,
 
 ## Configuration
 
-Both apps are configured with environment variables. Every variable, its
-default and its meaning is listed in [configuration](docs/configuration.md).
+Both apps are configured with environment variables, and each place you run
+them from has a commented example file to copy:
+
+| File                                   | Copy to    | Used by                        |
+| -------------------------------------- | ---------- | ------------------------------ |
+| [`.env.example`](.env.example)         | `.env`     | `docker compose up`            |
+| [`api/.env.example`](api/.env.example) | `api/.env` | `make dev-api` and `make seed` |
+| [`web/.env.example`](web/.env.example) | `web/.env` | `make dev-web`                 |
+
+Every variable, its default and its meaning is listed in
+[configuration](docs/configuration.md).
 
 ## Documentation
 
