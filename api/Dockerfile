@@ -1,4 +1,8 @@
 # syntax=docker/dockerfile:1
+#
+# Image: moulballon-api. Build it from the repository root with
+#   docker build -t moulballon-api:local api
+# or build the whole stack with `docker compose build`.
 
 # Build the API as a static binary, cross-compiling for the target platform.
 FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build

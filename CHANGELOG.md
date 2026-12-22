@@ -38,15 +38,14 @@ First public release.
 
 ### Changed
 
-- `main` is the only long-lived branch: pull requests, CI and Dependabot all
-  target it.
 - The `.env.example` files list every setting, grouped and commented, and
   `docker-compose.yml` passes the photo storage, CMI gateway, CORS and proxy
   address settings through.
 - Docker images use Alpine 3.25, and the workflows use the latest major
   versions of their actions.
-- Published images get `1.2.3`, `1.2`, `1` (from 1.0.0), `latest` and
-  `sha-<commit>` tags, with a title and description shown on the registry.
+- Published images get `1.2.3`, `1.2`, `latest` and `sha-<commit>` tags on a
+  version tag, and `main` on each merge into `main`, with a title and
+  description shown on the registry.
   The web image builds its JavaScript once, on the build machine, so
   multi-platform builds are faster, and CI reuses image layers between runs.
 - Dependabot leaves PostgreSQL major versions alone, since they need a data

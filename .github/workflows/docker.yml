@@ -1,18 +1,16 @@
 name: Docker images
 
-# Builds both images on pull requests that touch them, to catch Dockerfile
-# problems early, and publishes them to the GitHub Container Registry when a
-# version tag (v1.2.3) is pushed.
+# Publishes the images to the GitHub Container Registry:
 #
-# Images: ghcr.io/<owner>/<repo>-api and ghcr.io/<owner>/<repo>-web
-# Tags on v1.2.3: 1.2.3, 1.2, 1 (from 1.0.0 on), latest and sha-<commit>
+#   ghcr.io/<owner>/<repo>-api   the API, background worker and CLI
+#   ghcr.io/<owner>/<repo>-web   the web app
+#
+# A version tag v1.2.3 publishes 1.2.3, 1.2, latest and sha-<commit> for amd64
+# and arm64. A push to main publishes main and sha-<commit> for amd64 only.
+# Pull requests and dev publish nothing; CI builds both images there.
 on:
-  pull_request:
-    paths:
-      - api/**
-      - web/**
-      - .github/workflows/docker.yml
   push:
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 
@@ -30,7 +28,7 @@ env:
 
 jobs:
   image:
-    name: ${{ matrix.app }}
+    name: ${{ matrix.app }} image
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -44,11 +42,13 @@ jobs:
           - app: web
             description: Moul Ballon web app (SvelteKit, Node.js)
     env:
-      PUBLISH: ${{ startsWith(github.ref, 'refs/tags/v') }}
+      RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
+      # A manual run on any other branch builds without publishing.
+      PUBLISH: ${{ startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-qemu-action@v4
-        if: env.PUBLISH == 'true'
+        if: env.RELEASE == 'true'
       - uses: docker/setup-buildx-action@v4
       - name: Image name
         id: name
@@ -60,9 +60,8 @@ jobs:
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}},enable=${{ !startsWith(github.ref, 'refs/tags/v0.') }}
-            type=sha,prefix=sha-,format=short
-            type=ref,event=pr
+            type=ref,event=branch
+            type=sha
           labels: |
             org.opencontainers.image.title=moulballon-${{ matrix.app }}
             org.opencontainers.image.description=${{ matrix.description }}
@@ -76,15 +75,28 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@v7
+        id: build
         with:
           context: ${{ matrix.app }}
           # Both Dockerfiles compile on the runner's own platform, so the arm64
           # image needs emulation only for its last, small steps.
-          platforms: ${{ env.PUBLISH == 'true' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
+          platforms: ${{ env.RELEASE == 'true' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
           push: ${{ env.PUBLISH == 'true' }}
           build-args: VERSION=${{ steps.meta.outputs.version }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           annotations: ${{ steps.meta.outputs.annotations }}
-          cache-from: type=gha,scope=image-${{ matrix.app }}
-          cache-to: type=gha,mode=max,scope=image-${{ matrix.app }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+      - name: Summary
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          {
+            echo "### ${{ matrix.app }} image"
+            echo
+            echo "Digest: \`$DIGEST\`"
+            echo
+            echo "$TAGS" | sed 's/^/- `/; s/$/`/'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,4 +1,8 @@
 # syntax=docker/dockerfile:1
+#
+# Image: moulballon-web. Build it from the repository root with
+#   docker build -t moulballon-web:local web
+# or build the whole stack with `docker compose build`.
 
 # The app is built once, on the machine running the build, because its output is
 # plain JavaScript. Only the production dependencies are installed for the

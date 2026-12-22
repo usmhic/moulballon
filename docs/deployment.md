@@ -12,17 +12,22 @@ pages and the payment provider's callbacks.
 
 ## Images
 
-Each version tag (`v0.1.0`, …) publishes images for amd64 and arm64 to the
-GitHub Container Registry:
+Two images are published to the GitHub Container Registry:
 
 | Image                           | What it runs                               |
 | ------------------------------- | ------------------------------------------ |
 | `ghcr.io/usmhic/moulballon-api` | The API, the background worker and the CLI |
 | `ghcr.io/usmhic/moulballon-web` | The web app                                |
 
-A tag `v1.2.3` publishes each image as `1.2.3`, `1.2`, `1` (from 1.0.0 on),
-`latest` and `sha-<commit>`. Pin a full version such as `0.1.0` in production,
-and move to a new one on purpose.
+| Tag            | Published when           | Platforms    |
+| -------------- | ------------------------ | ------------ |
+| `1.2.3`, `1.2` | the version tag `v1.2.3` | amd64, arm64 |
+| `latest`       | the newest version tag   | amd64, arm64 |
+| `main`         | each merge into `main`   | amd64        |
+| `sha-<commit>` | either of the above      | as above     |
+
+Pin a full version such as `0.1.0` in production, and move to a new one on
+purpose. `main` follows the latest merged code and suits a staging server.
 
 Both images run as an unprivileged user, have a health check and carry the
 standard `org.opencontainers.image.*` labels (title, description, source,
