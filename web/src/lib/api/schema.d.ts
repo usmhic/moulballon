@@ -1294,7 +1294,7 @@ export interface components {
         /** @enum {string} */
         Role: "player" | "owner" | "admin";
         /** @enum {string} */
-        Locale: "en" | "fr" | "ar";
+        Locale: "en" | "fr" | "ar" | "es";
         /** @enum {string} */
         Position: "goalkeeper" | "defender" | "midfielder" | "forward";
         /** @enum {string} */

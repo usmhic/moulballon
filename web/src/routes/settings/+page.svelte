@@ -7,7 +7,7 @@
   import FormMessage from '#lib/components/FormMessage.svelte';
   import Icon from '#lib/components/Icon.svelte';
   import { cityName } from '#lib/format.js';
-  import { useI18n } from '#lib/i18n/index.js';
+  import { localeNames, useI18n } from '#lib/i18n/index.js';
 
   let { data, form }: PageProps = $props();
   const i18n = useI18n();
@@ -21,7 +21,6 @@
   const positions = $derived(val<string[]>('positions', user.positions));
   let confirmDelete = $state(false);
   let preview = $state<string | null>(null);
-  const languages = { fr: 'Français', en: 'English', ar: 'العربية' } as const;
 </script>
 
 <svelte:head><title>{i18n.t('nav.settings')} · {i18n.t('app.name')}</title></svelte:head>
@@ -201,7 +200,7 @@
             value={l}
             selected={l === val('locale', user.locale)}
           >
-            {languages[l]}
+            {localeNames[l]}
           </option>{/each}
       </select>
     </div>

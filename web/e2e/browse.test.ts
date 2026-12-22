@@ -25,13 +25,18 @@ test('a visitor can open a game and a venue from the lists', async ({ page }) =>
   await expectNoHorizontalScroll(page);
 });
 
-test('the language menu switches to English and to Arabic', async ({ page }) => {
+test('the language menu switches to English, Spanish and Arabic', async ({ page }) => {
   await page.goto('/games');
   await page.getByLabel('Langue').click();
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.getByRole('heading', { name: 'Games', level: 1 })).toBeVisible();
 
   await page.getByLabel('Language').click();
+  await page.getByRole('button', { name: 'Español' }).click();
+  await expect(page.getByRole('heading', { name: 'Partidos', level: 1 })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+
+  await page.getByLabel('Idioma').click();
   await page.getByRole('button', { name: 'العربية' }).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');

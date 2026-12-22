@@ -20,7 +20,13 @@ First public release.
   free slots, paid in cash at the venue or online by card through CMI.
 - Owner space to manage venues, pitches, prices, photos and bookings, and an
   admin space to approve venues.
-- French, English and Arabic interface, with right-to-left layout in Arabic.
+- French, English, Arabic and Spanish interface, with right-to-left layout in
+  Arabic.
+- A green palette built for contrast (WCAG AA for text), self-hosted Inter,
+  Plus Jakarta Sans and Noto Sans Arabic typefaces, and a design guide in
+  `docs/design.md`.
+- A script that takes the README's screenshots from the demo data
+  (`pnpm --dir web screenshots`).
 - REST API described by OpenAPI 3.1, with a test that keeps the two in step.
 - Docker images for the API and the web app, and a Docker Compose stack that
   starts the whole app with demo data.

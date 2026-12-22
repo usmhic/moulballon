@@ -93,8 +93,8 @@ forms when it does.
   never reach browser JavaScript. `hooks.server.ts` refreshes the access token
   when it is about to expire and forwards the visitor's address to the API in
   `X-Forwarded-For`, so the API's rate limits apply per visitor.
-- **Languages:** `src/lib/i18n/` holds French (the reference), English and
-  Arabic messages, with plural forms. The language comes from the
+- **Languages:** `src/lib/i18n/` holds French (the reference), English,
+  Arabic and Spanish messages, with plural forms. The language comes from the
   `mb_locale` cookie, then the account's setting, then the browser's
   `Accept-Language`. Arabic pages are rendered right to left.
 - **Maps:** [MapLibre GL](https://maplibre.org) with

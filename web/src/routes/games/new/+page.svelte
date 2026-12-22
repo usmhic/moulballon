@@ -6,7 +6,7 @@
   import FieldError from '#lib/components/FieldError.svelte';
   import FormMessage from '#lib/components/FormMessage.svelte';
   import MapView from '#lib/components/MapView.svelte';
-  import { dateTime, localInput } from '#lib/format.js';
+  import { cityName, dateTime, localInput } from '#lib/format.js';
   import { useI18n } from '#lib/i18n/index.js';
 
   let { data, form }: PageProps = $props();
@@ -29,8 +29,7 @@
   };
   const defaultStart = localInput(new Date(Date.now() + 26 * 3600_000)).slice(0, 11) + '20:00';
   let busy = $state(false);
-  const cityName = (c: (typeof data.cities)[number]) =>
-    i18n.locale === 'ar' ? c.nameAr : i18n.locale === 'fr' ? c.nameFr : c.name;
+  const cityLabel = (c: (typeof data.cities)[number]) => cityName(c, i18n.locale);
 </script>
 
 <svelte:head><title>{i18n.t('game.new.title')} · {i18n.t('app.name')}</title></svelte:head>
@@ -110,7 +109,7 @@
           <div>
             <label class="label" for="cityId">{i18n.t('auth.city')}</label>
             <select class="input" id="cityId" name="cityId">
-              {#each data.cities as c (c.id)}<option value={c.id}>{cityName(c)}</option>{/each}
+              {#each data.cities as c (c.id)}<option value={c.id}>{cityLabel(c)}</option>{/each}
             </select>
           </div>
         </div>

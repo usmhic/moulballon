@@ -49,7 +49,7 @@ recipient has at least one device, it POSTs JSON to `PUSH_WEBHOOK_URL`:
 }
 ```
 
-- `locale` is the recipient's language (`fr`, `en` or `ar`). The gateway
+- `locale` is the recipient's language (`fr`, `en`, `ar` or `es`). The gateway
   writes the text, so it can match the app's wording in that language.
 - `kind` says what happened and `data` holds the details for it:
 

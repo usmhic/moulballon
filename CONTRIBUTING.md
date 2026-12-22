@@ -41,7 +41,7 @@ By taking part you agree to follow the [code of conduct](CODE_OF_CONDUCT.md).
   [CHANGELOG.md](CHANGELOG.md).
 - API changes update `api/openapi/openapi.yaml` and the generated web types
   (`make api-types`).
-- Interface text goes in all three languages (French, English, Arabic). If you
+- Interface text goes in all four languages (French, English, Arabic, Spanish). If you
   don't speak one of them, add your best attempt and say so in the pull request.
 - Add a line to the "Unreleased" section of [CHANGELOG.md](CHANGELOG.md) for
   anything users or operators will notice.

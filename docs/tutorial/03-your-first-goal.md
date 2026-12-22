@@ -3,7 +3,7 @@
 Time to score. Players keep asking whether a venue has drinking water, so you
 will add a new venue amenity, `drinking_water`. It is a small change, but it
 crosses every layer: the Go rules, the API contract, the generated web types,
-the three languages and the tests. That makes it the perfect warm-up.
+the four languages and the tests. That makes it the perfect warm-up.
 
 Set up the tools first, as [development](../development.md) describes:
 
@@ -70,7 +70,7 @@ label`, listing `drinking_water`. That test reads the generated types and
 checks that every value the interface shows has a translation. Without it, the
 venue page would have shown the raw key `amenity.drinking_water`.
 
-## Step 4: say it in three languages
+## Step 4: say it in four languages
 
 Add the label next to `amenity.prayer_room` in each dictionary under
 `web/src/lib/i18n/`:
@@ -80,9 +80,10 @@ Add the label next to `amenity.prayer_room` in each dictionary under
 | `fr.ts` | `'amenity.drinking_water': 'Eau potable',`    |
 | `en.ts` | `'amenity.drinking_water': 'Drinking water',` |
 | `ar.ts` | `'amenity.drinking_water': 'مياه الشرب',`     |
+| `es.ts` | `'amenity.drinking_water': 'Agua potable',`   |
 
-French is the reference: the type checker makes sure English and Arabic have
-exactly the same keys. Run the tests again; everything should pass.
+French is the reference: the type checker makes sure English, Arabic and
+Spanish have exactly the same keys. Run the tests again; everything should pass.
 
 ## Step 5: check it like CI does
 
