@@ -1,5 +1,5 @@
 // Package config loads runtime configuration from environment variables.
-// Every variable is documented in docs/configuration.md and api/.env.example.
+// Every variable is documented in docs/configuration.md.
 package config
 
 import (

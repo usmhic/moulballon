@@ -1,4 +1,9 @@
-# Moul Ballon
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.svg">
+    <img src="brand/logo.svg" alt="Moul Ballon" height="64">
+  </picture>
+</h1>
 
 **Find pickup football games, book pitches, and play with your crew.**
 
@@ -45,9 +50,9 @@ and a player's profile) are in the [screenshot gallery](docs/design.md#screensho
 - **Administration:** review and publish venues and open new cities.
 - **Four languages:** French, Arabic (right to left), English and Spanish,
   chosen from the browser and saved per account.
-- **A clear, accessible design:** a green palette and self-hosted typefaces
-  (Inter, Plus Jakarta Sans and Noto Sans Arabic), with text contrast that
-  meets WCAG AA. See [design](docs/design.md).
+- **Its own identity:** a logo, a palette of pitch green and training-bib
+  orange, and self-hosted typefaces (Archivo and Cairo), with text contrast
+  that meets WCAG AA. See [design](docs/design.md).
 - **Works on phones:** responsive from 360px wide, with a web app manifest for
   adding it to the home screen.
 
@@ -112,6 +117,7 @@ api/                  Go API, background worker and CLI (one binary: moulballon)
   internal/...          auth, config, mail, payments, push, storage, seed
   migrations/           SQL migrations, embedded in the binary
   openapi/              OpenAPI 3.1 contract, checked against the routes by tests
+brand/                logo files, see docs/design.md
 web/                  SvelteKit web app (server-rendered, Node.js)
   src/routes/           pages and form actions
   src/lib/components/   shared Svelte components
@@ -131,7 +137,7 @@ The API and the web app keep the stack's usual top-level folders (`api/`,
 ## Configuration
 
 Both apps are configured with environment variables, and each place you run
-them from has a commented example file to copy:
+them from has a short example file to copy:
 
 | File                                   | Copy to    | Used by                        |
 | -------------------------------------- | ---------- | ------------------------------ |
@@ -139,7 +145,8 @@ them from has a commented example file to copy:
 | [`api/.env.example`](api/.env.example) | `api/.env` | `make dev-api` and `make seed` |
 | [`web/.env.example`](web/.env.example) | `web/.env` | `make dev-web`                 |
 
-Every variable, its default and its meaning is listed in
+The files hold only what you are likely to change. Every variable, its default
+and its meaning is listed in
 [configuration](docs/configuration.md).
 
 ## Documentation
@@ -173,9 +180,8 @@ follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems
 privately as described in [SECURITY.md](SECURITY.md).
 
 Moul Ballon is released under the [MIT License](LICENSE). The typefaces are
-[Inter](https://rsms.me/inter/),
-[Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) and
-[Noto Sans Arabic](https://notofonts.github.io/), all under the SIL Open Font
+[Archivo](https://github.com/Omnibus-Type/Archivo) and
+[Cairo](https://github.com/Gue3bara/Cairo), both under the SIL Open Font
 License and served from the app itself through
 [Fontsource](https://fontsource.org). Map data ©
 [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, served

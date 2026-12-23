@@ -4,7 +4,7 @@ import type { Messages } from './fr.js';
 // zero, one, two, few (3–10), many (11–99) and other.
 export const ar: Messages = {
   // App shell
-  'app.name': 'Moul Ballon',
+  'app.name': 'مول البالون',
   'app.tagline': 'اعثر على مباريات كرة القدم، احجز الملاعب والعب مع فريقك.',
   'nav.main': 'التنقل الرئيسي',
   'nav.home': 'الرئيسية',
@@ -94,12 +94,12 @@ export const ar: Messages = {
   'home.owners.cta': 'أضف مركبي',
 
   // About
-  'about.title': 'حول Moul Ballon',
+  'about.title': 'حول مول البالون',
   'about.p1':
     'في المغرب، «مول البالون» هو من يُحضر الكرة: بدونه لا توجد مباراة. هذا التطبيق يلعب الدور نفسه لكل من يحب كرة القدم.',
   'about.p2':
-    'يجد اللاعبون مباراة أو ملعبًا بالقرب منهم، ويُكمل المنظمون فرقهم، ويدير أصحاب الملاعب حجوزاتهم دون دفتر أو هاتف لا يتوقف عن الرنين. يعمل Moul Ballon في كل أنحاء المغرب، من طنجة إلى أكادير، ويمكن فتح مدن أخرى من فضاء الإدارة.',
-  'about.p3': 'Moul Ballon مجاني ومفتوح المصدر. نرحّب بالأفكار والإبلاغ عن الأخطاء والمساهمات.',
+    'يجد اللاعبون مباراة أو ملعبًا بالقرب منهم، ويُكمل المنظمون فرقهم، ويدير أصحاب الملاعب حجوزاتهم دون دفتر أو هاتف لا يتوقف عن الرنين. يعمل مول البالون في كل أنحاء المغرب، من طنجة إلى أكادير، ويمكن فتح مدن أخرى من فضاء الإدارة.',
+  'about.p3': 'مول البالون مجاني ومفتوح المصدر. نرحّب بالأفكار والإبلاغ عن الأخطاء والمساهمات.',
   'about.source': 'الشيفرة المصدرية',
   'about.owners': 'لأصحاب الملاعب',
   'about.license': 'منشور بموجب رخصة MIT.',
@@ -125,7 +125,7 @@ export const ar: Messages = {
   'auth.city': 'المدينة',
   'auth.terms': 'بإنشاء حساب، تلتزم باللعب النظيف واحترام اللاعبين الآخرين والملاعب.',
   'auth.haveAccount': 'لديك حساب بالفعل؟',
-  'auth.noAccount': 'جديد على Moul Ballon؟',
+  'auth.noAccount': 'جديد على مول البالون؟',
   'auth.backToLogin': 'العودة إلى تسجيل الدخول',
   'auth.forgot.link': 'نسيت كلمة المرور؟',
   'auth.forgot.title': 'إعادة تعيين كلمة المرور',
@@ -173,7 +173,7 @@ export const ar: Messages = {
   'foot.both': 'كلتاهما',
 
   // Settings
-  'settings.welcome': 'مرحبًا بك في Moul Ballon! خذ دقيقة لإعداد ملفك.',
+  'settings.welcome': 'مرحبًا بك في مول البالون! خذ دقيقة لإعداد ملفك.',
   'settings.photo': 'صورة الملف',
   'settings.photoHint': 'JPEG أو PNG أو WebP، بحد أقصى 5 ميغابايت.',
   'settings.upload': 'رفع',
@@ -553,7 +553,7 @@ export const ar: Messages = {
   'owner.closures.to': 'إلى',
   'owner.closures.reason': 'السبب',
   'owner.closures.reasonPlaceholder': 'صيانة',
-  'owner.start.title': 'املأ ملاعبك مع Moul Ballon',
+  'owner.start.title': 'املأ ملاعبك مع مول البالون',
   'owner.start.subtitle': 'يحجز لاعبو مدينتك أوقاتك عبر الإنترنت، وتبقى أنت المتحكم في كل شيء.',
   'owner.start.calendar.title': 'جدول مباشر',
   'owner.start.calendar.text': 'أوقاتك المتاحة محدّثة دائمًا، دون حجز مزدوج.',

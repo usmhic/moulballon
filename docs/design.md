@@ -17,6 +17,35 @@ to the palette is a change to one file.
 - **One app in four languages.** Nothing is designed in English and then
   squeezed: labels wrap, layouts flip in Arabic and numbers line up.
 
+## Logo
+
+<img src="../brand/logo.svg" alt="Moul Ballon" height="56"> &nbsp;&nbsp; <img src="../brand/logo-ar.svg" alt="مول البالون" height="56">
+
+_Moul ballon_ is the one who brings the ball. The mark is that ball, seen as a
+five-a-side: five panels for five players, and the seams between them draw the
+five-pointed star of Morocco. Four panels are taken. The orange one is the free
+spot, and it is yours. The spots bar on every game repeats the idea: one
+segment per player, the first free one in orange.
+
+| File in [`brand/`](../brand)      | Use it for                                              |
+| --------------------------------- | ------------------------------------------------------- |
+| `logo.svg`, `logo-dark.svg`       | The name beside the mark, on light and dark backgrounds |
+| `logo-ar.svg`, `logo-ar-dark.svg` | The same in Arabic, with the mark on the right          |
+| `icon.svg`                        | The mark on its tile: app icon, favicon, avatar         |
+| `mark.svg`                        | The mark alone, on `pitch-800` or a darker green only   |
+| `social.svg`                      | The picture shown when a page is shared                 |
+
+- The name is _Moul Ballon_ in French, English and Spanish, and _مول البالون_ in
+  Arabic.
+- Leave a quarter of the mark's height clear around the logo, and do not show it
+  under 16 px high.
+- Never recolour the panels, turn the ball, or move the orange panel. In one
+  colour, draw all five panels alike.
+- The letters in the files are outlines, so they need no font installed.
+
+After changing a file, run `pnpm --dir web icons`: it redraws the favicon, the
+home screen icons and the sharing picture in `web/static/`.
+
 ## Colour
 
 ### Pitch, the brand green
@@ -25,33 +54,33 @@ Built in OKLCH with a steady hue (150 to 162), so every step reads as the same
 green. Steps 600 to 950 sit at the edge of what screens can show and were
 pulled back into the sRGB gamut.
 
-| Token       | Hex       | Used for                                       |
-| ----------- | --------- | ---------------------------------------------- |
-| `pitch-50`  | `#edfbef` | Selected rows, chips, icon tiles, hover        |
-| `pitch-100` | `#d9f7de` | Badges, subtle fills                           |
-| `pitch-200` | `#b5efc2` | Free for illustrations and charts              |
-| `pitch-300` | `#86e19d` | Free for illustrations and charts              |
-| `pitch-400` | `#50cc7b` | Free for illustrations and charts              |
-| `pitch-500` | `#1baf60` | Spots bars, the glow in the hero               |
-| `pitch-600` | `#159155` | Focus rings, input focus                       |
-| `pitch-700` | `#0f7648` | Primary buttons, links, map pins, theme colour |
-| `pitch-800` | `#095c39` | Hover on primary buttons, chip text            |
-| `pitch-900` | `#05482d` | Pressed buttons, the logo tile                 |
-| `pitch-950` | `#022c1c` | The home page hero, text on lime               |
+| Token       | Hex       | Used for                                     |
+| ----------- | --------- | -------------------------------------------- |
+| `pitch-50`  | `#edfbef` | Selected rows, chips, icon tiles, hover      |
+| `pitch-100` | `#d9f7de` | Badges, subtle fills                         |
+| `pitch-200` | `#b5efc2` | Free for illustrations and charts            |
+| `pitch-300` | `#86e19d` | Free for illustrations and charts            |
+| `pitch-400` | `#50cc7b` | Free for illustrations and charts            |
+| `pitch-500` | `#1baf60` | Free for illustrations and charts            |
+| `pitch-600` | `#159155` | Spots bars, focus rings, input focus         |
+| `pitch-700` | `#0f7648` | Primary buttons, links, map pins             |
+| `pitch-800` | `#095c39` | The logo tile, the hero, theme colour, hover |
+| `pitch-900` | `#05482d` | Pressed buttons                              |
+| `pitch-950` | `#022c1c` | The name in the logo, text on orange         |
 
-### Lime, the accent
+### Bib, the accent
 
-A second, brighter green for the one thing on a dark background that should be
-pressed first, like **Find a game** in the hero, and for the ball in the logo.
-Text on lime is always `pitch-950`.
+The orange of a training bib. It means one thing: the free spot, and the first
+thing to press on a dark background, like **Find a game** in the hero. Text on
+it is always `pitch-950`. Use it sparingly, or it stops meaning anything.
 
-| Token      | Hex       |
-| ---------- | --------- |
-| `lime-100` | `#ecfbce` |
-| `lime-200` | `#d7f69b` |
-| `lime-300` | `#bced62` |
-| `lime-400` | `#a4e238` |
-| `lime-500` | `#88c72a` |
+| Token     | Hex       | Used for                                |
+| --------- | --------- | --------------------------------------- |
+| `bib-100` | `#ffe9db` | Subtle fills                            |
+| `bib-200` | `#ffcfb0` | Pressed state on orange buttons         |
+| `bib-300` | `#ff9a61` | Hover on orange buttons                 |
+| `bib-400` | `#ff7a2f` | The free panel, the free spot, the hero |
+| `bib-700` | `#b03e06` | Orange text on white                    |
 
 ### Sun, neutrals and status
 
@@ -79,7 +108,8 @@ for large text):
 | White on `pitch-700` (buttons)    | 5.7:1  |
 | White on `pitch-800`              | 8.1:1  |
 | `pitch-700` on `pitch-50` (chips) | 5.3:1  |
-| `pitch-950` on `lime-300` (hero)  | 11.2:1 |
+| `pitch-950` on `bib-400` (hero)   | 5.9:1  |
+| `bib-700` on white                | 5.9:1  |
 | `ink` on white                    | 16.6:1 |
 | `muted` on white                  | 5.9:1  |
 | `sun-700` on white (warnings)     | 5.0:1  |
@@ -89,15 +119,15 @@ borders and icons, never for body text.
 
 ## Typography
 
-Three typefaces, all under the SIL Open Font License and self-hosted with
+Two typefaces, both under the SIL Open Font License and self-hosted with
 [Fontsource](https://fontsource.org), so pages load no third-party font server
 and work offline once cached:
 
-| Role     | Typeface                                                                    | Where                              |
-| -------- | --------------------------------------------------------------------------- | ---------------------------------- |
-| Text     | [Inter](https://rsms.me/inter/) (variable)                                  | Everything by default, `font-sans` |
-| Headings | [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) (variable) | `h1` to `h3`, `font-display`       |
-| Arabic   | [Noto Sans Arabic](https://notofonts.github.io/) (variable)                 | Every element under `lang="ar"`    |
+| Role           | Typeface                                                                                  | Where                           |
+| -------------- | ----------------------------------------------------------------------------------------- | ------------------------------- |
+| Latin scripts  | [Archivo](https://github.com/Omnibus-Type/Archivo) (variable, with a width axis)          | Everything by default           |
+| Latin headings | The same file at 112% width and heavy weights, like the lettering on a scoreboard         | `h1` to `h3`, `.font-display`   |
+| Arabic         | [Cairo](https://github.com/Gue3bara/Cairo) (variable), a compact kufi that reads at speed | Every element under `lang="ar"` |
 
 The fonts are imported in `web/src/routes/+layout.svelte` and split by
 character set, so a French page never downloads the Arabic font and the other
@@ -111,7 +141,7 @@ way round.
   (`text-wrap: pretty`).
 - **Numbers** in times and dashboards use tabular figures (`time` elements and
   the `.tabular` class), so columns of prices and hours line up.
-- **Arabic** switches the whole page to Noto Sans Arabic, with no negative
+- **Arabic** switches the whole page to Cairo, with no negative
   letter spacing, which would break the joins between letters.
 
 ## Components
@@ -134,7 +164,8 @@ The shared classes in `app.css`, from most to least used:
 
 The Svelte components in `web/src/lib/components/` build on them: `GameCard`,
 `VenueCard`, `PlayerCard`, `BookingRow`, `SpotsBar`, `Avatar`, `EmptyState`,
-`Icon` (one inline SVG set) and `MapView` (MapLibre GL).
+`BallMark` (the
+logo's ball), `Icon` (one inline SVG set) and `MapView` (MapLibre GL).
 
 ## Layout and accessibility
 

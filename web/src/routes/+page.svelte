@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { PageProps } from './$types';
+  import BallMark from '#lib/components/BallMark.svelte';
   import GameCard from '#lib/components/GameCard.svelte';
   import Icon, { type IconName } from '#lib/components/Icon.svelte';
   import VenueCard from '#lib/components/VenueCard.svelte';
@@ -15,23 +16,13 @@
   ];
 </script>
 
-<section class="relative isolate overflow-hidden bg-pitch-950 text-white">
-  <!-- Mowing stripes and a soft floodlight glow, drawn in CSS so the hero costs no image. -->
-  <div
-    class="absolute inset-0 -z-10 opacity-[0.05]"
-    style="background-image: repeating-linear-gradient(90deg, #fff 0 64px, transparent 64px 128px)"
-    aria-hidden="true"
-  ></div>
-  <div
-    class="absolute -top-40 end-[-10rem] -z-10 h-[32rem] w-[32rem] rounded-full bg-pitch-500/30 blur-3xl"
-    aria-hidden="true"
-  ></div>
-  <div
-    class="absolute -bottom-48 start-[-8rem] -z-10 h-[28rem] w-[28rem] rounded-full bg-lime-400/15 blur-3xl"
-    aria-hidden="true"
-  ></div>
+<section class="relative isolate overflow-hidden bg-pitch-800 text-white">
+  <!-- The ball of the logo, cropped by the edge. Behind the text on phones, so it stays quiet there. -->
+  <BallMark
+    class="absolute -end-24 -top-28 -z-10 h-72 w-72 text-pitch-700 sm:-end-32 sm:-top-20 sm:h-[34rem] sm:w-[34rem] lg:-end-16 lg:text-white"
+  />
   <div class="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-    <span class="chip bg-lime-300/15 text-lime-200 ring-1 ring-lime-300/30">
+    <span class="chip bg-pitch-950/40 text-white">
       <Icon name="pin" size={14} />{data.city
         ? cityName(data.city, i18n.locale)
         : i18n.t('home.cities', { n: data.cityCount })}
@@ -39,15 +30,15 @@
     <h1 class="mt-5 max-w-2xl text-4xl leading-[1.08] font-extrabold sm:text-6xl">
       {i18n.t('home.hero.title')}
     </h1>
-    <p class="mt-5 max-w-xl text-lg text-pitch-100/90">{i18n.t('home.hero.subtitle')}</p>
+    <p class="mt-5 max-w-xl text-lg text-pitch-100">{i18n.t('home.hero.subtitle')}</p>
     <div class="mt-9 flex flex-wrap gap-3">
-      <a
-        href="/games"
-        class="btn bg-lime-300 text-pitch-950 shadow-raised hover:bg-lime-200 active:bg-lime-400"
-      >
+      <a href="/games" class="btn bg-bib-400 text-pitch-950 hover:bg-bib-300 active:bg-bib-200">
         <Icon name="ball" />{i18n.t('home.cta.findGame')}
       </a>
-      <a href="/venues" class="btn border border-white/30 text-white hover:bg-white/10">
+      <a
+        href="/venues"
+        class="btn border border-white/50 bg-pitch-800 text-white hover:bg-pitch-900"
+      >
         <Icon name="pitch" />{i18n.t('home.cta.bookPitch')}
       </a>
     </div>
@@ -97,7 +88,7 @@
   </section>
 
   <section
-    class="card flex flex-col items-start gap-4 bg-gradient-to-br from-white to-pitch-50 p-8 md:flex-row md:items-center md:justify-between"
+    class="card flex flex-col items-start gap-4 p-8 md:flex-row md:items-center md:justify-between"
   >
     <div>
       <h2 class="text-xl font-extrabold sm:text-2xl">{i18n.t('home.owners.title')}</h2>

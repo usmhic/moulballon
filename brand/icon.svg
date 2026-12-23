@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Moul Ballon">
+  <!-- Five panels, five players, and the seams between them make the five-pointed star of Morocco. The orange panel is the free spot: yours. -->
+  <rect width="64" height="64" rx="15" fill="#095c39"/>
+  <path fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" d="M52.21 27.52A20.7 20.7 0 0 1 45.72 47.5Q40.56 41.91 39.36 34.39Q44.75 29.02 52.21 27.52ZM42.51 49.84A20.7 20.7 0 0 1 21.49 49.84Q25.22 43.2 32 39.74Q38.78 43.2 42.51 49.84ZM18.28 47.5A20.7 20.7 0 0 1 11.79 27.52Q19.25 29.02 24.64 34.39Q23.44 41.91 18.28 47.5ZM13.02 23.75A20.7 20.7 0 0 1 30.02 11.4Q30.9 18.95 27.45 25.74Q19.93 26.92 13.02 23.75Z"/><path fill="#ff7a2f" stroke="#ff7a2f" stroke-width="1.6" stroke-linejoin="round" d="M33.98 11.4A20.7 20.7 0 0 1 50.98 23.75Q44.07 26.92 36.55 25.74Q33.1 18.95 33.98 11.4Z"/>
+</svg>

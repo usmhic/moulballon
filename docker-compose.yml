@@ -104,11 +104,11 @@ services:
 
   # ---- Optional services ---------------------------------------------------
   # Each one starts only with its profile, e.g. `docker compose --profile mail up`.
-  # Turn the matching settings on in .env (see .env.example) so the API uses it.
+  # Turn the matching settings on in .env so the API uses it.
   # docs/scaling.md explains when each is worth running.
 
   # S3-compatible photo storage (SeaweedFS), so several API replicas can share
-  # photos. Needs STORAGE_DRIVER=s3 and the S3_* settings from .env.example.
+  # photos. Needs STORAGE_DRIVER=s3 and the S3_* settings from docs/scaling.md.
   storage:
     image: chrislusf/seaweedfs:4.59
     profiles: [storage]

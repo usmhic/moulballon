@@ -4,7 +4,6 @@
   let { count, max, waitlist = 0 }: { count: number; max: number; waitlist?: number } = $props();
   const i18n = useI18n();
   const left = $derived(Math.max(0, max - count));
-  const pct = $derived(Math.min(100, Math.round((count / Math.max(1, max)) * 100)));
 </script>
 
 <div>
@@ -18,10 +17,18 @@
       </span>
     {/if}
   </div>
-  <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
-    <div
-      class="h-full rounded-full {left > 0 ? 'bg-pitch-500' : 'bg-sun-400'}"
-      style="width:{pct}%"
-    ></div>
+  <!-- One segment per player. The first free one is orange, like the free panel in the logo. -->
+  <div class="mt-1.5 flex h-1.5 gap-0.5" aria-hidden="true">
+    {#each { length: max }, i (i)}
+      <span
+        class="flex-1 rounded-full {i < count
+          ? left > 0
+            ? 'bg-pitch-600'
+            : 'bg-sun-400'
+          : i === count
+            ? 'bg-bib-400'
+            : 'bg-line'}"
+      ></span>
+    {/each}
   </div>
 </div>

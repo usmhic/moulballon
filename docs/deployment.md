@@ -45,9 +45,10 @@ stack and a good starting point for a single server.
    - `POSTGRES_PASSWORD` and `JWT_SECRET`, to long random values
      (`openssl rand -hex 32`).
    - `APP_ENV=production`.
+   - `PAYMENT_PROVIDER`, to `none` or `cmi`: production refuses `sandbox`.
    - `PUBLIC_URL` and `WEB_URL`, to the public addresses of the API and the
      site, e.g. `https://api.example.com` and `https://example.com`.
-   - The payment, mail and push settings you need. See
+   - The CMI, mail and push settings you need. See
      [configuration](configuration.md).
 2. Point `API_IMAGE` and `WEB_IMAGE` at the published images, or build them on
    the server.

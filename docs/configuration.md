@@ -4,7 +4,8 @@ Both apps read their settings from environment variables. Empty values count as
 unset. With Docker Compose, put overrides in a `.env` file at the repository
 root (see [`.env.example`](../.env.example)); for local development, use
 [`api/.env.example`](../api/.env.example) and
-[`web/.env.example`](../web/.env.example).
+[`web/.env.example`](../web/.env.example). Those files hold only what you are
+likely to set; every other variable has a default and is listed here.
 
 The API checks its settings on start and exits with a list of every problem it
 found, for example a missing `JWT_SECRET` in production.
@@ -104,8 +105,8 @@ lists a few more.
 
 ## Docker Compose
 
-`docker-compose.yml` reads a `.env` file next to it; `.env.example` lists every
-variable it uses. It passes the API variables above through, except
+`docker-compose.yml` reads a `.env` file next to it; any variable below
+can go in it. It passes the API variables above through, except
 `HTTP_ADDR`, `STORAGE_LOCAL_DIR`, `WORKER_ENABLED`, `ACCESS_TOKEN_TTL` and
 `REFRESH_TOKEN_TTL`, which keep their defaults, and `TRUST_PROXY` and
 `MIGRATE_ON_START`, which it sets to `true`. It passes `MAP_STYLE_URL`,

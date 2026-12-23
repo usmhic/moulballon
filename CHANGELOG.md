@@ -26,9 +26,11 @@ First public release.
   open from the start, a city menu on the games and venues pages, and demo
   data in Tangier, Casablanca, Rabat, Marrakech and Agadir. Cities carry a
   `countryCode` for later expansion.
-- A green palette built for contrast (WCAG AA for text), self-hosted Inter,
-  Plus Jakarta Sans and Noto Sans Arabic typefaces, and a design guide in
-  `docs/design.md`.
+- A brand identity: a logo in Latin and Arabic lettering (`brand/`), a palette of
+  pitch green and training-bib orange built for contrast (WCAG AA for text),
+  self-hosted Archivo and Cairo typefaces, home screen icons, a sharing picture,
+  and a design guide in `docs/design.md`.
+- The spots bar shows one segment per player, with the next free spot in orange.
 - A script that takes the README's screenshots from the demo data
   (`pnpm --dir web screenshots`).
 - REST API described by OpenAPI 3.1, with a test that keeps the two in step.
@@ -57,8 +59,9 @@ First public release.
 
 ### Changed
 
-- The `.env.example` files list every setting, grouped and commented, and
-  `docker-compose.yml` passes the photo storage, CMI gateway, CORS and proxy
+- The `.env.example` files hold only the settings you are likely to change; the
+  full list is in `docs/configuration.md`. Existing `.env` files keep working.
+- `docker-compose.yml` passes the photo storage, CMI gateway, CORS and proxy
   address settings through.
 - Docker images use Alpine 3.25, and the workflows use the latest major
   versions of their actions.

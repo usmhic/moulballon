@@ -64,6 +64,7 @@ make build
 | `web/src/routes/`                                              | Pages: `+page.server.ts` (load, actions) and `+page.svelte` |
 | `web/src/lib/server/`                                          | API client, session cookies, form helpers, guards           |
 | `web/src/lib/i18n/{fr,en,ar,es}.ts`                            | Messages; French is the reference                           |
+| `brand/`                                                       | Logo files; `pnpm --dir web icons` redraws the icons        |
 | `web/src/app.css`                                              | Colour, type and component tokens; see `docs/design.md`     |
 | `web/src/lib/api/schema.d.ts`                                  | Generated from the contract; never edit by hand             |
 | `web/e2e/`                                                     | Playwright tests                                            |
@@ -99,8 +100,9 @@ keyed by CLDR category (`one`, `few`, `many`, `other`…) and read `n`.
 the running code (add columns as nullable or with defaults).
 
 **New setting**: read it in `api/internal/config/config.go` (empty means
-unset), document it in `docs/configuration.md`, and add it to the matching
-`.env.example` file(s) and, for Compose, to `docker-compose.yml`.
+unset), document it in `docs/configuration.md` and, for Compose, pass it in
+`docker-compose.yml`. The `.env.example` files stay minimal: add it there only
+when most people must set it.
 
 ## Conventions
 
@@ -114,7 +116,7 @@ unset), document it in `docs/configuration.md`, and add it to the matching
   commas), ESLint. Svelte 5 runes only.
 - API errors are English with a stable `code`; the web app translates codes.
 - UI: works from 360 px wide, right to left in Arabic, keyboard accessible.
-  Use the `pitch`, `lime`, `sun`, `ink`, `muted`, `line` and `surface` colours
+  Use the `pitch`, `bib`, `sun`, `ink`, `muted`, `line` and `surface` colours
   and the `.btn-*`, `.card`, `.chip`, `.input`, `.h1` classes from
   `web/src/app.css` rather than new colours or one-off styles. Use logical
   properties (`ms-`, `pe-`, `start-`) so layouts flip in Arabic.

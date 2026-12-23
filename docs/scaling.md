@@ -198,7 +198,7 @@ docker compose --profile storage --profile mail --profile backup up
 
 | Service                                 | Decision   | Why                                                                                                                                                                                                                                                        |
 | --------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Object storage (SeaweedFS)              | Added      | Local disk is the one thing that stops a second API copy. Profile `storage` runs an S3-compatible store and creates the bucket, so the `s3` driver can be tried locally; settings are in `.env.example`.                                                   |
+| Object storage (SeaweedFS)              | Added      | Local disk is the one thing that stops a second API copy. Profile `storage` runs an S3-compatible store and creates the bucket, so the `s3` driver can be tried locally; the settings are [below](#trying-the-optional-services).                          |
 | Mail catcher (Mailpit)                  | Added      | Password resets can be read in a web inbox on <http://localhost:8025> instead of the log. Profile `mail`, with `SMTP_HOST=mailpit` and `SMTP_PORT=1025`.                                                                                                   |
 | Database backups                        | Added      | Profile `backup` writes a `pg_dump` every day to the `backups` volume and keeps `BACKUP_KEEP_DAYS` days (7 by default). Copy the volume off the server.                                                                                                    |
 | Message queue (RabbitMQ)                | Not needed | Background work already uses a queue in PostgreSQL that is safe with several workers and survives restarts. A broker would add a service to run and back up without removing a limit. Reconsider for thousands of jobs a second, or to feed other systems. |
@@ -212,8 +212,22 @@ docker compose --profile storage --profile mail --profile backup up
 
 ### Trying the optional services
 
-1. Copy `.env.example` to `.env` and uncomment the "try S3 storage locally"
-   block and the Mailpit settings.
+1. Put these settings in `.env`. The bundled store accepts any key and secret:
+
+   ```sh
+   # storage profile
+   STORAGE_DRIVER=s3
+   S3_ENDPOINT=storage:8333
+   S3_BUCKET=moulballon
+   S3_ACCESS_KEY=local-storage-key
+   S3_SECRET_KEY=local-storage-secret
+   S3_USE_SSL=false
+   S3_PUBLIC_URL=http://localhost:8333/moulballon
+   # mail profile
+   SMTP_HOST=mailpit
+   SMTP_PORT=1025
+   ```
+
 2. Start the stack with the profiles you want:
 
    ```sh

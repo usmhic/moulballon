@@ -1,14 +1,13 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Type: Inter for text, Plus Jakarta Sans for headings, Noto Sans Arabic for Arabic.
-     All three are self-hosted through Fontsource and imported in +layout.svelte. */
+  /* Type: Archivo for Latin scripts, set wider and heavier in headings, and Cairo for Arabic.
+     Both are self-hosted through Fontsource and imported in +layout.svelte. */
   --font-sans:
-    'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
-    'Noto Sans Arabic Variable', sans-serif;
-  --font-display:
-    'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-arabic: 'Noto Sans Arabic Variable', 'Inter Variable', ui-sans-serif, sans-serif;
+    'Archivo Variable', 'Cairo Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+  --font-display: var(--font-sans);
+  --font-arabic: 'Cairo Variable', 'Archivo Variable', ui-sans-serif, sans-serif;
 
   /* Pitch: the brand green, built in OKLCH so every step keeps the same hue.
      White text passes WCAG AA from 700 up (700 is 5.7:1, 800 is 8.1:1). */
@@ -24,12 +23,13 @@
   --color-pitch-900: #05482d;
   --color-pitch-950: #022c1c;
 
-  /* Lime: the accent for the dark hero and highlights. Pitch 950 text on any step is AAA. */
-  --color-lime-100: #ecfbce;
-  --color-lime-200: #d7f69b;
-  --color-lime-300: #bced62;
-  --color-lime-400: #a4e238;
-  --color-lime-500: #88c72a;
+  /* Bib: the orange of a training bib. The accent of the logo, and always the free spot or the
+     first thing to press. Text on 200 to 400 is pitch 950 (5.9:1 or more). */
+  --color-bib-100: #ffe9db;
+  --color-bib-200: #ffcfb0;
+  --color-bib-300: #ff9a61;
+  --color-bib-400: #ff7a2f;
+  --color-bib-700: #b03e06; /* text on white, 5.9:1 */
 
   /* Sun: warnings such as "almost full" and featured badges. */
   --color-sun-400: #fbbf24;
@@ -54,16 +54,13 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
-  body {
-    /* Inter's open digits and straight-sided letters read better at small sizes. */
-    font-feature-settings: 'cv05', 'cv08', 'ss03';
-  }
   h1,
   h2,
   h3,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.015em;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
   p {

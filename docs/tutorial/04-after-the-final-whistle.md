@@ -43,11 +43,12 @@ Docker stack: see [development](../development.md#browser-tests).
 </details>
 
 <details>
-<summary>2. You need a new setting for the API. Which four places change?</summary>
+<summary>2. You need a new setting for the API. Which three places change?</summary>
 
 `api/internal/config/config.go` (read it, with a safe default),
-`docs/configuration.md`, the matching `.env.example` file(s), and
-`docker-compose.yml` so Compose passes it through. AGENTS.md lists this too.
+`docs/configuration.md`, and `docker-compose.yml` so Compose passes it through.
+The `.env.example` files stay minimal: a setting goes there only when most
+people must set it. AGENTS.md lists this too.
 
 </details>
 

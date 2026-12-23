@@ -1,7 +1,6 @@
 <script lang="ts">
-  import '@fontsource-variable/inter';
-  import '@fontsource-variable/plus-jakarta-sans';
-  import '@fontsource-variable/noto-sans-arabic';
+  import '@fontsource-variable/archivo/standard.css';
+  import '@fontsource-variable/cairo';
   import '../app.css';
   import { page } from '$app/state';
   import type { LayoutProps } from './$types';
@@ -36,6 +35,10 @@
 <svelte:head>
   <title>{i18n.t('app.name')}</title>
   <meta name="description" content={i18n.t('app.tagline')} />
+  <meta property="og:site_name" content={i18n.t('app.name')} />
+  <meta property="og:description" content={i18n.t('app.tagline')} />
+  <meta property="og:image" content="{page.url.origin}/social.png" />
+  <meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <a
@@ -47,13 +50,9 @@
 
 <header class="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
   <div class="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
-    <a href="/" class="font-display flex items-center gap-2 font-extrabold text-pitch-900">
-      <span
-        class="flex h-8 w-8 items-center justify-center rounded-xl bg-pitch-900 text-lime-300 shadow-card"
-      >
-        <Icon name="ball" size={20} />
-      </span>
-      <span class="text-lg">{i18n.t('app.name')}</span>
+    <a href="/" class="font-display flex items-center gap-2 font-extrabold text-pitch-950">
+      <img src="/favicon.svg" alt="" width="34" height="34" />
+      <span class="text-lg whitespace-nowrap">{i18n.t('app.name')}</span>
     </a>
     <nav class="ms-4 hidden items-center gap-1 md:flex" aria-label={i18n.t('nav.main')}>
       {#each nav as item (item.href)}
