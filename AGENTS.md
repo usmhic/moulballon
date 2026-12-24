@@ -16,7 +16,8 @@ Moul Ballon is a pickup football and pitch booking app for Morocco, in French
   client typed from the OpenAPI contract.
 - `examples/`: an API client script and a push gateway, both tested in CI.
 - `docs/`: architecture, scaling, configuration, deployment, development, API,
-  payments, push notifications, and a tutorial.
+  payments, push notifications, and a tutorial. `docs/site/` turns them into the
+  website on GitHub Pages; see `docs/site/README.md`.
 
 ## Setup and commands
 
@@ -120,6 +121,8 @@ when most people must set it.
   and the `.btn-*`, `.card`, `.chip`, `.input`, `.h1` classes from
   `web/src/app.css` rather than new colours or one-off styles. Use logical
   properties (`ms-`, `pe-`, `start-`) so layouts flip in Arabic.
+- The website has its own texts in `docs/site/content/`, in four languages. Update
+  them when a feature they describe changes. New guides go in `docs/site/site.mjs`.
 - Update `CHANGELOG.md` under "Unreleased" for anything users or operators
   notice, and the docs when behaviour or settings change.
 

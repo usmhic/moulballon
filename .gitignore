@@ -13,3 +13,7 @@ api/data/
 api/coverage.out
 api/moulballon
 /bin/
+
+# Documentation site (docs/site)
+docs/site/node_modules/
+docs/site/dist/

@@ -1,0 +1,164 @@
+/* Moul Ballon: pitch green, bib orange, wide Archivo. The same values as web/src/app.css. */
+:root {
+  --bg: #fff;
+  --soft: #eef7f0;
+  --ink: #0e1f16;
+  --muted: #4a5d52;
+  --line: #d5e4d9;
+  --brand: #095c39;
+  --deep: #022c1c;
+  --accent: #ff7a2f;
+  --on-accent: #022c1c;
+  --on-brand-soft: #d9f7de;
+  --link: #0f7648;
+  --focus: #ff7a2f;
+  --font: 'Archivo Variable', 'Cairo Variable', system-ui, sans-serif;
+  --display: 'Archivo Variable', 'Cairo Variable', system-ui, sans-serif;
+  --bullet: polygon(50% 0, 98% 35%, 79% 91%, 21% 91%, 2% 35%);
+}
+:is(h1, h2, h3, .strip, .facts dd, .next a) {
+  font-stretch: 116%;
+}
+/* The mown stripes of a pitch, with the centre circle. */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, #0b6540 0 9vw, transparent 9vw 18vw);
+}
+.hero > .wrap {
+  position: relative;
+}
+.ball {
+  position: relative;
+  width: min(100%, 560px);
+  margin-inline: auto;
+  aspect-ratio: 1;
+}
+.ball::before {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  border: 3px solid rgb(255 255 255 / 0.28);
+  border-radius: 50%;
+}
+.ball svg {
+  overflow: visible;
+  width: 100%;
+  animation: roll 90s linear infinite;
+}
+.ball path {
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  fill: #fff;
+  stroke: #fff;
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+  animation: panel 1s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards;
+  animation-delay: calc(var(--i) * 0.13s + 0.15s);
+  transition: scale 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+}
+.ball path:hover {
+  scale: 1.07;
+}
+.ball path.free {
+  fill: #ff7a2f;
+  stroke: #ff7a2f;
+}
+@keyframes panel {
+  from {
+    transform: rotate(-140deg) scale(2.8);
+    opacity: 0;
+  }
+}
+@keyframes roll {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The free spot: fill the team */
+.team {
+  display: grid;
+  gap: 26px;
+}
+.pitch {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  border-radius: 20px;
+  background: repeating-linear-gradient(90deg, #0f7648 0 12.5%, #0c6b41 12.5% 25%);
+}
+.pitch > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.5);
+  stroke-width: 0.5;
+}
+.pitch button {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: clamp(44px, 11%, 68px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 2.5px dashed rgb(255 255 255 / 0.75);
+  background: none;
+  color: #fff;
+  font-weight: 800;
+  padding: 0;
+  transition:
+    scale 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.8),
+    background-color 0.25s;
+}
+.pitch button:hover {
+  scale: 1.12;
+}
+.pitch button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--deep);
+  border-style: solid;
+  border-color: #fff;
+}
+.pitch button.free {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 0;
+  scale: 1.12;
+  box-shadow: 0 0 0 8px rgb(255 122 47 / 0.28);
+}
+.spots {
+  display: flex;
+  gap: 6px;
+}
+.spots i {
+  flex: 1;
+  height: 12px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.18);
+  transition: background-color 0.3s;
+}
+.spots i.in {
+  background: #fff;
+}
+.spots i.free {
+  background: var(--accent);
+}
+.team output {
+  font: 800 clamp(1.4rem, 2.6vw, 2.1rem) / 1.2 var(--display);
+  font-stretch: 116%;
+}
+.team.full .pitch {
+  animation: cheer 0.6s;
+}
+@keyframes cheer {
+  30% {
+    transform: scale(1.025) rotate(-0.6deg);
+  }
+  65% {
+    transform: scale(1.015) rotate(0.6deg);
+  }
+}

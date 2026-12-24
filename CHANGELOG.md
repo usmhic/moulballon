@@ -33,6 +33,9 @@ First public release.
 - The spots bar shows one segment per player, with the next free spot in orange.
 - A script that takes the README's screenshots from the demo data
   (`pnpm --dir web screenshots`).
+- A documentation website in French, English, Arabic and Spanish (`docs/site/`):
+  presentation, architecture, guides and API reference, published to GitHub
+  Pages by a workflow each time the documentation changes on `main`.
 - REST API described by OpenAPI 3.1, with a test that keeps the two in step.
 - Docker images for the API and the web app, and a Docker Compose stack that
   starts the whole app with demo data.

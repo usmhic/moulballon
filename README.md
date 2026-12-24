@@ -14,6 +14,9 @@ take bookings without a notebook. Cities, regions and languages are data:
 opening a city is a switch on the admin page, and the groundwork for other
 countries is in place.
 
+**[Visit the project website](https://usmhic.github.io/moulballon/)** for a tour, the architecture
+and every guide, in four languages.
+
 [![CI](https://github.com/usmhic/moulballon/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/usmhic/moulballon/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -150,6 +153,9 @@ and its meaning is listed in
 [configuration](docs/configuration.md).
 
 ## Documentation
+
+Everything below is also on the [project website](https://usmhic.github.io/moulballon/),
+built from this repository by [docs/site](docs/site/README.md).
 
 - [Tutorial](docs/tutorial/README.md): a guided first hour with the code, start here
 - [Architecture](docs/architecture.md): components, data flow and key decisions
