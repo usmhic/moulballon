@@ -22,7 +22,7 @@ publishes it when the change reaches `main`.
 | Guides in the menu, commands, tech names | `site.mjs`                                        |
 | Colours, typefaces, opening animation    | `theme.css`, `theme.mjs`, `theme.js`              |
 | Screenshots                              | `shots.mjs`, then `npm run screenshots`           |
-| The domain                               | `CNAME` at the root of the repository (see below) |
+| The address                              | See below                                         |
 
 The build fails when a language lacks a text that another one has. The guides themselves are written
 in English; on the other versions of the site their titles, summaries and menus are translated, and a
@@ -43,15 +43,15 @@ npx playwright install chromium
 npm run screenshots
 ```
 
-## The domain
+## The address
 
-`CNAME`, at the root of the repository and not in this folder, holds the custom domain. The build
-copies it into the site and uses it for canonical links and the sitemap.
+The site is published at GitHub's own address, `https://usmhic.github.io/<repository>/`, which needs
+no setting beyond **Settings → Pages → Source: GitHub Actions**.
 
-Sites published by a workflow also need the domain in the repository's settings, once:
+To use a custom domain one day:
 
-1. At your DNS provider, add a `CNAME` record from the domain to `usmhic.github.io`.
-2. In **Settings → Pages**, check that the source is **GitHub Actions**, enter the domain under
-   **Custom domain** and, once the certificate is ready, tick **Enforce HTTPS**.
-
-Links inside the site are relative, so it also works at its `github.io` address in the meantime.
+1. Put it in a file named `CNAME` at the root of the repository, not in this folder. The build copies
+   it into the site and uses it for canonical links and the sitemap.
+2. At your DNS provider, add a `CNAME` record from the domain to `usmhic.github.io`.
+3. In **Settings → Pages**, enter it under **Custom domain** and, once the certificate is ready, tick
+   **Enforce HTTPS**. Sites published by a workflow need this step: GitHub does not read the file.
