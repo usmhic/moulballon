@@ -47,7 +47,7 @@ ${alternates}<meta property="og:type" content="website">
 <meta property="og:url" content="${url}">
 <meta property="og:locale" content="${code}">
 ${preview(siteUrl, code)}
-<link rel="icon" type="image/svg+xml" href="{assets}/logo/${logoName(site.logo.icon)}">
+<link rel="icon" href="{assets}/logo/${logoName(site.logo.icon)}">
 <link rel="stylesheet" href="{assets}/site.css">
 <script src="{assets}/site.js" defer></script>
 </head>
@@ -379,7 +379,7 @@ ${languages.map((l) => `<link rel="alternate" hreflang="${l.code}" href="${siteU
 <meta property="og:title" content="${escape(`${c.name} · ${c.meta.title}`)}">
 <meta property="og:description" content="${escape(c.meta.description)}">
 ${preview(siteUrl, site.defaultLang)}
-<link rel="icon" type="image/svg+xml" href="assets/logo/${logoName(site.logo.icon)}">
+<link rel="icon" href="assets/logo/${logoName(site.logo.icon)}">
 <link rel="stylesheet" href="assets/site.css">
 <script>
 {
