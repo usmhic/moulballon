@@ -1,0 +1,371 @@
+/* The pitch as a match day. Condensed capitals across the whole page, chalk lines, and orange kept
+   for what is free: a spot, a slot, a next step. */
+.page-pitch h2 {
+  font-size: clamp(2.9rem, 7vw, 6.4rem);
+  line-height: 1;
+}
+.page-pitch h3 {
+  font: 900 clamp(1.7rem, 2.6vw, 2.3rem) / 1 var(--display);
+  text-transform: uppercase;
+}
+[dir='rtl'] .page-pitch h2,
+[dir='rtl'] .page-pitch h3 {
+  line-height: 1.25;
+}
+.poster {
+  position: relative;
+  overflow: clip;
+  color: #fff;
+  background: repeating-linear-gradient(90deg, #0b6540 0 10vw, #095c39 10vw 20vw);
+}
+.poster > .wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 0 6vw;
+  width: min(100% - 2 * clamp(18px, 3vw, 44px), 1560px);
+  min-height: min(860px, calc(100svh - 76px));
+  padding-top: clamp(12px, 2vw, 28px);
+}
+.poster h1 {
+  grid-column: 1 / -1;
+  position: relative;
+  z-index: 1;
+  font-size: clamp(4rem, 11.4vw, 12.5rem);
+  line-height: 0.84;
+  letter-spacing: -0.015em;
+}
+[dir='rtl'] .poster h1 {
+  font-size: clamp(3.6rem, 10.5vw, 11rem);
+  line-height: 1.05;
+}
+.poster-text {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  padding-block: 32px clamp(40px, 6vw, 80px);
+}
+.poster .lead {
+  color: var(--on-brand-soft);
+}
+.poster .ball {
+  width: min(100%, 660px);
+  margin: clamp(8px, 2vw, 28px) auto -260px;
+  align-self: start;
+}
+.problem {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 32px clamp(32px, 6vw, 100px);
+  align-items: end;
+  padding-block: clamp(80px, 11vw, 160px);
+}
+.problem p {
+  font-size: clamp(1.15rem, 1.6vw, 1.35rem);
+}
+/* Three shirts, in the colours of the bibs. */
+.who {
+  background: var(--soft);
+  padding-block: clamp(72px, 9vw, 130px);
+}
+.shirts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: clamp(32px, 5vw, 64px);
+}
+.shirts article {
+  --cut: 15%;
+  padding: 74px calc(var(--cut) + 7%) 48px;
+  color: #fff;
+  background: var(--brand);
+  clip-path: polygon(
+    32% 0,
+    38% 26px,
+    50% 36px,
+    62% 26px,
+    68% 0,
+    88% 18px,
+    100% 150px,
+    88% 172px,
+    calc(100% - var(--cut)) 128px,
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    var(--cut) 128px,
+    12% 172px,
+    0 150px,
+    12% 18px
+  );
+}
+.shirts article:nth-child(2) {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.shirts article:nth-child(3) {
+  background: var(--deep);
+}
+.shirts p {
+  margin-top: 14px;
+  font-weight: 700;
+  font-size: 1.12rem;
+  line-height: 1.35;
+}
+.shirts ul {
+  margin-top: 20px;
+}
+.shirts li {
+  padding-block: 10px;
+  border-top: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  line-height: 1.4;
+}
+/* The line-up: five players on the grass, the middle one up front. */
+.lineup {
+  color: #fff;
+  background: repeating-linear-gradient(180deg, #095c39 0 120px, #0b6540 120px 240px);
+  padding-block: clamp(72px, 9vw, 130px);
+}
+.lineup .head p {
+  color: var(--on-brand-soft);
+}
+.lineup ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(16px, 2.2vw, 36px);
+  width: min(100% - 2 * clamp(18px, 3vw, 44px), 1480px);
+  margin-inline: auto;
+}
+.lineup li:nth-child(even) {
+  margin-top: 64px;
+}
+.lineup li:nth-child(3) {
+  margin-top: 128px;
+}
+.lineup h3 {
+  margin-top: 26px;
+}
+.lineup li p {
+  margin-top: 10px;
+  color: var(--on-brand-soft);
+}
+/* The scoreboard. */
+.board-section {
+  padding-block: clamp(80px, 10vw, 150px) 0;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: clamp(28px, 4vw, 52px) 0 0;
+  color: #fff;
+  background: #0b120e;
+  border: 10px solid #0b120e;
+  border-radius: 22px;
+  gap: 4px;
+}
+.figure {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 18px;
+  padding: clamp(22px, 3vw, 44px);
+  background: #18231c;
+  border-radius: 12px;
+}
+.figure dd {
+  margin: 0;
+  color: var(--accent);
+  font: 900 clamp(4.4rem, 9.5vw, 9rem) / 0.85 var(--display);
+}
+.figure dt {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  flex: 1;
+  font-size: 1.1rem;
+}
+.figure a {
+  color: #a9bdb0;
+  font-size: 0.92rem;
+}
+.model {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 40px clamp(32px, 6vw, 100px);
+  padding-block: clamp(80px, 10vw, 150px);
+}
+.model header p {
+  margin-top: 22px;
+  font-size: 1.15rem;
+}
+.model li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 8px 28px;
+  padding-block: 28px;
+  border-top: 6px solid var(--brand);
+}
+.model li:last-child {
+  border-bottom: 6px solid var(--brand);
+}
+/* Two halves: what is played, what is left to play. */
+.today {
+  color: #fff;
+  background: var(--deep);
+  padding-block: clamp(72px, 9vw, 130px);
+}
+.halves {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: clamp(32px, 5vw, 60px);
+  border: 3px solid rgb(255 255 255 / 0.6);
+  overflow: clip;
+  background: repeating-linear-gradient(90deg, #0f7648 0 12.5%, #0c6b41 12.5% 25%);
+}
+.halves::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 210px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 3px solid rgb(255 255 255 / 0.6);
+  border-radius: 50%;
+}
+.halves > div {
+  padding-block: clamp(28px, 4vw, 60px) clamp(36px, 5vw, 70px);
+  padding-inline: clamp(24px, 4vw, 60px) clamp(24px, 9vw, 130px);
+}
+.halves > div + div {
+  border-inline-start: 3px solid rgb(255 255 255 / 0.6);
+  padding-inline: clamp(24px, 9vw, 130px) clamp(24px, 4vw, 60px);
+}
+.halves ul {
+  margin-top: 22px;
+  display: grid;
+  gap: 14px;
+}
+.halves li {
+  position: relative;
+  padding-inline-start: 34px;
+  line-height: 1.4;
+}
+.halves li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.15em;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+}
+.halves > div + div li::before {
+  background: none;
+  border: 2.5px dashed #fff;
+}
+.ask {
+  background: var(--accent);
+  color: var(--on-accent);
+  padding-block: clamp(80px, 11vw, 170px);
+}
+.ask h2 {
+  font-size: clamp(3.4rem, 10vw, 10rem);
+  line-height: 1;
+}
+.ask p {
+  margin-block: 28px 32px;
+  max-width: 40rem;
+  font-size: 1.25rem;
+}
+.ask .button {
+  background: var(--deep);
+}
+@media (max-width: 1040px) {
+  .lineup ol {
+    display: flex;
+    width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0 clamp(18px, 4vw, 56px) 24px;
+    scroll-padding-inline: clamp(18px, 4vw, 56px);
+  }
+  .lineup li:nth-child(n) {
+    flex: 0 0 min(70vw, 270px);
+    margin: 0;
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 860px) {
+  .poster > .wrap,
+  .problem,
+  .shirts,
+  .board,
+  .model,
+  .halves {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .poster > .wrap {
+    min-height: 0;
+  }
+  .poster h1 {
+    font-size: clamp(3.9rem, 19.5vw, 9rem);
+  }
+  [dir='rtl'] .poster h1 {
+    font-size: clamp(3.4rem, 17vw, 8rem);
+  }
+  .poster .ball {
+    width: 88%;
+    margin: 16px auto -38%;
+  }
+  .poster-text {
+    padding-bottom: 24px;
+  }
+  .shirts {
+    gap: 28px;
+    max-width: 460px;
+    margin-inline: auto;
+  }
+  .halves > div:nth-child(n) {
+    padding: 32px 24px 60px;
+    border-inline-start: 0;
+  }
+  .halves::after {
+    display: none;
+  }
+  .halves > div + div::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto auto 50%;
+    width: 150px;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border: 3px solid rgb(255 255 255 / 0.6);
+    border-radius: 50%;
+  }
+  .halves > div + div {
+    position: relative;
+    border-top: 3px solid rgb(255 255 255 / 0.6);
+  }
+  .halves > div:nth-child(2) {
+    padding-top: 100px;
+  }
+  .halves > div:first-child {
+    padding-bottom: 110px;
+  }
+}
+@media (max-width: 520px) {
+  .model li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The picture for shared links */
+.share .poster > .wrap {
+  min-height: 560px;
+}
+.share .poster h1 {
+  font-size: 9rem;
+}
+.share[dir='rtl'] .poster h1 {
+  font-size: 7.4rem;
+}

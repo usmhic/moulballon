@@ -1,4 +1,4 @@
-// Checks the built site: every language says the same things, and every link, image and section
+// Checks the built site: the pitch says the same things in every language, and every link, image and section
 // link leads somewhere. Runs after each build, on every pull request.
 import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
@@ -38,7 +38,7 @@ for (const file of files) {
 for (const [file, html] of pages) {
   const at = file.slice(dist.length + 1);
   if (
-    /\{(assets|docs|lang|root)\}|undefined|\[object Object\]/.test(
+    /\{(assets|docs|root)\}|undefined|\[object Object\]/.test(
       html.replace(/<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>/g, ''),
     )
   )
@@ -60,5 +60,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.info(
-  `Checked ${files.length} pages in ${languages.length} languages: all links and translations are complete.`,
+  `Checked ${files.length} pages: every link works, and the pitch is complete in ${languages.length} languages.`,
 );

@@ -1,4 +1,5 @@
-/* Moul Ballon: pitch green, bib orange, wide Archivo. The same values as web/src/app.css. */
+/* Moul Ballon: pitch green, bib orange, Archivo for text. The same values as web/src/app.css.
+   Titles are in condensed capitals (Big Shoulders, and Lalezar in Arabic). */
 :root {
   --bg: #fff;
   --soft: #eef7f0;
@@ -13,11 +14,11 @@
   --link: #0f7648;
   --focus: #ff7a2f;
   --font: 'Archivo Variable', 'Cairo Variable', system-ui, sans-serif;
-  --display: 'Archivo Variable', 'Cairo Variable', system-ui, sans-serif;
+  --display: 'Big Shoulders Variable', 'Lalezar', system-ui, sans-serif;
+  --heavy: 900;
+  --tight: -0.005em;
+  --caps: uppercase;
   --bullet: polygon(50% 0, 98% 35%, 79% 91%, 21% 91%, 2% 35%);
-}
-:is(h1, h2, h3, .strip, .facts dd, .next a) {
-  font-stretch: 116%;
 }
 /* The mown stripes of a pitch, with the centre circle. */
 .hero::before {
@@ -148,8 +149,8 @@
   background: var(--accent);
 }
 .team output {
-  font: 800 clamp(1.4rem, 2.6vw, 2.1rem) / 1.2 var(--display);
-  font-stretch: 116%;
+  font: 900 clamp(1.8rem, 3.2vw, 2.7rem) / 1.2 var(--display);
+  text-transform: uppercase;
 }
 .team.full .pitch {
   animation: cheer 0.6s;

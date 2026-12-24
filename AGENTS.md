@@ -121,7 +121,8 @@ when most people must set it.
   and the `.btn-*`, `.card`, `.chip`, `.input`, `.h1` classes from
   `web/src/app.css` rather than new colours or one-off styles. Use logical
   properties (`ms-`, `pe-`, `start-`) so layouts flip in Arabic.
-- The website has its own texts in `docs/site/content/`, in four languages. Update
+- The website has its own texts in `docs/site/content/`: the pitch in four languages,
+  the technical pages (`tech.mjs`) in English. Update
   them when a feature they describe changes. New guides go in `docs/site/site.mjs`.
 - Update `CHANGELOG.md` under "Unreleased" for anything users or operators
   notice, and the docs when behaviour or settings change.

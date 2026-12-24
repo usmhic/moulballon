@@ -133,6 +133,10 @@ The fonts are imported in `web/src/routes/+layout.svelte` and split by
 character set, so a French page never downloads the Arabic font and the other
 way round.
 
+On the project website, titles use a louder pair: [Big Shoulders](https://fontsource.org/fonts/big-shoulders)
+in capitals, like a match poster, and [Lalezar](https://fontsource.org/fonts/lalezar) in Arabic. The app
+keeps Archivo and Cairo, which stay clear at small sizes.
+
 - **Scale.** Body text is 14 to 16 px (`text-sm`, `text-base`). Page titles use
   `.h1` (24 px, 32 px from the `sm` breakpoint, extra bold); section titles use
   `.h2`; the home hero goes up to 60 px.

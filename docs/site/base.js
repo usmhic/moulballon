@@ -1,5 +1,5 @@
-// What every page shares: menu, language memory, copy buttons, the walkthrough, the request
-// tracer and the guides' search. Pages read fine without it.
+// What every page shares: menu, language memory, copy buttons, the request tracer and the guides'
+// search. Pages read fine without it.
 {
   const root = document.documentElement;
   const all = (selector, from = document) => [...from.querySelectorAll(selector)];
@@ -18,6 +18,11 @@
     if (open) top.classList.add('stuck');
     else stick();
   });
+  // The pitch's menu points at its own sections: choosing one closes the menu on a phone.
+  for (const link of all('#nav a[href^="#"]'))
+    link.addEventListener('click', () => {
+      if (burger?.getAttribute('aria-expanded') === 'true') burger.click();
+    });
   const langs = document.querySelector('.langs');
   addEventListener('click', (event) => {
     if (langs?.open && !langs.contains(event.target)) langs.open = false;
@@ -44,30 +49,6 @@
       setTimeout(() => (button.textContent = label), 1600);
     });
   }
-
-  // Walkthrough: the step in the middle of the screen picks the phone's picture.
-  const steps = all('.steps li');
-  const screens = all('.steps-stage img');
-  if (steps.length) {
-    const watcher = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries)
-          if (entry.isIntersecting) {
-            const at = steps.indexOf(entry.target);
-            steps.forEach((step, i) => step.classList.toggle('on', i === at));
-            screens.forEach((screen, i) => screen.classList.toggle('on', i === at));
-          }
-      },
-      { rootMargin: '-45% 0px -45% 0px' },
-    );
-    steps.forEach((step) => watcher.observe(step));
-  }
-
-  const fan = all('.fan button');
-  for (const button of fan)
-    button.addEventListener('click', () =>
-      fan.forEach((other) => other.setAttribute('aria-pressed', other === button)),
-    );
 
   // Request tracer: lights the part of the system each step goes through.
   const tracer = document.querySelector('.tracer');

@@ -1,7 +1,7 @@
-// Builds the project website into dist/: the presentation, the technical section and the guides in
-// docs/, in every language. The engine files (build.mjs, check.mjs, pages.mjs, ui.mjs, base.css,
-// base.js, screenshots.mjs) are the same in every repository; what differs is in site.mjs, theme.*,
-// shots.mjs and content/. See README.md.
+// Builds the project website into dist/: the business pitch in every language, then the
+// technical pages and the guides of docs/, in English. The engine files (build.mjs, check.mjs, pages.mjs, parts.mjs, ui.mjs,
+// base.css, base.js, screenshots.mjs, share.mjs) are the same in every repository; what differs is in site.mjs, pitch.*,
+// theme.*, shots.mjs and content/. See README.md.
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { existsSync, watch } from 'node:fs';
 import { createServer } from 'node:http';
@@ -12,7 +12,7 @@ import { Marked } from 'marked';
 import { parse as parseYaml } from 'yaml';
 import site from './site.mjs';
 import * as pages from './pages.mjs';
-import { languages, ui } from './ui.mjs';
+import { languages, ui, words } from './ui.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -136,6 +136,7 @@ export async function build() {
     await fonts(),
     await readFile(join(here, 'base.css'), 'utf8'),
     await readFile(join(here, 'theme.css'), 'utf8'),
+    await readFile(join(here, 'pitch.css'), 'utf8'),
   ];
   await writeFile(join(dist, 'assets/site.css'), css.join('\n'));
   await writeFile(
@@ -145,7 +146,7 @@ export async function build() {
   await cp(join(here, 'shots'), join(dist, 'assets/shots'), { recursive: true });
   for (const file of Object.values(site.logo))
     await cp(join(root, file), join(dist, 'assets/logo', basename(file)));
-  await cp(join(root, site.social), join(dist, 'assets/social.png'));
+  await cp(join(here, 'share'), join(dist, 'assets/share'), { recursive: true });
   await cp(
     join(here, 'node_modules/mermaid/dist/mermaid.min.js'),
     join(dist, 'assets/mermaid.min.js'),
@@ -155,55 +156,55 @@ export async function build() {
   const rendered = new Map();
   for (const guide of guides.values()) rendered.set(guide.id, await renderGuide(guide));
 
-  const paths = [];
+  const urls = [];
+  /** Writes a page at an address of the site, and fills in the relative paths it needs. */
+  const write = async (address, page, context) => {
+    const up = address
+      .split('/')
+      .map(() => '..')
+      .join('/');
+    const html = pages
+      .layout({ ...context, siteUrl, page })
+      // French puts a space before these signs, and it must not break the line.
+      .replace(/ (?=[:;?!»%][\s<"])/g, context.code === 'fr' ? '\u00a0' : ' ')
+      .replaceAll('{assets}', `${up}/assets`)
+      .replaceAll('{docs}', `${up}/docs`)
+      .replaceAll('{root}', up);
+    await mkdir(join(dist, address), { recursive: true });
+    await writeFile(join(dist, address, 'index.html'), html);
+    urls.push(`${siteUrl}/${address}/`);
+  };
+  const shared = { site, github, escape, highlight, guides, rendered, spec, languages };
+
   for (const { code, dir } of languages) {
-    const write = async (path, page) => {
-      const depth = path ? path.split('/').length : 0;
-      const up = '../'.repeat(depth + 1).replace(/\/$/, '');
-      const html = pages
-        .layout({
-          site,
-          github,
-          siteUrl,
-          code,
-          dir,
-          path,
-          page,
-          languages,
-          t: ui[code],
-          c: content[code],
-          escape,
-          year: new Date().getFullYear(),
-        })
-        .replaceAll('{assets}', `${up}/assets`)
-        .replaceAll('{docs}', `${up}/${code}/docs`)
-        .replaceAll('{lang}', `${up}/${code}`)
-        .replaceAll('{root}', up);
-      await mkdir(join(dist, code, path), { recursive: true });
-      await writeFile(join(dist, code, path, 'index.html'), html);
-      if (code === site.defaultLang) paths.push(path);
-    };
-    const context = {
-      site,
-      github,
-      code,
-      dir,
-      t: ui[code],
-      c: content[code],
-      escape,
-      highlight,
-      guides,
-      rendered,
-      spec,
-      languages,
-    };
-    await write('', pages.product(context));
-    await write('tech', pages.tech(context));
-    await write('contribute', pages.contribute(context));
-    await write('docs', pages.docsIndex(context));
-    await write('docs/api-reference', pages.apiReference(context));
-    for (const guide of guides.values())
-      await write(`docs/${guide.id}`, pages.guide(context, guide));
+    const context = { ...shared, code, dir, path: '', t: ui[code], c: content[code] };
+    await write(code, pages.pitch(context), context);
+  }
+
+  const english = {
+    ...shared,
+    code: 'en',
+    dir: 'ltr',
+    t: { ...ui.en, ...words },
+    c: { ...content.en, ...(await import(`./content/tech.mjs?${Date.now()}`)).default },
+  };
+  const technical = [
+    ['tech', pages.tech(english)],
+    ['contribute', pages.contribute(english)],
+    ['ai', pages.ai(english)],
+    ['docs', pages.docsIndex(english)],
+    ['docs/api-reference', pages.apiReference(english)],
+    ...[...guides.values()].map((guide) => [`docs/${guide.id}`, pages.guide(english, guide)]),
+  ];
+  for (const [path, page] of technical) {
+    await write(path, page, { ...english, path });
+    if (path === 'ai') continue;
+    for (const { code } of languages) {
+      const old = join(dist, code, path);
+      await mkdir(old, { recursive: true });
+      const to = `${'../'.repeat(path.split('/').length + 1)}${path}/`;
+      await writeFile(join(old, 'index.html'), pages.moved(to, `${siteUrl}/${path}/`));
+    }
   }
 
   await writeFile(
@@ -213,9 +214,6 @@ export async function build() {
   await writeFile(
     join(dist, '404.html'),
     pages.notFound({ site, siteUrl, languages, ui, content, escape }),
-  );
-  const urls = paths.flatMap((path) =>
-    languages.map(({ code }) => `${siteUrl}/${code}/${path ? `${path}/` : ''}`),
   );
   await writeFile(
     join(dist, 'sitemap.xml'),

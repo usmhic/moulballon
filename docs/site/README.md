@@ -1,8 +1,15 @@
 # The project website
 
-The site published to GitHub Pages: a presentation of the product, a technical section, every guide
-of this repository and the API reference, in French, English, Arabic and Spanish. It is static HTML
-made by a small Node script, with no framework.
+The site published to GitHub Pages, in two parts:
+
+- **The pitch**, at `/fr/`, `/en/`, `/ar/` and `/es/`: what the project is for, who it serves, how it
+  can earn and what comes next. This is the page to share; the root address sends each visitor to
+  their language.
+- **The technical pages**, in English only and linked from the end of the pitch: `/tech/`,
+  `/contribute/`, `/ai/` (getting started with an AI coding assistant), `/docs/` (every guide of this
+  repository) and the API reference.
+
+It is static HTML made by a small Node script, with no framework.
 
 ```sh
 npm ci
@@ -18,18 +25,21 @@ publishes it when the change reaches `main`.
 | To change                                | Edit                                              |
 | ---------------------------------------- | ------------------------------------------------- |
 | A guide                                  | The Markdown file in `docs/`, as usual            |
-| Words of the presentation                | `content/fr.mjs`, `en.mjs`, `ar.mjs` and `es.mjs` |
+| Words of the pitch                       | `content/fr.mjs`, `en.mjs`, `ar.mjs` and `es.mjs` |
+| Words of the technical pages             | `content/tech.mjs`                                |
+| Layout of the pitch                      | `pitch.mjs`, `pitch.css`                          |
 | Guides in the menu, commands, tech names | `site.mjs`                                        |
+| Contact link, sources of the figures     | `site.mjs`                                        |
 | Colours, typefaces, opening animation    | `theme.css`, `theme.mjs`, `theme.js`              |
 | Screenshots                              | `shots.mjs`, then `npm run screenshots`           |
+| Pictures of shared links                 | `npm run build && npm run share`                  |
 | The address                              | See below                                         |
 
-The build fails when a language lacks a text that another one has. The guides themselves are written
-in English; on the other versions of the site their titles, summaries and menus are translated, and a
-note says so.
+The build fails when a language lacks a text of the pitch that another one has. Every figure of the
+market section names its source: update both together.
 
-The other files (`build.mjs`, `check.mjs`, `pages.mjs`, `ui.mjs`, `base.css`, `base.js`,
-`screenshots.mjs` and this page) are the same in
+The other files (`build.mjs`, `check.mjs`, `pages.mjs`, `parts.mjs`, `ui.mjs`, `base.css`, `base.js`,
+`screenshots.mjs`, `share.mjs` and this page) are the same in
 [Moul Ballon](https://github.com/usmhic/moulballon), [Maalem](https://github.com/usmhic/maalem) and
 [Lbeldi](https://github.com/usmhic/lbeldi). When you change one, copy it to the others.
 

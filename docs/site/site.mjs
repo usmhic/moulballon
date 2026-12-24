@@ -11,15 +11,18 @@ export default {
     arDark: 'brand/logo-ar-dark.svg',
     icon: 'brand/icon.svg',
   },
-  social: 'web/static/social.png',
-  fonts: ['@fontsource-variable/archivo/wdth.css', '@fontsource-variable/cairo/index.css'],
+  fonts: [
+    '@fontsource-variable/big-shoulders/index.css',
+    '@fontsource/lalezar/index.css',
+    '@fontsource-variable/archivo/index.css',
+    '@fontsource-variable/cairo/index.css',
+  ],
   openapi: 'api/openapi/openapi.yaml',
   family: [
-    ['Maalem', 'https://github.com/usmhic/maalem'],
-    ['Lbeldi', 'https://github.com/usmhic/lbeldi'],
+    ['Maalem', 'https://usmhic.github.io/maalem/'],
+    ['Lbeldi', 'https://usmhic.github.io/lbeldi/'],
   ],
   // Guides: [page name, Markdown file]. Titles and summaries are in content/, under docs.
-  firstGuide: 'tutorial',
   docs: [
     {
       id: 'learn',
@@ -73,14 +76,22 @@ export default {
       ],
     },
   ],
-  // Screenshots, by name in shots/<language>/.
+  // Who to write to about the project.
+  contact: 'https://oussama.hichou.me/#contact',
+  // Where the figures in content/, under market, were published.
+  market: [
+    ['FIFA', 'https://inside.fifa.com/fr/news/le-maroc-prepare-le-terrain-pour-lavenir'],
+    [
+      'Hespress',
+      'https://fr.hespress.com/495191-bensaid-annonce-pres-de-800-terrains-de-proximite-et-la-revision-de-la-loi-sur-les-federations-sportives.html',
+    ],
+    [
+      'le360 / ANRT',
+      'https://fr.le360.ma/economie/un-quart-des-marocains-achetent-desormais-en-ligne-en-hausse-de-65-en-cinq-ans_NJBP7FBCGJF4TCG4MKYEVOJMU4/',
+    ],
+  ],
+  // The walkthrough's screenshots, by name in shots/<language>/.
   steps: ['phone-games', 'phone-game', 'phone-venue', 'phone-group', 'phone-me'],
-  featureShots: ['games', 'phone-venue', 'phone-group', 'owner'],
-  languageShot: 'phone-home',
-  quickstart: `git clone https://github.com/usmhic/moulballon.git
-cd moulballon
-docker compose up --build
-# http://localhost:3000`,
   // The system, left to right.
   nodes: [
     { id: 'browser', column: 0, name: 'Browser' },
