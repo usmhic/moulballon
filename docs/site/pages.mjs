@@ -30,7 +30,7 @@ export function layout({ site, github, siteUrl, code, dir, path, page, languages
 <a class="button small" href="{root}/">${t.toPitch}</a>`;
   const links = isPitch
     ? developerLinks(t)
-    : `${site.docs.map((g) => `<a href="{docs}/#${g.id}">${t.groups[g.id][0]}</a>`).join('')}<a href="{docs}/api-reference/">${t.apiTitle}</a>`;
+    : `${site.docs.map((g) => `<a href="{docs}/#${g.id}">${t.groups[g.id][0]}</a>`).join('')}${site.openapi ? `<a href="{docs}/api-reference/">${t.apiTitle}</a>` : ''}`;
   return `<!doctype html>
 <html lang="${code}" dir="${dir}">
 <head>
@@ -69,7 +69,6 @@ ${page.html}
 <div class="wrap">
 <div class="foot-brand"><img src="{assets}/logo/${logoDark}" alt="${escape(c.name)}" height="48" loading="lazy"><p>${c.meta.tagline}</p></div>
 <nav aria-label="${t.developers}"><strong>${t.developers}</strong>${links}</nav>
-<nav aria-label="${t.otherProjects}"><strong>${t.otherProjects}</strong>${site.family.map(([name, href]) => `<a href="${href}">${name}</a>`).join('')}</nav>
 <p class="fine">© ${new Date().getFullYear()} ${c.name}. ${t.copyright} <a href="${github}/blob/main/LICENSE">${site.license}</a></p>
 </div>
 </footer>
@@ -113,7 +112,7 @@ export function tech(ctx) {
   const { site, t, c, highlight, spec, github } = ctx;
   const x = c.tech;
   const methods = ['get', 'post', 'put', 'patch', 'delete'];
-  const endpoints = Object.values(spec.paths).reduce(
+  const endpoints = Object.values(spec?.paths ?? {}).reduce(
     (n, p) => n + methods.filter((m) => p[m]).length,
     0,
   );
@@ -165,7 +164,7 @@ ${x.flow.flows.map((f, i) => `<ol id="flow-${i}" role="tabpanel" aria-labelledby
 
 <section class="wrap block" id="api"><header class="head"><h2>${x.api.title}</h2><p>${x.api.text}</p></header>
 <div class="sample">${terminal(t, highlight, site.sample.request)}<div class="code" dir="ltr"><pre><code>${highlight(site.sample.response, 'json')}</code></pre></div></div>
-<p class="actions"><a class="button" href="{docs}/api-reference/">${t.apiTitle}</a><a class="button line" href="${github}/tree/main/examples">${t.groups.examples[0]}</a></p></section>
+<p class="actions">${spec ? `<a class="button" href="{docs}/api-reference/">${t.apiTitle}</a>` : ''}<a class="button line" href="${github}/tree/main/examples">${t.groups.examples[0]}</a></p></section>
 
 <section class="block tint" id="quality"><div class="wrap"><header class="head"><h2>${x.quality.title}</h2></header>
 <ul class="ticks">${x.quality.items.map(([title, text]) => `<li class="rise"><strong>${title}</strong><span>${text}</span></li>`).join('')}</ul></div></section>
@@ -216,7 +215,7 @@ export function ai(ctx) {
 }
 
 export function docsIndex(ctx) {
-  const { site, t, c, rendered, escape } = ctx;
+  const { site, t, c, rendered, escape, spec } = ctx;
   const card = (id, title, text, sections = []) =>
     `<li><a href="{docs}/${id}/"><strong>${title}</strong><span>${text}</span></a>${sections.length ? `<ul class="hits">${sections.map((h) => `<li hidden><a href="{docs}/${id}/#${h.id}">${h.html}</a></li>`).join('')}</ul>` : ''}</li>`;
   return {
@@ -231,7 +230,7 @@ export function docsIndex(ctx) {
 ${site.docs
   .map(
     (group) =>
-      `<section id="${group.id}"><header><h2>${t.groups[group.id][0]}</h2><p>${t.groups[group.id][1]}</p></header><ul class="cards">${group.id === 'reference' ? card('api-reference', t.apiTitle, t.apiDescription) : ''}${group.pages
+      `<section id="${group.id}"><header><h2>${t.groups[group.id][0]}</h2><p>${t.groups[group.id][1]}</p></header><ul class="cards">${spec && group.id === 'reference' ? card('api-reference', t.apiTitle, t.apiDescription) : ''}${group.pages
         .map(([id]) => card(id, ...c.docs[id], rendered.get(id).headings))
         .join('')}</ul></section>`,
   )
@@ -239,11 +238,11 @@ ${site.docs
   };
 }
 
-function sidebar({ site, t, c }, current) {
+function sidebar({ site, t, c, spec }, current) {
   return `<details class="side" open><summary>${t.docs}</summary><nav aria-label="${t.docs}">${site.docs
     .map(
       (g) =>
-        `<strong>${t.groups[g.id][0]}</strong>${g.id === 'reference' ? `<a href="{docs}/api-reference/"${current === 'api-reference' ? ' aria-current="page"' : ''}>${t.apiTitle}</a>` : ''}${g.pages
+        `<strong>${t.groups[g.id][0]}</strong>${spec && g.id === 'reference' ? `<a href="{docs}/api-reference/"${current === 'api-reference' ? ' aria-current="page"' : ''}>${t.apiTitle}</a>` : ''}${g.pages
           .map(
             ([id]) =>
               `<a href="{docs}/${id}/"${id === current ? ' aria-current="page"' : ''}>${c.docs[id][0]}</a>`,
@@ -331,7 +330,7 @@ export function apiReference(ctx) {
   const words = (id = '') =>
     id
       .replace(/^\w+Controller_/, '')
-      .replace(/^maalem_\w+?_api_/, '')
+      .replace(/^[a-z]+_\w+?_api_/, '')
       .replace(/_/g, ' ')
       .replace(/([a-z])([A-Z])/g, '$1 $2')
       .toLowerCase();

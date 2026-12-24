@@ -1,4 +1,4 @@
-/* The site's layout, the same in every repository. Colours and typefaces come from theme.css. */
+/* The site's layout. Colours and typefaces come from theme.css. */
 @view-transition {
   navigation: auto;
 }
@@ -1198,7 +1198,7 @@ td code {
 }
 .foot .wrap {
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: 40px;
   padding-block: 72px 88px;
 }

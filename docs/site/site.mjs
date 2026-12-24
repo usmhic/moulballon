@@ -18,10 +18,6 @@ export default {
     '@fontsource-variable/cairo/index.css',
   ],
   openapi: 'api/openapi/openapi.yaml',
-  family: [
-    ['Maalem', 'https://usmhic.github.io/maalem/'],
-    ['Lbeldi', 'https://usmhic.github.io/lbeldi/'],
-  ],
   // Guides: [page name, Markdown file]. Titles and summaries are in content/, under docs.
   docs: [
     {

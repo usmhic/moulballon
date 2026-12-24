@@ -29,6 +29,7 @@ publishes it when the change reaches `main`.
 | Words of the technical pages             | `content/tech.mjs`                                |
 | Layout of the pitch                      | `pitch.mjs`, `pitch.css`                          |
 | Guides in the menu, commands, tech names | `site.mjs`                                        |
+| API reference                            | The OpenAPI file named in `site.mjs`, if any      |
 | Contact link, sources of the figures     | `site.mjs`                                        |
 | Colours, typefaces, opening animation    | `theme.css`, `theme.mjs`, `theme.js`              |
 | Screenshots                              | `shots.mjs`, then `npm run screenshots`           |
@@ -39,9 +40,7 @@ The build fails when a language lacks a text of the pitch that another one has. 
 market section names its source: update both together.
 
 The other files (`build.mjs`, `check.mjs`, `pages.mjs`, `parts.mjs`, `ui.mjs`, `base.css`, `base.js`,
-`screenshots.mjs`, `share.mjs` and this page) are the same in
-[Moul Ballon](https://github.com/usmhic/moulballon), [Maalem](https://github.com/usmhic/maalem) and
-[Lbeldi](https://github.com/usmhic/lbeldi). When you change one, copy it to the others.
+`screenshots.mjs`, `share.mjs`) are the site's engine: they hold no words or colours of this project.
 
 ## Screenshots
 

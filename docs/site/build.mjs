@@ -1,7 +1,7 @@
 // Builds the project website into dist/: the business pitch in every language, then the
 // technical pages and the guides of docs/, in English. The engine files (build.mjs, check.mjs, pages.mjs, parts.mjs, ui.mjs,
-// base.css, base.js, screenshots.mjs, share.mjs) are the same in every repository; what differs is in site.mjs, pitch.*,
-// theme.*, shots.mjs and content/. See README.md.
+// base.css, base.js, screenshots.mjs, share.mjs) are the engine; the project's own words and look are in
+// site.mjs, pitch.*, theme.*, shots.mjs and content/. See README.md.
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { existsSync, watch } from 'node:fs';
 import { createServer } from 'node:http';
@@ -152,7 +152,9 @@ export async function build() {
     join(dist, 'assets/mermaid.min.js'),
   );
 
-  const spec = parseYaml(await readFile(join(root, site.openapi), 'utf8'));
+  // The API reference is optional. readOpenapi is for a contract that isn't a file of its own.
+  const contract = site.openapi && (await readFile(join(root, site.openapi), 'utf8'));
+  const spec = contract ? (site.readOpenapi ?? parseYaml)(contract) : null;
   const rendered = new Map();
   for (const guide of guides.values()) rendered.set(guide.id, await renderGuide(guide));
 
@@ -193,7 +195,7 @@ export async function build() {
     ['contribute', pages.contribute(english)],
     ['ai', pages.ai(english)],
     ['docs', pages.docsIndex(english)],
-    ['docs/api-reference', pages.apiReference(english)],
+    ...(spec ? [['docs/api-reference', pages.apiReference(english)]] : []),
     ...[...guides.values()].map((guide) => [`docs/${guide.id}`, pages.guide(english, guide)]),
   ];
   for (const [path, page] of technical) {
