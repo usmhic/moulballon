@@ -21,7 +21,7 @@
   <BallMark
     class="absolute -end-24 -top-28 -z-10 h-72 w-72 text-pitch-700 sm:-end-32 sm:-top-20 sm:h-[34rem] sm:w-[34rem] lg:-end-16 lg:text-white"
   />
-  <div class="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+  <div class="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-24">
     <span class="chip bg-pitch-950/40 text-white">
       <Icon name="pin" size={14} />{data.city
         ? cityName(data.city, i18n.locale)
@@ -31,7 +31,7 @@
       {i18n.t('home.hero.title')}
     </h1>
     <p class="mt-5 max-w-xl text-lg text-pitch-100">{i18n.t('home.hero.subtitle')}</p>
-    <div class="mt-9 flex flex-wrap gap-3">
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
       <a href="/games" class="btn bg-bib-400 text-pitch-950 hover:bg-bib-300 active:bg-bib-200">
         <Icon name="ball" />{i18n.t('home.cta.findGame')}
       </a>
@@ -49,7 +49,7 @@
   <section>
     <div class="mb-4 flex items-end justify-between gap-4">
       <h2 class="text-xl font-extrabold sm:text-2xl">{i18n.t('home.upcoming')}</h2>
-      <a href="/games" class="text-sm font-semibold text-pitch-700">{i18n.t('common.seeAll')}</a>
+      <a href="/games" class="more">{i18n.t('common.seeAll')}</a>
     </div>
     {#if data.games.length}
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -66,7 +66,7 @@
   <section>
     <div class="mb-4 flex items-end justify-between gap-4">
       <h2 class="text-xl font-extrabold sm:text-2xl">{i18n.t('home.venues')}</h2>
-      <a href="/venues" class="text-sm font-semibold text-pitch-700">{i18n.t('common.seeAll')}</a>
+      <a href="/venues" class="more">{i18n.t('common.seeAll')}</a>
     </div>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {#each data.venues as venue (venue.id)}<VenueCard {venue} />{/each}
@@ -74,6 +74,7 @@
   </section>
 
   <section class="grid gap-4 md:grid-cols-3">
+    <h2 class="sr-only">{i18n.t('home.features')}</h2>
     {#each features as f (f.key)}
       <div class="card p-6">
         <span
@@ -88,7 +89,7 @@
   </section>
 
   <section
-    class="card flex flex-col items-start gap-4 p-8 md:flex-row md:items-center md:justify-between"
+    class="card flex flex-col gap-4 p-6 sm:p-8 md:flex-row md:items-center md:justify-between"
   >
     <div>
       <h2 class="text-xl font-extrabold sm:text-2xl">{i18n.t('home.owners.title')}</h2>

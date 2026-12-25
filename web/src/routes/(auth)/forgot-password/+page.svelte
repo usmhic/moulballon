@@ -21,5 +21,5 @@
   <button class="btn-primary w-full">{i18n.t('auth.forgot.submit')}</button>
 </form>
 <p class="mt-6 text-center text-sm">
-  <a class="font-semibold text-pitch-700" href="/login">{i18n.t('auth.backToLogin')}</a>
+  <a class="more" href="/login">{i18n.t('auth.backToLogin')}</a>
 </p>

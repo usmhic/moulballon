@@ -32,57 +32,59 @@
   <h1 class="h1">{i18n.t('venues.title')}</h1>
   <p class="mt-1 text-muted">{i18n.t('venues.subtitle')}</p>
 
-  <form method="GET" class="mt-5 flex flex-wrap items-center gap-2" data-sveltekit-keepfocus>
+  <form method="GET" class="mt-5 flex flex-col gap-2" data-sveltekit-keepfocus>
     {#if q.get('lat')}<input type="hidden" name="lat" value={q.get('lat')} /><input
         type="hidden"
         name="lng"
         value={q.get('lng')}
       />{/if}
     <input type="hidden" name="view" value={data.view} />
-    <div class="relative min-w-56 flex-1">
-      <Icon
-        name="search"
-        size={18}
-        class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted"
-      />
-      <input
-        class="input ps-10"
-        type="search"
-        name="q"
-        value={q.get('q') ?? ''}
-        placeholder={i18n.t('venues.searchPlaceholder')}
-        aria-label={i18n.t('common.search')}
-      />
+    <div class="flex gap-2">
+      <div class="relative min-w-0 flex-1">
+        <Icon
+          name="search"
+          size={18}
+          class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted"
+        />
+        <input
+          class="input ps-10"
+          type="search"
+          name="q"
+          value={q.get('q') ?? ''}
+          placeholder={i18n.t('venues.searchPlaceholder')}
+          aria-label={i18n.t('common.search')}
+        />
+      </div>
+      <button class="btn-primary">{i18n.t('common.search')}</button>
     </div>
-    <select
-      name="city"
-      class="input w-auto"
-      onchange={(e) => e.currentTarget.form?.requestSubmit()}
-      aria-label={i18n.t('auth.city')}
-    >
-      <option value="all" selected={data.cityId === 'all'}>{i18n.t('common.allCities')}</option>
-      {#each data.cities as c (c.id)}
-        <option value={c.id} selected={data.cityId === c.id}>{cityName(c, i18n.locale)}</option>
-      {/each}
-    </select>
-    <select
-      name="format"
-      class="input w-auto"
-      onchange={(e) => e.currentTarget.form?.requestSubmit()}
-      aria-label={i18n.t('game.format')}
-    >
-      <option value="">{i18n.t('games.filter.anyFormat')}</option>
-      {#each ['5v5', '6v6', '7v7', '8v8', '11v11'] as f (f)}<option
-          value={f}
-          selected={q.get('format') === f}
-        >
-          {f}
-        </option>{/each}
-    </select>
-    <button class="btn-secondary">{i18n.t('common.search')}</button>
-    <div class="ms-auto flex gap-2">
+    <div class="grid grid-cols-2 items-start gap-2 sm:flex sm:*:w-auto">
+      <select
+        name="city"
+        class="input"
+        onchange={(e) => e.currentTarget.form?.requestSubmit()}
+        aria-label={i18n.t('auth.city')}
+      >
+        <option value="all" selected={data.cityId === 'all'}>{i18n.t('common.allCities')}</option>
+        {#each data.cities as c (c.id)}
+          <option value={c.id} selected={data.cityId === c.id}>{cityName(c, i18n.locale)}</option>
+        {/each}
+      </select>
+      <select
+        name="format"
+        class="input"
+        onchange={(e) => e.currentTarget.form?.requestSubmit()}
+        aria-label={i18n.t('game.format')}
+      >
+        <option value="">{i18n.t('games.filter.anyFormat')}</option>
+        {#each ['5v5', '6v6', '7v7', '8v8', '11v11'] as f (f)}<option
+            value={f}
+            selected={q.get('format') === f}
+          >
+            {f}
+          </option>{/each}
+      </select>
       <LocateButton />
-      <a href={toggleView} class="btn-secondary">
+      <a href={toggleView} class="btn-secondary sm:ms-auto">
         <Icon name={data.view === 'map' ? 'list' : 'map'} size={18} />{i18n.t(
           data.view === 'map' ? 'common.list' : 'common.map',
         )}
@@ -106,7 +108,7 @@
       />
     {:else}
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {#each data.page.items as venue (venue.id)}<VenueCard {venue} />{/each}
+        {#each data.page.items as venue (venue.id)}<VenueCard {venue} level={2} />{/each}
       </div>
       {#if nextHref}<div class="mt-6 flex justify-center">
           <a href={nextHref} class="btn-secondary">{i18n.t('common.loadMore')}</a>

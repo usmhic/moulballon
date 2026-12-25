@@ -110,5 +110,5 @@
 </form>
 <p class="mt-6 text-center text-sm text-muted">
   {i18n.t('auth.haveAccount')}
-  <a class="font-semibold text-pitch-700" href="/login">{i18n.t('nav.login')}</a>
+  <a class="more" href="/login">{i18n.t('nav.login')}</a>
 </p>

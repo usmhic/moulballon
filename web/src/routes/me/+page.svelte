@@ -28,7 +28,7 @@
         ].join(' · ')}
       </p>
     </div>
-    <div class="flex flex-wrap gap-2">
+    <div class="flex w-full flex-wrap gap-2 *:grow sm:*:grow-0 lg:w-auto">
       <a href="/players/{user.id}" class="btn-secondary">
         <Icon name="user" size={18} />{i18n.t('me.publicProfile')}
       </a>
@@ -36,30 +36,48 @@
         <Icon name="settings" size={18} />{i18n.t('nav.settings')}
       </a>
       <form method="POST" action="/logout">
-        <button type="submit" class="btn-ghost">
+        <button type="submit" class="btn-ghost w-full">
           <Icon name="logout" size={18} />{i18n.t('nav.logout')}
         </button>
       </form>
     </div>
     {#if data.profile}
-      <dl class="grid w-full grid-cols-3 gap-3 text-center">
-        <div class="rounded-xl bg-surface p-3">
+      <dl class="grid w-full grid-cols-[repeat(3,auto)] gap-2 text-center sm:grid-cols-3 sm:gap-3">
+        <div class="rounded-xl bg-surface px-2 py-3">
           <dd class="text-xl font-bold">{data.profile.gamesPlayed}</dd>
-          <dt class="text-xs text-muted">{i18n.t('player.games')}</dt>
+          <dt class="text-[11px] text-muted sm:text-xs">{i18n.t('player.games')}</dt>
         </div>
-        <div class="rounded-xl bg-surface p-3">
+        <div class="rounded-xl bg-surface px-2 py-3">
           <dd class="text-xl font-bold">{data.profile.connectionsCount}</dd>
-          <dt class="text-xs text-muted">{i18n.t('connections.title')}</dt>
+          <dt class="text-[11px] text-muted sm:text-xs">{i18n.t('connections.title')}</dt>
         </div>
-        <div class="rounded-xl bg-surface p-3">
+        <div class="rounded-xl bg-surface px-2 py-3">
           <dd class="text-xl font-bold">
             {data.profile.endorsements.reduce((n, e) => n + e.count, 0)}
           </dd>
-          <dt class="text-xs text-muted">{i18n.t('player.endorsements')}</dt>
+          <dt class="text-[11px] text-muted sm:text-xs">{i18n.t('player.endorsements')}</dt>
         </div>
       </dl>
     {/if}
   </section>
+
+  <!-- What the bar at the bottom of a phone has no room for. -->
+  <nav class="mt-4 flex flex-wrap gap-2" aria-label={i18n.t('me.shortcuts')}>
+    <a href="/players" class="pill md:hidden">
+      <Icon name="search" size={16} />{i18n.t('nav.players')}
+    </a>
+    <a href="/connections" class="pill">
+      <Icon name="users" size={16} />{i18n.t('connections.title')}
+    </a>
+    {#if user.role === 'owner' || user.role === 'admin'}
+      <a href="/owner" class="pill md:hidden">
+        <Icon name="building" size={16} />{i18n.t('nav.owner')}
+      </a>
+    {/if}
+    {#if user.role === 'admin'}
+      <a href="/admin" class="pill"><Icon name="shield" size={16} />{i18n.t('admin.title')}</a>
+    {/if}
+  </nav>
 
   {#if profileGaps}
     <a
@@ -104,7 +122,7 @@
     </div>
   </section>
 
-  <div class="mt-8 grid gap-8 lg:grid-cols-2">
+  <div class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2">
     <section>
       <div class="flex items-center justify-between">
         <h2 class="h2">{i18n.t('bookings.title')}</h2>
@@ -139,7 +157,7 @@
                   class="flex items-center justify-between gap-3 p-4 hover:bg-surface"
                 >
                   <span class="truncate font-medium">{g.name}</span><span
-                    class="text-sm text-muted"
+                    class="shrink-0 text-sm text-muted"
                   >
                     {i18n.t('groups.members', { n: g.membersCount })}
                   </span>

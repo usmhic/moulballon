@@ -15,6 +15,7 @@ export const fr = {
   'app.name': 'Moul Ballon',
   'app.tagline': 'Trouve des matchs de foot, réserve des terrains et joue avec ton équipe.',
   'nav.main': 'Navigation principale',
+  'nav.footer': 'Pied de page',
   'nav.home': 'Accueil',
   'nav.games': 'Matchs',
   'nav.venues': 'Terrains',
@@ -84,6 +85,7 @@ export const fr = {
   'home.findGame': 'Trouver un match',
   'home.upcoming': 'Prochains matchs',
   'home.venues': 'Terrains près de toi',
+  'home.features': 'Ce que tu peux faire',
   'home.feature.games.title': 'Joue avec de nouvelles personnes',
   'home.feature.games.text':
     'Parcours les matchs ouverts par jour, format et niveau, et rejoins-les en un geste.',
@@ -145,6 +147,7 @@ export const fr = {
   // Current user
   'me.title': 'Mon espace',
   'me.hello': 'Salut {name}',
+  'me.shortcuts': 'Raccourcis',
   'me.publicProfile': 'Profil public',
   'me.completeProfile': 'Complète ton profil pour que les organisateurs sachent comment tu joues.',
   'me.pendingConnections': {
@@ -241,10 +244,10 @@ export const fr = {
   'games.empty': 'Aucun match ne correspond à tes filtres',
   'games.emptyText': 'Essaie un autre jour, ou organise-en un toi-même.',
   'games.filter.when': 'Quand',
-  'games.filter.anyDay': 'N’importe quel jour',
+  'games.filter.anyDay': 'Toute date',
   'games.filter.week': '7 prochains jours',
-  'games.filter.anyFormat': 'Tous les formats',
-  'games.filter.anyLevel': 'Tous les niveaux',
+  'games.filter.anyFormat': 'Tout format',
+  'games.filter.anyLevel': 'Tout niveau',
   'games.filter.hideFull': 'Masquer les matchs complets',
   'game.title': 'Titre',
   'game.titleField': 'Titre',

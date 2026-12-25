@@ -43,7 +43,7 @@
   <div>
     <div class="flex items-center justify-between">
       <label class="label" for="password">{i18n.t('auth.password')}</label>
-      <a href="/forgot-password" class="mb-1.5 text-xs font-medium text-pitch-700">
+      <a href="/forgot-password" class="more mb-0">
         {i18n.t('auth.forgot.link')}
       </a>
     </div>
@@ -60,10 +60,7 @@
 </form>
 <p class="mt-6 text-center text-sm text-muted">
   {i18n.t('auth.noAccount')}
-  <a
-    class="font-semibold text-pitch-700"
-    href="/register{next ? `?next=${encodeURIComponent(next)}` : ''}"
-  >
+  <a class="more" href="/register{next ? `?next=${encodeURIComponent(next)}` : ''}">
     {i18n.t('nav.register')}
   </a>
 </p>

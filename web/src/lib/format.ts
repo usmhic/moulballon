@@ -41,6 +41,10 @@ export const dateTime = (iso: string | Date, locale: string) =>
 export const longDate = (iso: string | Date, locale: string) =>
   fmt(iso, locale, { weekday: 'long', day: 'numeric', month: 'long' });
 
+/** Full weekday, e.g. "vendredi". For places that already show the day of the month. */
+export const weekdayOf = (iso: string | Date, locale: string) =>
+  fmt(iso, locale, { weekday: 'long' });
+
 /** Day, short month and year, e.g. "18 déc. 2026". */
 export const shortDate = (iso: string | Date, locale: string) =>
   fmt(iso, locale, { day: 'numeric', month: 'short', year: 'numeric' });

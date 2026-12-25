@@ -16,7 +16,7 @@
 
 <div class="page">
   <h1 class="h1">{i18n.t('admin.title')}</h1>
-  <dl class="mt-6 grid grid-cols-3 gap-3 lg:grid-cols-6">
+  <dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
     {#each stats as [k, n] (k)}<div class="card p-4">
         <dt class="text-sm text-muted">{i18n.t(`admin.stat.${k}`)}</dt>
         <dd class="mt-1 text-2xl font-bold">{n}</dd>
@@ -28,16 +28,14 @@
     <section>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="h2">{i18n.t('admin.venues')}</h2>
-        <nav class="flex gap-1">
-          <a
-            href="/admin"
-            class="chip {data.status === '' ? 'bg-pitch-700 text-white' : 'bg-surface text-ink'}"
-          >
+        <nav class="flex flex-wrap gap-2" aria-label={i18n.t('admin.venues')}>
+          <a href="/admin" class="pill" aria-current={data.status === '' ? 'page' : undefined}>
             {i18n.t('common.all')}
           </a>
           {#each data.statuses as s (s)}<a
               href="?status={s}"
-              class="chip {data.status === s ? 'bg-pitch-700 text-white' : 'bg-surface text-ink'}"
+              class="pill"
+              aria-current={data.status === s ? 'page' : undefined}
             >
               {i18n.t(`venueStatus.${s}`)}
             </a>{/each}
@@ -46,8 +44,8 @@
       <ul class="card mt-3 divide-y divide-line">
         {#each data.venues.items as v (v.id)}
           <li class="flex flex-wrap items-center gap-3 p-4">
-            <span class="min-w-0 flex-1">
-              <a href="/venues/{v.id}" class="block truncate font-semibold hover:underline">
+            <span class="min-w-0 basis-full sm:flex-1 sm:basis-0">
+              <a href="/venues/{v.id}" class="block truncate py-1 font-semibold hover:underline">
                 {v.name}
               </a>
               <span class="block truncate text-sm text-muted">
@@ -58,10 +56,14 @@
               method="POST"
               action={actionUrl(page.url, 'venue')}
               use:enhance
-              class="flex items-center gap-2"
+              class="flex w-full items-center gap-2 sm:w-auto"
             >
               <input type="hidden" name="id" value={v.id} />
-              <select name="status" class="input w-auto py-1.5" aria-label={i18n.t('owner.status')}>
+              <select
+                name="status"
+                class="input min-w-0 flex-1 sm:w-auto"
+                aria-label={i18n.t('owner.status')}
+              >
                 {#each data.statuses as s (s)}<option value={s} selected={s === v.status}>
                     {i18n.t(`venueStatus.${s}`)}
                   </option>{/each}
@@ -85,7 +87,7 @@
       <p class="mt-1 text-sm text-muted">{i18n.t('admin.citiesHint')}</p>
       <ul class="card mt-3 divide-y divide-line">
         {#each data.cities as c (c.id)}
-          <li class="flex items-center justify-between gap-2 px-4 py-2.5">
+          <li class="flex items-center justify-between gap-2 py-1 ps-4 pe-1">
             <span class="text-sm {c.active ? 'font-semibold' : 'text-muted'}">
               {cityName(c, i18n.locale)}
             </span>
@@ -95,7 +97,7 @@
                 name="active"
                 value={c.active ? '0' : '1'}
               />
-              <button class="btn-ghost px-2 py-1 text-xs">
+              <button class="btn-ghost px-3 text-xs">
                 {i18n.t(c.active ? 'admin.deactivate' : 'admin.activate')}
               </button>
             </form>

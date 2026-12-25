@@ -49,16 +49,18 @@
 </a>
 
 <header class="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
-  <div class="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
+  <div class="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 lg:gap-4 sm:px-6">
     <a href="/" class="font-display flex items-center gap-2 font-extrabold text-pitch-950">
       <img src="/favicon.svg" alt="" width="34" height="34" />
       <span class="text-lg whitespace-nowrap">{i18n.t('app.name')}</span>
     </a>
-    <nav class="ms-4 hidden items-center gap-1 md:flex" aria-label={i18n.t('nav.main')}>
+    <nav class="hidden items-center md:flex lg:ms-4 lg:gap-1" aria-label={i18n.t('nav.main')}>
       {#each nav as item (item.href)}
         <a
           href={item.href}
-          class="rounded-lg px-3 py-2 text-sm font-medium {active(item.href)
+          class="rounded-lg px-2.5 py-2 text-sm font-medium whitespace-nowrap lg:px-3 {active(
+            item.href,
+          )
             ? 'bg-pitch-50 text-pitch-800'
             : 'text-muted hover:text-ink'}"
           aria-current={active(item.href) ? 'page' : undefined}
@@ -69,9 +71,12 @@
       {#if isOwner}
         <a
           href="/owner"
-          class="rounded-lg px-3 py-2 text-sm font-medium {active('/owner')
+          class="rounded-lg px-2.5 py-2 text-sm font-medium whitespace-nowrap lg:px-3 {active(
+            '/owner',
+          )
             ? 'bg-pitch-50 text-pitch-800'
             : 'text-muted hover:text-ink'}"
+          aria-current={active('/owner') ? 'page' : undefined}
         >
           {i18n.t('nav.owner')}
         </a>
@@ -84,7 +89,7 @@
           aria-label={i18n.t('nav.language')}
         >
           <Icon name="globe" size={20} />
-          <span class="hidden text-xs uppercase sm:inline">{data.locale}</span>
+          <span class="hidden text-xs uppercase lg:inline">{data.locale}</span>
         </summary>
         <form
           method="POST"
@@ -123,10 +128,10 @@
         </a>
         <a
           href="/me"
-          class="ms-1 hidden items-center gap-2 rounded-full p-0.5 pe-3 hover:bg-pitch-50 sm:flex"
+          class="ms-1 hidden items-center gap-2 rounded-full p-0.5 hover:bg-pitch-50 sm:flex lg:pe-3"
         >
           <Avatar name={data.user.displayName} url={data.user.avatarUrl} size={32} />
-          <span class="max-w-32 truncate text-sm font-medium">
+          <span class="max-w-32 truncate text-sm font-medium max-lg:sr-only">
             {data.user.displayName.split(' ')[0]}
           </span>
         </a>
@@ -142,14 +147,16 @@
   {@render children()}
 </main>
 
-<footer class="hidden border-t border-line bg-white md:block">
+<footer
+  class="border-t border-line bg-white pb-[calc(3.75rem+env(safe-area-inset-bottom))] md:pb-0"
+>
   <div
-    class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-sm text-muted"
+    class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-4 text-sm text-muted"
   >
     <p>© {new Date().getFullYear()} {i18n.t('app.name')} · {i18n.t('footer.madeIn')}</p>
-    <nav class="flex gap-4">
-      <a href="/about" class="hover:text-ink">{i18n.t('footer.about')}</a>
-      <a href="https://github.com/usmhic/moulballon" class="hover:text-ink" rel="noopener">
+    <nav class="flex gap-4" aria-label={i18n.t('nav.footer')}>
+      <a href="/about" class="py-2 hover:text-ink">{i18n.t('footer.about')}</a>
+      <a href="https://github.com/usmhic/moulballon" class="py-2 hover:text-ink" rel="noopener">
         {i18n.t('footer.openSource')}
       </a>
     </nav>
@@ -165,7 +172,7 @@
       <li>
         <a
           href={item.href}
-          class="flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium {active(item.href)
+          class="flex flex-col items-center gap-0.5 py-2 text-xs font-medium {active(item.href)
             ? 'text-pitch-700'
             : 'text-muted'}"
           aria-current={active(item.href) ? 'page' : undefined}

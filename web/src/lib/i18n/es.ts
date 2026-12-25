@@ -5,6 +5,7 @@ export const es: Messages = {
   'app.name': 'Moul Ballon',
   'app.tagline': 'Encuentra partidos de fútbol, reserva pistas y juega con tu equipo.',
   'nav.main': 'Navegación principal',
+  'nav.footer': 'Pie de página',
   'nav.home': 'Inicio',
   'nav.games': 'Partidos',
   'nav.venues': 'Pistas',
@@ -74,6 +75,7 @@ export const es: Messages = {
   'home.findGame': 'Buscar un partido',
   'home.upcoming': 'Próximos partidos',
   'home.venues': 'Pistas cerca de ti',
+  'home.features': 'Lo que puedes hacer',
   'home.feature.games.title': 'Juega con gente nueva',
   'home.feature.games.text':
     'Explora los partidos abiertos por día, formato y nivel, y únete con un toque.',
@@ -136,6 +138,7 @@ export const es: Messages = {
   // Current user
   'me.title': 'Mi espacio',
   'me.hello': 'Hola, {name}',
+  'me.shortcuts': 'Accesos rápidos',
   'me.publicProfile': 'Perfil público',
   'me.completeProfile': 'Completa tu perfil para que los organizadores sepan cómo juegas.',
   'me.pendingConnections': {

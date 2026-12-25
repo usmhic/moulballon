@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Booking } from '#lib/api/types.js';
-  import { longDate, money, time } from '#lib/format.js';
+  import { money, time, weekdayOf } from '#lib/format.js';
   import { useI18n } from '#lib/i18n/index.js';
   import BookingStatus from './BookingStatus.svelte';
   import Icon from './Icon.svelte';
@@ -16,9 +16,13 @@
 <svelte:element
   this={href ? 'a' : 'div'}
   {href}
-  class="card flex items-center gap-4 p-4 {href ? 'transition hover:shadow-lg' : ''}"
+  class="card grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] {href
+    ? 'transition hover:shadow-lg'
+    : ''}"
 >
-  <div class="flex w-14 shrink-0 flex-col items-center rounded-xl bg-pitch-50 py-2 text-pitch-800">
+  <div
+    class="flex w-14 flex-col self-start items-center rounded-xl bg-pitch-50 py-2 text-pitch-800"
+  >
     <span class="text-xs font-medium uppercase">
       {new Intl.DateTimeFormat(i18n.locale, {
         month: 'short',
@@ -31,19 +35,21 @@
       )}
     </span>
   </div>
-  <div class="min-w-0 flex-1">
+  <div class="min-w-0">
     <p class="truncate font-semibold">{showBooker ? b.bookerName : b.venueName}</p>
     <p class="truncate text-sm text-muted">
-      {longDate(b.startsAt, i18n.locale)} · {time(b.startsAt, i18n.locale)}–{time(
+      {weekdayOf(b.startsAt, i18n.locale)} · {time(b.startsAt, i18n.locale)} – {time(
         b.endsAt,
         i18n.locale,
       )}
     </p>
-    <p class="truncate text-sm text-muted">
+    <p class="text-sm text-muted">
       {showBooker ? `${b.venueName} · ` : ''}{b.pitchName} · {b.pitchFormat}
     </p>
   </div>
-  <div class="flex shrink-0 flex-col items-end gap-1.5">
+  <div
+    class="col-start-2 flex items-center gap-3 sm:col-start-auto sm:flex-col sm:items-end sm:gap-1.5"
+  >
     <BookingStatus status={b.status} />
     <span class="flex items-center gap-1 text-sm font-semibold">
       <Icon name={b.paymentMethod === 'online' ? 'card' : 'cash'} size={14} />{money(

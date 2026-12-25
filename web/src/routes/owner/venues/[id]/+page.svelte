@@ -199,7 +199,7 @@
   {/if}
   {#if which === 'status'}<div class="mt-4"><FormMessage {form} /></div>{/if}
 
-  <nav class="mt-6 flex gap-1 overflow-x-auto border-b border-line">
+  <nav class="mt-6 flex gap-1 overflow-x-auto border-b border-line" aria-label={v.name}>
     {#each tabs as tab (tab)}
       <a
         href="?tab={tab}"
@@ -331,16 +331,15 @@
           {#each days as wd (wd)}
             {@const h = hoursFor(wd)}
             <li class="flex flex-wrap items-center gap-3 py-3">
-              <label class="flex w-36 items-center gap-2 font-medium">
+              <label class="flex min-h-10 w-full items-center gap-2 font-medium sm:w-36">
                 <input
                   type="checkbox"
                   name="open{wd}"
                   checked={!!h || v.hours.length === 0}
-                  class="h-4 w-4 accent-pitch-700"
                 />{weekdayName(wd, i18n.locale)}
               </label>
               <input
-                class="input w-32"
+                class="input min-w-0 flex-1 sm:w-32 sm:flex-none"
                 type="time"
                 name="opens{wd}"
                 value={h?.opensAt ?? '09:00'}
@@ -349,7 +348,7 @@
               />
               <span class="text-muted">–</span>
               <input
-                class="input w-32"
+                class="input min-w-0 flex-1 sm:w-32 sm:flex-none"
                 type="time"
                 name="closes{wd}"
                 value={h ? (h.closesAt === '24:00' ? '00:00' : h.closesAt) : '00:00'}
@@ -384,7 +383,7 @@
               >
                 <input type="hidden" name="photoId" value={ph.id} />
                 <button
-                  class="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-red-700 shadow"
+                  class="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-red-700 shadow"
                   aria-label={i18n.t('common.delete')}
                 >
                   <Icon name="trash" size={16} />
@@ -406,7 +405,8 @@
               name="file"
               accept="image/jpeg,image/png,image/webp"
               required
-              class="text-sm"
+              aria-label={i18n.t('owner.tab.photos')}
+              class="max-w-full py-2.5 text-sm"
             />
             <button class="btn-secondary">
               <Icon name="image" size={18} />{i18n.t('settings.upload')}

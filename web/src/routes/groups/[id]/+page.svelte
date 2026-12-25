@@ -84,7 +84,7 @@
         <p class="mt-0.5 text-xs text-muted">{i18n.t('groups.inviteLinkHint')}</p>
         <div class="mt-2 flex flex-wrap gap-2">
           <input
-            class="input min-w-0 flex-1 font-mono text-xs"
+            class="input min-w-0 flex-1 font-mono"
             readonly
             value={inviteUrl}
             aria-label={i18n.t('groups.inviteLink')}
@@ -132,7 +132,7 @@
         />
       {:else}
         <div class="grid gap-4 sm:grid-cols-2">
-          {#each data.games as game (game.id)}<GameCard {game} />{/each}
+          {#each data.games as game (game.id)}<GameCard {game} level={2} />{/each}
         </div>
       {/if}
     {:else if data.tab === 'members'}
@@ -163,17 +163,14 @@
                     name="role"
                     value={m.role === 'admin' ? 'member' : 'admin'}
                   />
-                  <button
-                    formaction={actionUrl(page.url, 'role')}
-                    class="btn-ghost px-3 py-1.5 text-xs"
-                  >
+                  <button formaction={actionUrl(page.url, 'role')} class="btn-ghost px-3 text-xs">
                     {i18n.t(m.role === 'admin' ? 'groups.demote' : 'groups.promote')}
                   </button>
                 {/if}
                 {#if canRemove(m.role)}
                   <button
                     formaction={actionUrl(page.url, 'remove')}
-                    class="btn-ghost px-3 py-1.5 text-xs text-red-700"
+                    class="btn-ghost px-3 text-xs text-red-700"
                   >
                     {i18n.t('groups.remove')}
                   </button>
@@ -327,20 +324,12 @@
           </div>
           <fieldset class="flex gap-2 sm:col-span-2">
             <legend class="label">{i18n.t('game.where')}</legend>
-            <label
-              class="chip cursor-pointer {where === 'venue'
-                ? 'bg-pitch-700 text-white'
-                : 'bg-surface text-ink'}"
-            >
+            <label class="pill">
               <input class="sr-only" type="radio" bind:group={where} value="venue" />{i18n.t(
                 'game.new.source.venue',
               )}
             </label>
-            <label
-              class="chip cursor-pointer {where === 'other'
-                ? 'bg-pitch-700 text-white'
-                : 'bg-surface text-ink'}"
-            >
+            <label class="pill">
               <input class="sr-only" type="radio" bind:group={where} value="other" />{i18n.t(
                 'game.new.source.free',
               )}

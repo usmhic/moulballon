@@ -57,141 +57,90 @@
   <a href="/games" class="btn-ghost -ms-3 mb-2 px-3">
     <Icon name="back" size={18} class="flip-rtl" />{i18n.t('nav.games')}
   </a>
-  <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-    <div class="flex flex-col gap-6">
-      <section class="card p-6">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="chip">{g.format}</span>
-          <span class="chip bg-surface text-ink">{i18n.t(`skill.${g.skillLevel}`)}</span>
-          <span class="chip bg-surface text-ink">{i18n.t(`visibility.${g.visibility}`)}</span>
-          {#if g.status !== 'open'}<span class="chip bg-red-50 text-red-700">
-              {i18n.t(`gameStatus.${g.status}`)}
-            </span>{/if}
+  <div
+    class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr]"
+  >
+    <!-- On phones the panel to join comes right after the details, before the map and the players. -->
+    <section class="card p-5 sm:p-6">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="chip">{g.format}</span>
+        <span class="chip bg-surface text-ink">{i18n.t(`skill.${g.skillLevel}`)}</span>
+        <span class="chip bg-surface text-ink">{i18n.t(`visibility.${g.visibility}`)}</span>
+        {#if g.status !== 'open'}<span class="chip bg-red-50 text-red-700">
+            {i18n.t(`gameStatus.${g.status}`)}
+          </span>{/if}
+      </div>
+      <h1 class="h1 mt-3">{g.title}</h1>
+      {#if g.groupName}<a href="/groups/{g.groupId}" class="more">
+          {g.groupName}
+        </a>{/if}
+      <dl class="mt-5 grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-0.5 *:ps-8">
+          <dt class="relative text-xs text-muted">
+            <span class="absolute start-0 top-1.5">
+              <Icon name="calendar" class="text-pitch-700" />
+            </span>{i18n.t('game.when')}
+          </dt>
+          <dd class="font-medium">{longDate(g.startsAt, i18n.locale)}</dd>
+          <dd class="text-sm text-muted">
+            {time(g.startsAt, i18n.locale)} – {time(end, i18n.locale)}
+          </dd>
         </div>
-        <h1 class="h1 mt-3">{g.title}</h1>
-        {#if g.groupName}<a
-            href="/groups/{g.groupId}"
-            class="mt-1 inline-block text-sm font-medium text-pitch-700"
-          >
-            {g.groupName}
-          </a>{/if}
-        <dl class="mt-5 grid gap-4 sm:grid-cols-2">
-          <div class="flex gap-3">
-            <Icon name="calendar" class="mt-0.5 text-pitch-700" />
-            <div>
-              <dt class="text-xs text-muted">{i18n.t('game.when')}</dt>
-              <dd class="font-medium">{longDate(g.startsAt, i18n.locale)}</dd>
-              <dd class="text-sm text-muted">
-                {time(g.startsAt, i18n.locale)} – {time(end, i18n.locale)}
-              </dd>
-            </div>
-          </div>
-          <div class="flex gap-3">
-            <Icon name="pin" class="mt-0.5 text-pitch-700" />
-            <div>
-              <dt class="text-xs text-muted">{i18n.t('game.where')}</dt>
-              <dd class="font-medium">
-                {#if g.venueId}<a class="hover:underline" href="/venues/{g.venueId}">
-                    {g.venueName}
-                  </a>{:else}{g.locationName}{/if}
-              </dd>
-              <dd>
-                <a
-                  class="text-sm text-pitch-700"
-                  rel="noopener"
-                  target="_blank"
-                  href="https://www.openstreetmap.org/directions?to={g.lat}%2C{g.lng}"
-                >
-                  {i18n.t('game.directions')}
-                </a>
-              </dd>
-            </div>
-          </div>
-          <div class="flex gap-3">
-            <Icon name="cash" class="mt-0.5 text-pitch-700" />
-            <div>
-              <dt class="text-xs text-muted">{i18n.t('game.price')}</dt>
-              <dd class="font-medium">
-                {g.pricePerPlayerCents > 0
-                  ? `${money(g.pricePerPlayerCents, i18n.locale)} ${i18n.t('common.perPlayer')}`
-                  : i18n.t('common.free')}
-              </dd>
-            </div>
-          </div>
-          <div class="flex gap-3">
-            <Icon name="user" class="mt-0.5 text-pitch-700" />
-            <div>
-              <dt class="text-xs text-muted">{i18n.t('game.organizer')}</dt>
-              <dd>
-                <a class="font-medium hover:underline" href="/players/{g.organizerId}">
-                  {g.organizerName}
-                </a>
-              </dd>
-            </div>
-          </div>
-        </dl>
-        {#if g.description}<p dir="auto" class="mt-5 whitespace-pre-line text-sm leading-relaxed">
-            {g.description}
-          </p>{/if}
-      </section>
+        <div class="grid gap-0.5 *:ps-8">
+          <dt class="relative text-xs text-muted">
+            <span class="absolute start-0 top-1.5">
+              <Icon name="pin" class="text-pitch-700" />
+            </span>{i18n.t('game.where')}
+          </dt>
+          <dd class="font-medium">
+            {#if g.venueId}<a class="hover:underline" href="/venues/{g.venueId}">
+                {g.venueName}
+              </a>{:else}{g.locationName}{/if}
+          </dd>
+          <dd>
+            <a
+              class="more my-0"
+              rel="noopener"
+              target="_blank"
+              href="https://www.openstreetmap.org/directions?to={g.lat}%2C{g.lng}"
+            >
+              {i18n.t('game.directions')}
+            </a>
+          </dd>
+        </div>
+        <div class="grid gap-0.5 *:ps-8">
+          <dt class="relative text-xs text-muted">
+            <span class="absolute start-0 top-1.5">
+              <Icon name="cash" class="text-pitch-700" />
+            </span>{i18n.t('game.price')}
+          </dt>
+          <dd class="font-medium">
+            {g.pricePerPlayerCents > 0
+              ? `${money(g.pricePerPlayerCents, i18n.locale)} ${i18n.t('common.perPlayer')}`
+              : i18n.t('common.free')}
+          </dd>
+        </div>
+        <div class="grid gap-0.5 *:ps-8">
+          <dt class="relative text-xs text-muted">
+            <span class="absolute start-0 top-1.5">
+              <Icon name="user" class="text-pitch-700" />
+            </span>{i18n.t('game.organizer')}
+          </dt>
+          <dd>
+            <a class="font-medium hover:underline" href="/players/{g.organizerId}">
+              {g.organizerName}
+            </a>
+          </dd>
+        </div>
+      </dl>
+      {#if g.description}<p dir="auto" class="mt-5 whitespace-pre-line text-sm leading-relaxed">
+          {g.description}
+        </p>{/if}
+    </section>
 
-      <MapView
-        styleUrl={page.data.mapStyle}
-        markers={[{ lat: g.lat, lng: g.lng, title: g.locationName }]}
-        zoom={14}
-        class="h-64"
-      />
-
-      <section class="card p-6">
-        <h2 class="h2">
-          {i18n.t('game.participants')}
-          <span class="text-muted">({joined.length}/{g.maxPlayers})</span>
-        </h2>
-        <ul class="mt-4 grid gap-2 sm:grid-cols-2">
-          {#each joined as p (p.userId)}
-            <li>
-              <a
-                href="/players/{p.userId}"
-                class="flex items-center gap-3 rounded-xl p-2 hover:bg-surface"
-              >
-                <Avatar name={p.displayName} url={p.avatarUrl} size={36} />
-                <span class="min-w-0">
-                  <span class="block truncate text-sm font-medium">
-                    {p.displayName}{p.userId === g.organizerId
-                      ? ` · ${i18n.t('game.organizer')}`
-                      : ''}
-                  </span>
-                  <span class="block truncate text-xs text-muted">
-                    {[
-                      i18n.t(`skill.${p.skillLevel}`),
-                      ...p.positions.map((pos) => i18n.t(`position.${pos}`)),
-                    ].join(' · ')}
-                  </span>
-                </span>
-              </a>
-            </li>
-          {/each}
-        </ul>
-        {#if waitlist.length}
-          <h3 class="mt-5 text-sm font-semibold text-muted">{i18n.t('game.waitlist')}</h3>
-          <ul class="mt-2 flex flex-wrap gap-2">
-            {#each waitlist as p (p.userId)}<li class="chip bg-surface text-ink">
-                {p.displayName}
-              </li>{/each}
-          </ul>
-        {/if}
-        {#if invited.length && (isOrganizer || g.myStatus)}
-          <h3 class="mt-5 text-sm font-semibold text-muted">{i18n.t('game.invitedList')}</h3>
-          <ul class="mt-2 flex flex-wrap gap-2">
-            {#each invited as p (p.userId)}<li class="chip bg-surface text-ink">
-                {p.displayName}
-              </li>{/each}
-          </ul>
-        {/if}
-      </section>
-    </div>
-
-    <aside class="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
+    <aside
+      class="flex flex-col gap-4 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+    >
       <div class="card flex flex-col gap-4 p-5">
         <SpotsBar count={g.playersCount} max={g.maxPlayers} waitlist={g.waitlistCount} />
         <FormMessage {form} />
@@ -273,5 +222,62 @@
         </div>
       {/if}
     </aside>
+
+    <div class="flex flex-col gap-6">
+      <MapView
+        styleUrl={page.data.mapStyle}
+        markers={[{ lat: g.lat, lng: g.lng, title: g.locationName }]}
+        zoom={14}
+        class="h-64"
+      />
+
+      <section class="card p-5 sm:p-6">
+        <h2 class="h2">
+          {i18n.t('game.participants')}
+          <span class="text-muted">({joined.length}/{g.maxPlayers})</span>
+        </h2>
+        <ul class="mt-4 grid gap-2 sm:grid-cols-2">
+          {#each joined as p (p.userId)}
+            <li>
+              <a
+                href="/players/{p.userId}"
+                class="flex items-center gap-3 rounded-xl p-2 hover:bg-surface"
+              >
+                <Avatar name={p.displayName} url={p.avatarUrl} size={36} />
+                <span class="min-w-0">
+                  <span class="block truncate text-sm font-medium">
+                    {p.displayName}{p.userId === g.organizerId
+                      ? ` · ${i18n.t('game.organizer')}`
+                      : ''}
+                  </span>
+                  <span class="block truncate text-xs text-muted">
+                    {[
+                      i18n.t(`skill.${p.skillLevel}`),
+                      ...p.positions.map((pos) => i18n.t(`position.${pos}`)),
+                    ].join(' · ')}
+                  </span>
+                </span>
+              </a>
+            </li>
+          {/each}
+        </ul>
+        {#if waitlist.length}
+          <h3 class="mt-5 text-sm font-semibold text-muted">{i18n.t('game.waitlist')}</h3>
+          <ul class="mt-2 flex flex-wrap gap-2">
+            {#each waitlist as p (p.userId)}<li class="chip bg-surface text-ink">
+                {p.displayName}
+              </li>{/each}
+          </ul>
+        {/if}
+        {#if invited.length && (isOrganizer || g.myStatus)}
+          <h3 class="mt-5 text-sm font-semibold text-muted">{i18n.t('game.invitedList')}</h3>
+          <ul class="mt-2 flex flex-wrap gap-2">
+            {#each invited as p (p.userId)}<li class="chip bg-surface text-ink">
+                {p.displayName}
+              </li>{/each}
+          </ul>
+        {/if}
+      </section>
+    </div>
   </div>
 </div>

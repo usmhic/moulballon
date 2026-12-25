@@ -38,7 +38,7 @@
 
 <button
   type="button"
-  class={active ? 'btn-primary' : 'btn-secondary'}
+  class="{active ? 'btn-primary' : 'btn-secondary'} whitespace-nowrap"
   onclick={locate}
   disabled={state === 'busy'}
 >
@@ -50,5 +50,7 @@
       : i18n.t('common.nearMe')}
 </button>
 {#if state === 'denied'}
-  <p class="mt-1 text-xs text-red-600" role="alert">{i18n.t('common.locationDenied')}</p>
+  <p class="order-last col-span-full text-xs text-red-700" role="alert">
+    {i18n.t('common.locationDenied')}
+  </p>
 {/if}

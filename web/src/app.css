@@ -83,6 +83,12 @@
     outline: 2px solid var(--color-pitch-600);
     outline-offset: 2px;
   }
+  :where(input[type='checkbox'], input[type='radio']) {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+    accent-color: var(--color-pitch-700);
+  }
   [dir='rtl'] .flip-rtl {
     transform: scaleX(-1);
   }
@@ -93,29 +99,32 @@
     @apply rounded-card border border-line/60 bg-white shadow-card;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+    @apply inline-flex items-center justify-center gap-2 min-h-11 rounded-xl px-4 py-2 text-sm font-semibold transition md:min-h-10
 			disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+    @apply inline-flex items-center justify-center gap-2 min-h-11 rounded-xl px-4 py-2 text-sm font-semibold transition md:min-h-10
 			bg-pitch-700 text-white hover:bg-pitch-800 active:bg-pitch-900 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+    @apply inline-flex items-center justify-center gap-2 min-h-11 rounded-xl px-4 py-2 text-sm font-semibold transition md:min-h-10
 			border border-line bg-white text-ink hover:bg-pitch-50 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+    @apply inline-flex items-center justify-center gap-2 min-h-11 rounded-xl px-4 py-2 text-sm font-semibold transition md:min-h-10
 			bg-red-600 text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+    @apply inline-flex items-center justify-center gap-2 min-h-11 rounded-xl px-4 py-2 text-sm font-semibold transition md:min-h-10
 			text-pitch-800 hover:bg-pitch-50 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .input {
-    @apply block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink
+    @apply block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink lg:text-sm
 			placeholder:text-muted/70 focus:border-pitch-600 focus:ring-2 focus:ring-pitch-600/20 focus:outline-none
 			aria-[invalid=true]:border-red-500;
+  }
+  select.input {
+    @apply truncate ps-3 pe-1.5;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium text-ink;
@@ -123,8 +132,30 @@
   .chip {
     @apply inline-flex items-center gap-1 rounded-full bg-pitch-50 px-2.5 py-1 text-xs font-semibold text-pitch-800;
   }
+  /* A chip you can press: filters, tabs and choices. Filled with green when it is the current one. */
+  .pill {
+    @apply inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-white px-4 py-1.5
+			text-sm font-semibold whitespace-nowrap text-ink transition hover:border-pitch-600
+			has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-pitch-600;
+  }
+  .pill:is([aria-current='page'], [aria-current='true'], :has(:checked)) {
+    @apply border-pitch-700 bg-pitch-700 text-white;
+  }
+  /* The rows of selects above a list: two by two on phones, one line from there. */
+  .filters {
+    @apply grid grid-cols-2 gap-2 sm:grid-cols-4;
+  }
+  /* A checkbox with its label, sized like an input. */
+  .check {
+    @apply flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 py-2 text-sm md:min-h-10;
+  }
+  /* "See all" and other links that stand alone: small text, but a comfortable target. */
+  .more {
+    @apply -my-2 inline-flex min-h-10 shrink-0 items-center gap-1 text-sm font-semibold text-pitch-700
+			underline-offset-2 hover:underline;
+  }
   .page {
-    @apply mx-auto w-full max-w-6xl px-4 pt-4 pb-28 sm:px-6 md:pb-12;
+    @apply mx-auto w-full max-w-6xl px-4 pt-4 pb-10 sm:px-6 md:pb-12;
   }
   .h1 {
     @apply font-display text-2xl font-extrabold sm:text-[2rem] sm:leading-tight;
@@ -135,4 +166,10 @@
   .link {
     @apply font-medium text-pitch-700 underline-offset-2 hover:underline;
   }
+}
+
+/* The zoom buttons of the maps are 29 px by default: too small for a thumb. */
+.maplibregl-ctrl.maplibregl-ctrl-group button {
+  width: 2.5rem;
+  height: 2.5rem;
 }

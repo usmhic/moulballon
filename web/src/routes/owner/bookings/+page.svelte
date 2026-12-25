@@ -29,10 +29,10 @@
   </a>
   <h1 class="h1">{i18n.t('owner.bookings')}</h1>
 
-  <form method="GET" class="mt-4 flex flex-wrap gap-2">
+  <form method="GET" class="filters mt-4">
     <select
       name="venue"
-      class="input w-auto"
+      class="input"
       aria-label={i18n.t('nav.venues')}
       onchange={(e) => e.currentTarget.form?.requestSubmit()}
     >
@@ -43,7 +43,7 @@
     </select>
     <select
       name="status"
-      class="input w-auto"
+      class="input"
       aria-label={i18n.t('owner.status')}
       onchange={(e) => e.currentTarget.form?.requestSubmit()}
     >
@@ -55,18 +55,17 @@
     <input
       type="date"
       name="date"
-      class="input w-auto"
+      class="input"
       value={data.date ?? ''}
       aria-label={i18n.t('booking.date')}
       onchange={(e) => e.currentTarget.form?.requestSubmit()}
     />
-    <label class="flex items-center gap-2 px-2 text-sm">
+    <label class="check">
       <input
         type="checkbox"
         name="past"
         value="1"
         checked={q.has('past')}
-        class="h-4 w-4 accent-pitch-700"
         onchange={(e) => e.currentTarget.form?.requestSubmit()}
       />{i18n.t('common.past')}
     </label>
@@ -89,14 +88,10 @@
               class="flex justify-end gap-2"
             >
               <input type="hidden" name="id" value={b.id} />
-              <button name="status" value="completed" class="btn-secondary px-3 py-1.5 text-xs">
+              <button name="status" value="completed" class="btn-secondary px-3 text-xs">
                 <Icon name="check" size={14} />{i18n.t('owner.markCompleted')}
               </button>
-              <button
-                name="status"
-                value="no_show"
-                class="btn-ghost px-3 py-1.5 text-xs text-red-700"
-              >
+              <button name="status" value="no_show" class="btn-ghost px-3 text-xs text-red-700">
                 {i18n.t('owner.markNoShow')}
               </button>
             </form>

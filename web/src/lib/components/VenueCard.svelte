@@ -3,8 +3,13 @@
   import { km, money } from '#lib/format.js';
   import { useI18n } from '#lib/i18n/index.js';
   import Icon from './Icon.svelte';
+  import PitchArt from './PitchArt.svelte';
 
-  let { venue, href = `/venues/${venue.id}` }: { venue: Venue; href?: string } = $props();
+  let {
+    venue,
+    href = `/venues/${venue.id}`,
+    level = 3,
+  }: { venue: Venue; href?: string; level?: 2 | 3 } = $props();
   const i18n = useI18n();
 </script>
 
@@ -12,13 +17,16 @@
   {href}
   class="card group flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg"
 >
-  <div class="relative aspect-[16/9] bg-gradient-to-br from-pitch-600 to-pitch-900">
+  <!-- Without a photo the picture is only decoration, so phones get a shorter one. -->
+  <div
+    class="relative bg-gradient-to-br from-pitch-600 to-pitch-900 {venue.coverPhotoUrl
+      ? 'aspect-[16/9]'
+      : 'h-24 sm:aspect-[16/9] sm:h-auto'}"
+  >
     {#if venue.coverPhotoUrl}
       <img src={venue.coverPhotoUrl} alt="" class="h-full w-full object-cover" loading="lazy" />
     {:else}
-      <div class="flex h-full items-center justify-center text-white/70">
-        <Icon name="pitch" size={48} />
-      </div>
+      <PitchArt class="absolute inset-0 text-white/30" />
     {/if}
     {#if venue.distanceKm != null}
       <span
@@ -36,7 +44,9 @@
     {/if}
   </div>
   <div class="flex flex-1 flex-col gap-2 p-4">
-    <h3 class="font-semibold group-hover:text-pitch-800">{venue.name}</h3>
+    <svelte:element this={`h${level}`} class="font-semibold group-hover:text-pitch-800">
+      {venue.name}
+    </svelte:element>
     <p class="flex items-start gap-1.5 text-sm text-muted">
       <Icon name="pin" size={16} class="mt-0.5" />{venue.address}
     </p>

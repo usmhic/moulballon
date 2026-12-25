@@ -5,6 +5,7 @@
   import { actionUrl } from '#lib/actions.js';
   import FormMessage from '#lib/components/FormMessage.svelte';
   import Icon from '#lib/components/Icon.svelte';
+  import PitchArt from '#lib/components/PitchArt.svelte';
   import MapView from '#lib/components/MapView.svelte';
   import { addDays, localDate, money, time, weekdayName } from '#lib/format.js';
   import { useI18n } from '#lib/i18n/index.js';
@@ -65,137 +66,102 @@
     </p>
   {/if}
 
-  <div class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-    <div class="flex flex-col gap-6">
-      <section class="card overflow-hidden">
-        <div class="relative aspect-[16/7] bg-gradient-to-br from-pitch-600 to-pitch-900">
-          {#if v.photos.length}
-            <img src={v.photos[photo]?.url} alt="" class="h-full w-full object-cover" />
-            {#if v.photos.length > 1}
-              <div class="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
-                {#each v.photos as p, i (p.id)}
-                  <button
-                    type="button"
-                    class="h-2 w-2 rounded-full {i === photo ? 'bg-white' : 'bg-white/50'}"
-                    aria-label={i18n.t('venue.photo', { n: i + 1 })}
-                    onclick={() => (photo = i)}
-                  ></button>
-                {/each}
-              </div>
-            {/if}
-          {:else}
-            <div class="flex h-full items-center justify-center text-white/70">
-              <Icon name="pitch" size={64} />
+  <div
+    class="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr]"
+  >
+    <!-- On phones booking comes right after the presentation, before prices, hours and the map. -->
+    <section class="card overflow-hidden">
+      <div
+        class="relative bg-gradient-to-br from-pitch-600 to-pitch-900 {v.photos.length
+          ? 'aspect-[16/9] sm:aspect-[16/7]'
+          : 'h-28 sm:aspect-[16/7] sm:h-auto'}"
+      >
+        {#if v.photos.length}
+          <img src={v.photos[photo]?.url} alt="" class="h-full w-full object-cover" />
+          {#if v.photos.length > 1}
+            <div class="absolute inset-x-0 bottom-0 flex justify-center">
+              {#each v.photos as p, i (p.id)}
+                <button
+                  type="button"
+                  class="flex h-9 w-8 items-center justify-center"
+                  aria-label={i18n.t('venue.photo', { n: i + 1 })}
+                  aria-pressed={i === photo}
+                  onclick={() => (photo = i)}
+                >
+                  <span
+                    class="h-2.5 w-2.5 rounded-full shadow {i === photo
+                      ? 'bg-white'
+                      : 'bg-white/50'}"
+                  ></span>
+                </button>
+              {/each}
             </div>
           {/if}
-        </div>
-        <div class="p-6">
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h1 class="h1">{v.name}</h1>
-              <p class="mt-1 flex items-center gap-1.5 text-muted">
-                <Icon name="pin" size={16} />{v.address}
-              </p>
-            </div>
-            {#if isManager}<a href="/owner/venues/{v.id}" class="btn-secondary">
-                <Icon name="edit" size={18} />{i18n.t('common.edit')}
-              </a>{/if}
+        {:else}
+          <PitchArt class="absolute inset-0 text-white/30" />
+        {/if}
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 class="h1">{v.name}</h1>
+            <p class="mt-1 flex items-center gap-1.5 text-muted">
+              <Icon name="pin" size={16} class="shrink-0" />{v.address}
+            </p>
           </div>
-          {#if v.description}<p dir="auto" class="mt-4 whitespace-pre-line text-sm leading-relaxed">
-              {v.description}
-            </p>{/if}
-          {#if v.amenities.length}
-            <ul class="mt-4 flex flex-wrap gap-1.5">
-              {#each v.amenities as a (a)}<li class="chip bg-surface text-ink">
-                  {i18n.t(`amenity.${a}`)}
-                </li>{/each}
-            </ul>
-          {/if}
-          <div class="mt-4 flex flex-wrap gap-2">
-            {#if v.phone}<a href="tel:{v.phone}" class="btn-secondary">
-                <Icon name="phone" size={18} />{v.phone}
-              </a>{/if}
-            <a
-              class="btn-secondary"
-              rel="noopener"
-              target="_blank"
-              href="https://www.openstreetmap.org/directions?to={v.lat}%2C{v.lng}"
-            >
-              <Icon name="pin" size={18} />{i18n.t('game.directions')}
-            </a>
-            <a class="btn-secondary" href="/games/new?venue={v.id}">
-              <Icon name="ball" size={18} />{i18n.t('venue.organizeHere')}
-            </a>
-          </div>
+          {#if isManager}<a href="/owner/venues/{v.id}" class="btn-secondary">
+              <Icon name="edit" size={18} />{i18n.t('common.edit')}
+            </a>{/if}
         </div>
-      </section>
-
-      <section class="card p-6">
-        <h2 class="h2">{i18n.t('venue.pitches')}</h2>
-        <ul class="mt-4 grid gap-3 sm:grid-cols-2">
-          {#each v.pitches.filter((p) => p.active) as p (p.id)}
-            <li class="rounded-xl border border-line p-4">
-              <p class="font-semibold">{p.name}</p>
-              <p class="mt-1 text-sm text-muted">
-                {p.format} · {i18n.t(`surface.${p.surface}`)}{p.covered
-                  ? ` · ${i18n.t('venue.covered')}`
-                  : ''}{p.lit ? ` · ${i18n.t('venue.lit')}` : ''}
-              </p>
-              <p class="mt-2 text-sm font-semibold">
-                {money(p.pricePerHourCents, i18n.locale)} / {i18n.t('common.hour')}
-              </p>
-            </li>
-          {/each}
-        </ul>
-      </section>
-
-      <section class="grid gap-6 md:grid-cols-2">
-        <div class="card p-6">
-          <h2 class="h2">{i18n.t('venue.hours')}</h2>
-          <ul class="mt-3 divide-y divide-line text-sm">
-            {#each [1, 2, 3, 4, 5, 6, 0] as wd (wd)}
-              {@const h = v.hours.find((x) => x.weekday === wd)}
-              <li class="flex justify-between py-2">
-                <span>{weekdayName(wd, i18n.locale)}</span>
-                <span class={h ? 'font-medium' : 'text-muted'}>
-                  {h ? `${h.opensAt} – ${h.closesAt}` : i18n.t('venue.closed')}
-                </span>
-              </li>
-            {/each}
+        {#if v.description}<p dir="auto" class="mt-4 whitespace-pre-line text-sm leading-relaxed">
+            {v.description}
+          </p>{/if}
+        {#if v.amenities.length}
+          <ul class="mt-4 flex flex-wrap gap-1.5">
+            {#each v.amenities as a (a)}<li class="chip bg-surface text-ink">
+                {i18n.t(`amenity.${a}`)}
+              </li>{/each}
           </ul>
+        {/if}
+        <div class="mt-5 flex flex-wrap gap-2 *:grow sm:*:grow-0">
+          {#if v.phone}<a href="tel:{v.phone}" class="btn-secondary">
+              <Icon name="phone" size={18} />{v.phone}
+            </a>{/if}
+          <a
+            class="btn-secondary"
+            rel="noopener"
+            target="_blank"
+            href="https://www.openstreetmap.org/directions?to={v.lat}%2C{v.lng}"
+          >
+            <Icon name="pin" size={18} />{i18n.t('game.directions')}
+          </a>
+          <a class="btn-secondary" href="/games/new?venue={v.id}">
+            <Icon name="ball" size={18} />{i18n.t('venue.organizeHere')}
+          </a>
         </div>
-        <MapView
-          styleUrl={page.data.mapStyle}
-          markers={[{ lat: v.lat, lng: v.lng, title: v.name }]}
-          zoom={15}
-          class="min-h-64"
-        />
-      </section>
-    </div>
+      </div>
+    </section>
 
-    <aside class="lg:sticky lg:top-20 lg:self-start">
+    <aside class="lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
       <section class="card flex flex-col gap-4 p-5" aria-labelledby="book-title">
         <h2 id="book-title" class="h2">{i18n.t('venue.book')}</h2>
         {#if !pitch}
           <p class="text-sm text-muted">{i18n.t('venue.noPitches')}</p>
         {:else}
           {#if v.pitches.filter((p) => p.active).length > 1}
-            <div class="flex flex-wrap gap-2" role="tablist">
+            <nav class="flex flex-wrap gap-2" aria-label={i18n.t('venue.pitches')}>
               {#each v.pitches.filter((p) => p.active) as p (p.id)}
                 <a
                   href={linkFor({ pitch: p.id })}
                   data-sveltekit-noscroll
                   data-sveltekit-replacestate
-                  class="chip {p.id === data.pitchId
-                    ? 'bg-pitch-700 text-white'
-                    : 'bg-surface text-ink'}"
-                  role="tab"
-                  aria-selected={p.id === data.pitchId}
+                  class="pill"
+                  aria-current={p.id === data.pitchId ? 'true' : undefined}
                 >
                   {p.name} · {p.format}
                 </a>
               {/each}
-            </div>
+            </nav>
           {/if}
           <div class="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
             {#each days as d (d)}
@@ -229,7 +195,7 @@
                     selected = s.startsAt;
                     slots = 1;
                   }}
-                  class="rounded-lg border px-2 py-2 text-sm font-medium transition {selected ===
+                  class="tabular min-h-11 rounded-lg border px-2 py-2 text-sm font-medium transition {selected ===
                   s.startsAt
                     ? 'border-pitch-700 bg-pitch-700 text-white'
                     : s.available
@@ -337,5 +303,49 @@
         {/if}
       </section>
     </aside>
+
+    <div class="flex flex-col gap-6">
+      <section class="card p-6">
+        <h2 class="h2">{i18n.t('venue.pitches')}</h2>
+        <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+          {#each v.pitches.filter((p) => p.active) as p (p.id)}
+            <li class="rounded-xl border border-line p-4">
+              <p class="font-semibold">{p.name}</p>
+              <p class="mt-1 text-sm text-muted">
+                {p.format} · {i18n.t(`surface.${p.surface}`)}{p.covered
+                  ? ` · ${i18n.t('venue.covered')}`
+                  : ''}{p.lit ? ` · ${i18n.t('venue.lit')}` : ''}
+              </p>
+              <p class="mt-2 text-sm font-semibold">
+                {money(p.pricePerHourCents, i18n.locale)} / {i18n.t('common.hour')}
+              </p>
+            </li>
+          {/each}
+        </ul>
+      </section>
+
+      <section class="grid gap-6 md:grid-cols-2">
+        <div class="card p-6">
+          <h2 class="h2">{i18n.t('venue.hours')}</h2>
+          <ul class="mt-3 divide-y divide-line text-sm">
+            {#each [1, 2, 3, 4, 5, 6, 0] as wd (wd)}
+              {@const h = v.hours.find((x) => x.weekday === wd)}
+              <li class="flex justify-between py-2">
+                <span>{weekdayName(wd, i18n.locale)}</span>
+                <span class={h ? 'font-medium' : 'text-muted'}>
+                  {h ? `${h.opensAt} – ${h.closesAt}` : i18n.t('venue.closed')}
+                </span>
+              </li>
+            {/each}
+          </ul>
+        </div>
+        <MapView
+          styleUrl={page.data.mapStyle}
+          markers={[{ lat: v.lat, lng: v.lng, title: v.name }]}
+          zoom={15}
+          class="min-h-64"
+        />
+      </section>
+    </div>
   </div>
 </div>

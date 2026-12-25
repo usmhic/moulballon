@@ -30,45 +30,49 @@
       </a>{/if}
   </div>
 
-  <form method="GET" class="mt-5 flex flex-wrap gap-2" data-sveltekit-keepfocus>
-    <div class="relative min-w-56 flex-1">
-      <Icon
-        name="search"
-        size={18}
-        class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted"
-      />
-      <input
-        class="input ps-10"
-        type="search"
-        name="q"
-        value={q.get('q') ?? ''}
-        placeholder={i18n.t('players.searchPlaceholder')}
-        aria-label={i18n.t('common.search')}
-      />
+  <form method="GET" class="mt-5 flex flex-col gap-2" data-sveltekit-keepfocus>
+    <div class="flex gap-2">
+      <div class="relative min-w-0 flex-1">
+        <Icon
+          name="search"
+          size={18}
+          class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted"
+        />
+        <input
+          class="input ps-10"
+          type="search"
+          name="q"
+          value={q.get('q') ?? ''}
+          placeholder={i18n.t('players.searchPlaceholder')}
+          aria-label={i18n.t('common.search')}
+        />
+      </div>
+      <button class="btn-primary">{i18n.t('common.search')}</button>
     </div>
-    <select
-      name="position"
-      class="input w-auto"
-      aria-label={i18n.t('profile.positions')}
-      onchange={(e) => e.currentTarget.form?.requestSubmit()}
-    >
-      <option value="">{i18n.t('players.anyPosition')}</option>
-      {#each data.positions as p (p)}<option value={p} selected={q.get('position') === p}>
-          {i18n.t(`position.${p}`)}
-        </option>{/each}
-    </select>
-    <select
-      name="skillLevel"
-      class="input w-auto"
-      aria-label={i18n.t('profile.skillLevel')}
-      onchange={(e) => e.currentTarget.form?.requestSubmit()}
-    >
-      <option value="">{i18n.t('games.filter.anyLevel')}</option>
-      {#each data.levels as l (l)}<option value={l} selected={q.get('skillLevel') === l}>
-          {i18n.t(`skill.${l}`)}
-        </option>{/each}
-    </select>
-    <button class="btn-secondary">{i18n.t('common.search')}</button>
+    <div class="grid grid-cols-2 items-start gap-2 sm:flex sm:*:w-auto">
+      <select
+        name="position"
+        class="input"
+        aria-label={i18n.t('profile.positions')}
+        onchange={(e) => e.currentTarget.form?.requestSubmit()}
+      >
+        <option value="">{i18n.t('players.anyPosition')}</option>
+        {#each data.positions as p (p)}<option value={p} selected={q.get('position') === p}>
+            {i18n.t(`position.${p}`)}
+          </option>{/each}
+      </select>
+      <select
+        name="skillLevel"
+        class="input"
+        aria-label={i18n.t('profile.skillLevel')}
+        onchange={(e) => e.currentTarget.form?.requestSubmit()}
+      >
+        <option value="">{i18n.t('games.filter.anyLevel')}</option>
+        {#each data.levels as l (l)}<option value={l} selected={q.get('skillLevel') === l}>
+            {i18n.t(`skill.${l}`)}
+          </option>{/each}
+      </select>
+    </div>
   </form>
 
   <div class="mt-6">

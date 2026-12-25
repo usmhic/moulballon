@@ -19,6 +19,22 @@ test.describe('signed in as a venue owner', () => {
     await expectNoHorizontalScroll(page);
   });
 
+  // Phones have a bar with five entries, so the owner space is linked from "Moi" instead.
+  for (const { screen, width, from } of [
+    { screen: 'phone', width: 360, from: 'main' },
+    { screen: 'tablet', width: 768, from: 'header' },
+  ]) {
+    test(`reaches the owner space from "Moi" on a ${screen}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 1024 });
+      await page.goto('/me');
+      await expectNoRawKeys(page);
+      await expectNoHorizontalScroll(page);
+      await page.locator(`${from} a[href="/owner"]`).click();
+      await expect(page.getByRole('heading', { name: 'Mes complexes', level: 1 })).toBeVisible();
+      await expectNoHorizontalScroll(page);
+    });
+  }
+
   test('uploads a large venue photo and deletes it', async ({ page }, testInfo) => {
     // Both projects would edit the same venue at once.
     test.skip(testInfo.project.name !== 'desktop', 'runs once, on desktop');

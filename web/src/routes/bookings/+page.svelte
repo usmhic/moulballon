@@ -13,18 +13,10 @@
 <div class="page max-w-3xl">
   <h1 class="h1">{i18n.t('bookings.title')}</h1>
   <nav class="mt-4 flex gap-2" aria-label={i18n.t('bookings.title')}>
-    <a
-      href="/bookings"
-      class="chip {data.past ? 'bg-surface text-ink' : 'bg-pitch-700 text-white'}"
-      aria-current={!data.past ? 'page' : undefined}
-    >
+    <a href="/bookings" class="pill" aria-current={!data.past ? 'page' : undefined}>
       {i18n.t('common.upcoming')}
     </a>
-    <a
-      href="/bookings?past=1"
-      class="chip {data.past ? 'bg-pitch-700 text-white' : 'bg-surface text-ink'}"
-      aria-current={data.past ? 'page' : undefined}
-    >
+    <a href="/bookings?past=1" class="pill" aria-current={data.past ? 'page' : undefined}>
       {i18n.t('common.past')}
     </a>
   </nav>

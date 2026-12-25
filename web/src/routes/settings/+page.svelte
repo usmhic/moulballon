@@ -57,7 +57,8 @@
           name="file"
           accept="image/jpeg,image/png,image/webp"
           required
-          class="text-sm"
+          aria-label={i18n.t('settings.photo')}
+          class="max-w-full py-2.5 text-sm"
           onchange={(e) => {
             const f = e.currentTarget.files?.[0];
             preview = f ? URL.createObjectURL(f) : null;
@@ -142,9 +143,7 @@
       <legend class="label">{i18n.t('profile.positions')}</legend>
       <div class="flex flex-wrap gap-2">
         {#each data.meta.positions as p (p)}
-          <label
-            class="chip cursor-pointer has-checked:bg-pitch-700 has-checked:text-white bg-surface text-ink"
-          >
+          <label class="pill">
             <input
               type="checkbox"
               name="positions"

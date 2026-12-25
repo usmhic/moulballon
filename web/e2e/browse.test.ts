@@ -12,6 +12,14 @@ for (const path of pages) {
   });
 }
 
+test('pages fit a tablet held upright', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  for (const path of pages) {
+    await page.goto(path);
+    await expectNoHorizontalScroll(page);
+  }
+});
+
 test('a visitor can open a game and a venue from the lists', async ({ page }) => {
   await page.goto('/games');
   await page.locator('main a[href^="/games/"]:not([href="/games/new"])').first().click();

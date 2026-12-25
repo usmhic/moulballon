@@ -7,6 +7,7 @@ export const ar: Messages = {
   'app.name': 'مول البالون',
   'app.tagline': 'اعثر على مباريات كرة القدم، احجز الملاعب والعب مع فريقك.',
   'nav.main': 'التنقل الرئيسي',
+  'nav.footer': 'أسفل الصفحة',
   'nav.home': 'الرئيسية',
   'nav.games': 'المباريات',
   'nav.venues': 'الملاعب',
@@ -82,6 +83,7 @@ export const ar: Messages = {
   'home.findGame': 'ابحث عن مباراة',
   'home.upcoming': 'المباريات القادمة',
   'home.venues': 'ملاعب بالقرب منك',
+  'home.features': 'ما يمكنك فعله',
   'home.feature.games.title': 'العب مع أشخاص جدد',
   'home.feature.games.text':
     'تصفّح المباريات المفتوحة حسب اليوم والصيغة والمستوى، وانضم بلمسة واحدة.',
@@ -138,6 +140,7 @@ export const ar: Messages = {
   // Current user
   'me.title': 'مساحتي',
   'me.hello': 'مرحبًا {name}',
+  'me.shortcuts': 'اختصارات',
   'me.publicProfile': 'الملف العام',
   'me.completeProfile': 'أكمل ملفك ليعرف المنظمون طريقة لعبك.',
   'me.pendingConnections': {

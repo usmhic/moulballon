@@ -5,6 +5,7 @@ export const en: Messages = {
   'app.name': 'Moul Ballon',
   'app.tagline': 'Find pickup football games, book pitches, and play with your crew.',
   'nav.main': 'Main navigation',
+  'nav.footer': 'Footer',
   'nav.home': 'Home',
   'nav.games': 'Games',
   'nav.venues': 'Pitches',
@@ -73,6 +74,7 @@ export const en: Messages = {
   'home.findGame': 'Find a game',
   'home.upcoming': 'Upcoming games',
   'home.venues': 'Pitches near you',
+  'home.features': 'What you can do',
   'home.feature.games.title': 'Play with new people',
   'home.feature.games.text': 'Browse open games by day, format and level, and join in one tap.',
   'home.feature.book.title': 'Book in seconds',
@@ -131,6 +133,7 @@ export const en: Messages = {
   // Current user
   'me.title': 'My space',
   'me.hello': 'Hi {name}',
+  'me.shortcuts': 'Shortcuts',
   'me.publicProfile': 'Public profile',
   'me.completeProfile': 'Complete your profile so organisers know how you play.',
   'me.pendingConnections': {

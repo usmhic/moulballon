@@ -24,7 +24,7 @@
       <h1 class="h1">{i18n.t('owner.title')}</h1>
       <p class="mt-1 text-muted">{i18n.t('owner.subtitle')}</p>
     </div>
-    <div class="flex gap-2">
+    <div class="flex w-full flex-wrap gap-2 *:grow sm:w-auto sm:*:grow-0">
       <a href="/owner/bookings" class="btn-secondary">
         <Icon name="calendar" size={18} />{i18n.t('owner.bookings')}
       </a>
@@ -37,30 +37,34 @@
   <dl class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
     <div class="card p-4">
       <dt class="text-sm text-muted">{i18n.t('owner.stat.upcoming')}</dt>
-      <dd class="font-display tabular mt-1 text-2xl font-extrabold">{s.upcomingBookings}</dd>
+      <dd class="font-display tabular mt-1 text-xl font-extrabold sm:text-2xl">
+        {s.upcomingBookings}
+      </dd>
     </div>
     <div class="card p-4">
       <dt class="text-sm text-muted">{i18n.t('owner.stat.month')}</dt>
-      <dd class="font-display tabular mt-1 text-2xl font-extrabold">{s.bookingsThisMonth}</dd>
+      <dd class="font-display tabular mt-1 text-xl font-extrabold sm:text-2xl">
+        {s.bookingsThisMonth}
+      </dd>
     </div>
     <div class="card p-4">
       <dt class="text-sm text-muted">{i18n.t('owner.stat.revenue')}</dt>
-      <dd class="font-display tabular mt-1 text-2xl font-extrabold">
+      <dd class="font-display tabular mt-1 text-xl font-extrabold sm:text-2xl">
         {money(s.revenueThisMonthCents, i18n.locale)}
       </dd>
     </div>
     <div class="card p-4">
       <dt class="text-sm text-muted">{i18n.t('owner.stat.pitches')}</dt>
-      <dd class="font-display tabular mt-1 text-2xl font-extrabold">
+      <dd class="font-display tabular mt-1 text-xl font-extrabold sm:text-2xl">
         {s.pitches}
-        <span class="text-sm font-medium text-muted">
-          / {i18n.t('owner.stat.venues', { n: s.venues })}
+        <span class="block text-sm font-medium text-muted">
+          {i18n.t('owner.stat.venues', { n: s.venues })}
         </span>
       </dd>
     </div>
   </dl>
 
-  <div class="mt-8 grid gap-8 lg:grid-cols-2">
+  <div class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2">
     <section>
       <h2 class="h2">{i18n.t('owner.venues')}</h2>
       <div class="mt-3">

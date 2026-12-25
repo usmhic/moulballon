@@ -112,9 +112,7 @@
   <legend class="label">{i18n.t('owner.venue.amenities')}</legend>
   <div class="flex flex-wrap gap-2">
     {#each amenities as a (a)}
-      <label
-        class="chip cursor-pointer bg-surface text-ink has-checked:bg-pitch-700 has-checked:text-white"
-      >
+      <label class="pill">
         <input
           type="checkbox"
           class="sr-only"

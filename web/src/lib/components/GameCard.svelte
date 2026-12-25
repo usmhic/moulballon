@@ -5,7 +5,7 @@
   import Icon from './Icon.svelte';
   import SpotsBar from './SpotsBar.svelte';
 
-  let { game }: { game: Game } = $props();
+  let { game, level = 3 }: { game: Game; level?: 2 | 3 } = $props();
   const i18n = useI18n();
 </script>
 
@@ -18,7 +18,9 @@
       <p class="text-xs font-semibold tracking-wide text-pitch-700 uppercase">
         {dateTime(game.startsAt, i18n.locale)}
       </p>
-      <h3 class="mt-0.5 truncate font-semibold">{game.title}</h3>
+      <svelte:element this={`h${level}`} class="mt-0.5 truncate font-semibold">
+        {game.title}
+      </svelte:element>
     </div>
     {#if game.myStatus}
       <span class="chip shrink-0">{i18n.t(`participant.${game.myStatus}`)}</span>
