@@ -81,11 +81,19 @@ First public release.
   old defaults needs `POSTGRES_PASSWORD` or `DATABASE_URL` set to the old
   password, or a fresh start with `docker compose down -v`.
 
+- Every page was reviewed on phones, tablets and wide screens, in French and
+  Arabic. Filters are tidier, the panel to join a game or book a pitch comes
+  right after the details on phones, "Moi" gathers shortcuts to players,
+  connections and the owner and admin spaces, and games and venues without a
+  photo show a drawn pitch. Buttons and fields are easier to tap.
 - The browser-test CI job stops after 30 minutes instead of hanging on a
   stuck download.
 
 ### Fixed
 
+- Values that a database column cannot hold (a number too large, a NUL
+  character) return a 400 error instead of a server error, and the OpenAPI
+  contract describes the error every endpoint can return.
 - Photo uploads larger than 512 kB failed in the web app's production build.
 - After a form action, such as uploading a photo, owner and group pages went
   back to their first tab and lost the filters.

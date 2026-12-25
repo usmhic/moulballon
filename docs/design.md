@@ -162,6 +162,10 @@ The shared classes in `app.css`, from most to least used:
 | `.chip`          | Small label for format, level, price or status               |
 | `.input`         | Text fields and selects, with a green focus ring             |
 | `.label`         | The label above a field                                      |
+| `.pill`          | A choice to press: filters and tabs, green when selected     |
+| `.filters`       | Selects above a list: two by two on phones, else in one line |
+| `.check`         | A checkbox with its label, sized like an input               |
+| `.more`          | A link that stands alone, such as "See all"                  |
 | `.h1`, `.h2`     | Page and section titles                                      |
 | `.link`          | An inline link                                               |
 | `.page`          | The page container: 72 rem wide, leaves room for the tab bar |
@@ -169,7 +173,7 @@ The shared classes in `app.css`, from most to least used:
 The Svelte components in `web/src/lib/components/` build on them: `GameCard`,
 `VenueCard`, `PlayerCard`, `BookingRow`, `SpotsBar`, `Avatar`, `EmptyState`,
 `BallMark` (the
-logo's ball), `Icon` (one inline SVG set) and `MapView` (MapLibre GL).
+logo's ball), `PitchArt` (drawn in place of a missing photo), `Icon` (one inline SVG set) and `MapView` (MapLibre GL).
 
 ## Layout and accessibility
 
