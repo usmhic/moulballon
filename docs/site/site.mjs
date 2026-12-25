@@ -1,7 +1,7 @@
 // What is particular to this project. Texts are in content/, colours in theme.css.
 export default {
   repo: 'usmhic/moulballon',
-  license: 'MIT',
+  license: 'AGPL-3.0-or-later',
   defaultLang: 'fr',
   themeColor: '#095c39',
   logo: {

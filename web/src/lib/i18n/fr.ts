@@ -109,7 +109,7 @@ export const fr = {
     'Moul Ballon est gratuit et open source. Les idées, signalements de bugs et contributions sont les bienvenus.',
   'about.source': 'Code source',
   'about.owners': 'Pour les gérants de terrains',
-  'about.license': 'Publié sous licence MIT.',
+  'about.license': 'Publié sous licence AGPL-3.0.',
 
   // Authentication
   'auth.login': 'Connexion',

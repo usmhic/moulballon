@@ -64,5 +64,6 @@ booking through every layer and walks you through a first change.
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the
-[MIT License](LICENSE).
+Before your first pull request is merged, you accept the short [contributor agreement](CLA.md) by
+ticking its box. You keep your copyright; the agreement lets the project be offered under the
+[AGPL and a commercial licence](LICENSING.md).

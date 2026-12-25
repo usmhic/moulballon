@@ -22,7 +22,7 @@ FROM alpine:3.25
 LABEL org.opencontainers.image.title="moulballon-api" \
       org.opencontainers.image.description="Moul Ballon API, background worker and CLI" \
       org.opencontainers.image.source="https://github.com/usmhic/moulballon" \
-      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
 RUN addgroup -S moulballon && adduser -S -G moulballon -H moulballon \
     && mkdir -p /data/media && chown -R moulballon:moulballon /data
 COPY --from=build /out/moulballon /usr/local/bin/moulballon

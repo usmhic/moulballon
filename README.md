@@ -19,7 +19,7 @@ Its [technical pages](https://usmhic.github.io/moulballon/tech/), in English, co
 guide, and [how to start with an AI coding assistant](https://usmhic.github.io/moulballon/ai/).
 
 [![CI](https://github.com/usmhic/moulballon/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/usmhic/moulballon/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
 
 <p>
   <img src="docs/images/home.png" alt="Home page with the hero, upcoming games and venues" width="64%">
@@ -186,7 +186,11 @@ Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first and
 follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems
 privately as described in [SECURITY.md](SECURITY.md).
 
-Moul Ballon is released under the [MIT License](LICENSE). The typefaces are
+Moul Ballon is free software under the [GNU Affero General Public License v3.0 or later](LICENSE), for
+businesses too. To keep your changes private or build it into a closed product, you need a
+[commercial licence](LICENSING.md).
+
+The typefaces are
 [Archivo](https://github.com/Omnibus-Type/Archivo) and
 [Cairo](https://github.com/Gue3bara/Cairo), both under the SIL Open Font
 License and served from the app itself through

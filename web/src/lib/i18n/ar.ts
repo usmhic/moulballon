@@ -104,7 +104,7 @@ export const ar: Messages = {
   'about.p3': 'مول البالون مجاني ومفتوح المصدر. نرحّب بالأفكار والإبلاغ عن الأخطاء والمساهمات.',
   'about.source': 'الشيفرة المصدرية',
   'about.owners': 'لأصحاب الملاعب',
-  'about.license': 'منشور بموجب رخصة MIT.',
+  'about.license': 'منشور بموجب رخصة AGPL-3.0.',
 
   // Authentication
   'auth.login': 'تسجيل الدخول',

@@ -100,7 +100,7 @@ export const es: Messages = {
     'Moul Ballon es gratuito y de código abierto. Las ideas, los avisos de errores y las contribuciones son bienvenidos.',
   'about.source': 'Código fuente',
   'about.owners': 'Para propietarios',
-  'about.license': 'Publicado bajo la licencia MIT.',
+  'about.license': 'Publicado bajo la licencia AGPL-3.0.',
 
   // Authentication
   'auth.login': 'Iniciar sesión',

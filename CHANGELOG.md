@@ -63,6 +63,9 @@ First public release.
 
 ### Changed
 
+- Moul Ballon is now licensed under the AGPL-3.0-or-later instead of MIT, with a paid commercial licence for
+  those who need to keep their changes private. Copies already obtained under MIT stay under MIT. See
+  [LICENSING.md](LICENSING.md). Contributors accept a short [agreement](CLA.md).
 - The `.env.example` files hold only the settings you are likely to change; the
   full list is in `docs/configuration.md`. Existing `.env` files keep working.
 - `docker-compose.yml` passes the photo storage, CMI gateway, CORS and proxy

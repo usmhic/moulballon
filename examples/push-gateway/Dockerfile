@@ -16,7 +16,7 @@ FROM alpine:3.25
 LABEL org.opencontainers.image.title="moulballon-push-gateway" \
       org.opencontainers.image.description="Example push gateway for Moul Ballon" \
       org.opencontainers.image.source="https://github.com/usmhic/moulballon" \
-      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
 RUN addgroup -S gateway && adduser -S -G gateway -H gateway
 COPY --from=build /out/push-gateway /usr/local/bin/push-gateway
 USER gateway

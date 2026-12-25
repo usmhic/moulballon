@@ -28,7 +28,7 @@ FROM node:24-alpine
 LABEL org.opencontainers.image.title="moulballon-web" \
       org.opencontainers.image.description="Moul Ballon web app (SvelteKit, Node.js)" \
       org.opencontainers.image.source="https://github.com/usmhic/moulballon" \
-      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
 WORKDIR /app
 # Photos can be up to 5 MB (checked by the app with a clear message), so allow
 # request bodies a little larger than adapter-node's 512 kB default.
