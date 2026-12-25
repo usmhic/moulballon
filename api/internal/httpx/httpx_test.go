@@ -3,6 +3,7 @@ package httpx
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -142,5 +143,21 @@ func TestRateLimiterAndClientIP(t *testing.T) {
 	r.Header.Set("X-Forwarded-For", "196.200.1.2, 10.0.0.1")
 	if ClientIP(r, false) != "10.0.0.1" || ClientIP(r, true) != "196.200.1.2" {
 		t.Fatal("ClientIP")
+	}
+}
+
+type sqlError string
+
+func (e sqlError) Error() string    { return "ERROR (SQLSTATE " + string(e) + ")" }
+func (e sqlError) SQLState() string { return string(e) }
+
+// A value the database cannot hold is the client's mistake, not a failure of the API.
+func TestWriteErrorUnstorableValue(t *testing.T) {
+	for state, want := range map[string]int{"22021": 400, "22003": 400, "42P01": 500} {
+		w := httptest.NewRecorder()
+		WriteError(discard, w, httptest.NewRequest("GET", "/", nil), fmt.Errorf("store: %w", sqlError(state)))
+		if w.Code != want {
+			t.Errorf("SQLSTATE %s: got %d, want %d", state, w.Code, want)
+		}
 	}
 }

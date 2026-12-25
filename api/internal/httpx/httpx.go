@@ -85,6 +85,8 @@ func WriteError(log *slog.Logger, w http.ResponseWriter, r *http.Request, err er
 		var mbe *http.MaxBytesError
 		if errors.As(err, &mbe) {
 			he = &Error{Status: 413, Code: "payload_too_large", Message: "request body is too large"}
+		} else if unstorable(err) {
+			he = BadRequest("a value is out of range or not valid text")
 		} else {
 			log.ErrorContext(r.Context(), "internal error", "err", err, "method", r.Method, "path", r.URL.Path,
 				"request_id", RequestID(r.Context()))
@@ -92,6 +94,16 @@ func WriteError(log *slog.Logger, w http.ResponseWriter, r *http.Request, err er
 		}
 	}
 	JSON(w, he.Status, map[string]any{"error": he})
+}
+
+// unstorable tells whether the database refused a value it cannot hold: text with a NUL or
+// bytes that are not UTF-8 (22021), or a number out of range (22003). The client sent it.
+func unstorable(err error) bool {
+	var se interface{ SQLState() string }
+	if !errors.As(err, &se) {
+		return false
+	}
+	return se.SQLState() == "22021" || se.SQLState() == "22003"
 }
 
 // JSON writes v as a JSON response.

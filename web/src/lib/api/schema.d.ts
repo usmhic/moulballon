@@ -2019,6 +2019,7 @@ export interface operations {
             409: components["responses"]["Error"];
             422: components["responses"]["Error"];
             429: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     login: {
@@ -2040,6 +2041,7 @@ export interface operations {
             200: components["responses"]["Session"];
             401: components["responses"]["Error"];
             429: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     refresh: {
@@ -2053,6 +2055,7 @@ export interface operations {
         responses: {
             200: components["responses"]["Session"];
             401: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     logout: {
@@ -2071,6 +2074,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            default: components["responses"]["Error"];
         };
     };
     forgotPassword: {
@@ -2095,6 +2099,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            default: components["responses"]["Error"];
         };
     };
     resetPassword: {
@@ -2121,6 +2126,7 @@ export interface operations {
                 content?: never;
             };
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     getMe: {
@@ -2134,6 +2140,7 @@ export interface operations {
         responses: {
             200: components["responses"]["User"];
             401: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     deleteMe: {
@@ -2154,6 +2161,7 @@ export interface operations {
             };
             403: components["responses"]["Error"];
             409: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     updateMe: {
@@ -2171,6 +2179,7 @@ export interface operations {
         responses: {
             200: components["responses"]["User"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     changePassword: {
@@ -2198,6 +2207,7 @@ export interface operations {
             };
             403: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     uploadAvatar: {
@@ -2211,6 +2221,7 @@ export interface operations {
         responses: {
             200: components["responses"]["User"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     myGames: {
@@ -2235,6 +2246,7 @@ export interface operations {
                     "application/json": components["schemas"]["GamePage"];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     myBookings: {
@@ -2259,6 +2271,7 @@ export interface operations {
                     "application/json": components["schemas"]["BookingPage"];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     myGroups: {
@@ -2279,6 +2292,7 @@ export interface operations {
                     "application/json": components["schemas"]["Group"][];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     myInvitations: {
@@ -2299,6 +2313,7 @@ export interface operations {
                     "application/json": components["schemas"]["GroupInvitation"][];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     registerDevice: {
@@ -2317,6 +2332,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            default: components["responses"]["Error"];
         };
     };
     unregisterDevice: {
@@ -2335,6 +2351,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            default: components["responses"]["Error"];
         };
     };
     meta: {
@@ -2355,6 +2372,7 @@ export interface operations {
                     "application/json": components["schemas"]["Meta"];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     listCities: {
@@ -2378,6 +2396,7 @@ export interface operations {
                     "application/json": components["schemas"]["City"][];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     searchPlayers: {
@@ -2405,6 +2424,7 @@ export interface operations {
                     "application/json": components["schemas"]["PlayerPage"];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     getPlayer: {
@@ -2428,6 +2448,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     endorse: {
@@ -2451,6 +2472,7 @@ export interface operations {
             };
             404: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     unendorse: {
@@ -2472,6 +2494,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            default: components["responses"]["Error"];
         };
     };
     listConnections: {
@@ -2492,6 +2515,7 @@ export interface operations {
                     "application/json": components["schemas"]["Connection"][];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     requestConnection: {
@@ -2514,6 +2538,7 @@ export interface operations {
             201: components["responses"]["ConnectionState"];
             404: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     acceptConnection: {
@@ -2535,6 +2560,7 @@ export interface operations {
                 content?: never;
             };
             404: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     deleteConnection: {
@@ -2556,6 +2582,7 @@ export interface operations {
                 content?: never;
             };
             404: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     searchVenues: {
@@ -2586,6 +2613,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     createVenue: {
@@ -2600,6 +2628,7 @@ export interface operations {
             201: components["responses"]["Venue"];
             403: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     getVenue: {
@@ -2623,6 +2652,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     updateVenue: {
@@ -2639,6 +2669,7 @@ export interface operations {
             200: components["responses"]["Venue"];
             403: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     setHours: {
@@ -2668,6 +2699,7 @@ export interface operations {
                 };
             };
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     uploadPhoto: {
@@ -2691,6 +2723,7 @@ export interface operations {
                 };
             };
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     deletePhoto: {
@@ -2712,6 +2745,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            default: components["responses"]["Error"];
         };
     };
     createPitch: {
@@ -2727,6 +2761,7 @@ export interface operations {
         responses: {
             201: components["responses"]["Pitch"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     deletePitch: {
@@ -2748,6 +2783,7 @@ export interface operations {
                 content?: never;
             };
             409: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     updatePitch: {
@@ -2763,6 +2799,7 @@ export interface operations {
         responses: {
             200: components["responses"]["Pitch"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     availability: {
@@ -2790,6 +2827,7 @@ export interface operations {
             };
             404: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     listClosures: {
@@ -2812,6 +2850,7 @@ export interface operations {
                     "application/json": components["schemas"]["Closure"][];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     createClosure: {
@@ -2846,6 +2885,7 @@ export interface operations {
             };
             409: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     deleteClosure: {
@@ -2867,6 +2907,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            default: components["responses"]["Error"];
         };
     };
     createBooking: {
@@ -2894,6 +2935,7 @@ export interface operations {
             201: components["responses"]["Booking"];
             409: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     getBooking: {
@@ -2909,6 +2951,7 @@ export interface operations {
         responses: {
             200: components["responses"]["Booking"];
             404: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     cancelBooking: {
@@ -2930,6 +2973,7 @@ export interface operations {
         responses: {
             200: components["responses"]["Booking"];
             409: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     checkoutBooking: {
@@ -2954,6 +2998,7 @@ export interface operations {
             };
             409: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     checkoutPage: {
@@ -2987,6 +3032,7 @@ export interface operations {
                 content?: never;
             };
             403: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     cmiCallback: {
@@ -3013,6 +3059,7 @@ export interface operations {
                     "text/plain": string;
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     sandboxComplete: {
@@ -3038,6 +3085,7 @@ export interface operations {
                 content?: never;
             };
             400: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     ownerSummary: {
@@ -3058,6 +3106,7 @@ export interface operations {
                     "application/json": components["schemas"]["OwnerSummary"];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     ownerVenues: {
@@ -3078,6 +3127,7 @@ export interface operations {
                     "application/json": components["schemas"]["Venue"][];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     ownerBookings: {
@@ -3105,6 +3155,7 @@ export interface operations {
                     "application/json": components["schemas"]["BookingPage"];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     ownerSetBookingStatus: {
@@ -3127,6 +3178,7 @@ export interface operations {
         responses: {
             200: components["responses"]["Booking"];
             409: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     searchGames: {
@@ -3159,6 +3211,7 @@ export interface operations {
                     "application/json": components["schemas"]["GamePage"];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     createGame: {
@@ -3172,6 +3225,7 @@ export interface operations {
         responses: {
             201: components["responses"]["GameDetail"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     getGame: {
@@ -3187,6 +3241,7 @@ export interface operations {
         responses: {
             200: components["responses"]["GameDetail"];
             404: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     updateGame: {
@@ -3203,6 +3258,7 @@ export interface operations {
             200: components["responses"]["GameDetail"];
             403: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     cancelGame: {
@@ -3225,6 +3281,7 @@ export interface operations {
             };
             403: components["responses"]["Error"];
             409: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     joinGame: {
@@ -3241,6 +3298,7 @@ export interface operations {
             200: components["responses"]["GameDetail"];
             403: components["responses"]["Error"];
             409: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     leaveGame: {
@@ -3262,6 +3320,7 @@ export interface operations {
                 content?: never;
             };
             409: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     inviteToGame: {
@@ -3293,6 +3352,7 @@ export interface operations {
                 };
             };
             403: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     createGroup: {
@@ -3306,6 +3366,7 @@ export interface operations {
         responses: {
             201: components["responses"]["Group"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     getGroup: {
@@ -3321,6 +3382,7 @@ export interface operations {
         responses: {
             200: components["responses"]["Group"];
             404: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     deleteGroup: {
@@ -3342,6 +3404,7 @@ export interface operations {
                 content?: never;
             };
             403: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     updateGroup: {
@@ -3357,6 +3420,7 @@ export interface operations {
         responses: {
             200: components["responses"]["Group"];
             403: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     rotateInviteCode: {
@@ -3371,6 +3435,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: components["responses"]["Group"];
+            default: components["responses"]["Error"];
         };
     };
     groupMembers: {
@@ -3393,6 +3458,7 @@ export interface operations {
                     "application/json": components["schemas"]["GroupMember"][];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     removeMember: {
@@ -3416,6 +3482,7 @@ export interface operations {
             };
             403: components["responses"]["Error"];
             409: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     setMemberRole: {
@@ -3445,6 +3512,7 @@ export interface operations {
                 content?: never;
             };
             403: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     groupInvitations: {
@@ -3467,6 +3535,7 @@ export interface operations {
                     "application/json": components["schemas"]["GroupInvitation"][];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     inviteToGroup: {
@@ -3497,6 +3566,7 @@ export interface operations {
                 };
             };
             409: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     groupGames: {
@@ -3519,6 +3589,7 @@ export interface operations {
                     "application/json": components["schemas"]["Game"][];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     groupSchedules: {
@@ -3541,6 +3612,7 @@ export interface operations {
                     "application/json": components["schemas"]["Schedule"][];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     createSchedule: {
@@ -3568,6 +3640,7 @@ export interface operations {
                 };
             };
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     deleteSchedule: {
@@ -3589,6 +3662,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            default: components["responses"]["Error"];
         };
     };
     previewInvite: {
@@ -3604,6 +3678,7 @@ export interface operations {
         responses: {
             200: components["responses"]["Group"];
             404: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     joinByInvite: {
@@ -3619,6 +3694,7 @@ export interface operations {
         responses: {
             200: components["responses"]["Group"];
             409: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     acceptInvitation: {
@@ -3634,6 +3710,7 @@ export interface operations {
         responses: {
             200: components["responses"]["GroupInvitation"];
             404: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     declineInvitation: {
@@ -3649,6 +3726,7 @@ export interface operations {
         responses: {
             200: components["responses"]["GroupInvitation"];
             404: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     listNotifications: {
@@ -3673,6 +3751,7 @@ export interface operations {
                     "application/json": components["schemas"]["NotificationPage"];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     unreadCount: {
@@ -3695,6 +3774,7 @@ export interface operations {
                     };
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     markRead: {
@@ -3719,6 +3799,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            default: components["responses"]["Error"];
         };
     };
     adminStats: {
@@ -3740,6 +3821,7 @@ export interface operations {
                 };
             };
             403: components["responses"]["Error"];
+            default: components["responses"]["Error"];
         };
     };
     adminVenues: {
@@ -3764,6 +3846,7 @@ export interface operations {
                     "application/json": components["schemas"]["VenuePage"];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
     adminSetVenueStatus: {
@@ -3784,6 +3867,7 @@ export interface operations {
         };
         responses: {
             200: components["responses"]["Venue"];
+            default: components["responses"]["Error"];
         };
     };
     adminSetCity: {
@@ -3812,6 +3896,7 @@ export interface operations {
                     "application/json": components["schemas"]["City"];
                 };
             };
+            default: components["responses"]["Error"];
         };
     };
 }

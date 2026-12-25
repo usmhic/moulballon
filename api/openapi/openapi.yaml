@@ -62,6 +62,7 @@ paths:
         '409': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
         '429': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/auth/login:
     post:
       tags: [auth]
@@ -82,6 +83,7 @@ paths:
         '200': { $ref: '#/components/responses/Session' }
         '401': { $ref: '#/components/responses/Error' }
         '429': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/auth/refresh:
     post:
       tags: [auth]
@@ -92,6 +94,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/Session' }
         '401': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/auth/logout:
     post:
       tags: [auth]
@@ -101,6 +104,7 @@ paths:
       requestBody: { $ref: '#/components/requestBodies/RefreshToken' }
       responses:
         '204': { description: Session revoked }
+        default: { $ref: '#/components/responses/Error' }
   /v1/auth/password/forgot:
     post:
       tags: [auth]
@@ -119,6 +123,7 @@ paths:
                 email: { type: string }
       responses:
         '204': { description: A reset link was e-mailed if the account exists }
+        default: { $ref: '#/components/responses/Error' }
   /v1/auth/password/reset:
     post:
       tags: [auth]
@@ -138,6 +143,7 @@ paths:
       responses:
         '204': { description: Password changed; every session is signed out }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
 
   /v1/me:
     get:
@@ -147,6 +153,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/User' }
         '401': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
     patch:
       tags: [me]
       operationId: updateMe
@@ -159,6 +166,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/User' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
     delete:
       tags: [me]
       operationId: deleteMe
@@ -169,6 +177,7 @@ paths:
         '204': { description: Account deleted }
         '403': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/me/password:
     post:
       tags: [me]
@@ -188,6 +197,7 @@ paths:
         '204': { description: Password changed }
         '403': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/me/avatar:
     post:
       tags: [me]
@@ -197,6 +207,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/User' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/me/games:
     get:
       tags: [me]
@@ -212,6 +223,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GamePage' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/me/bookings:
     get:
       tags: [me]
@@ -227,6 +239,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BookingPage' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/me/groups:
     get:
       tags: [me]
@@ -238,6 +251,7 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/Group' } }
+        default: { $ref: '#/components/responses/Error' }
   /v1/me/invitations:
     get:
       tags: [me]
@@ -249,6 +263,7 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/GroupInvitation' } }
+        default: { $ref: '#/components/responses/Error' }
   /v1/me/devices:
     post:
       tags: [me]
@@ -257,6 +272,7 @@ paths:
       requestBody: { $ref: '#/components/requestBodies/Device' }
       responses:
         '204': { description: Device registered for push notifications }
+        default: { $ref: '#/components/responses/Error' }
     delete:
       tags: [me]
       operationId: unregisterDevice
@@ -264,6 +280,7 @@ paths:
       requestBody: { $ref: '#/components/requestBodies/Device' }
       responses:
         '204': { description: Device removed }
+        default: { $ref: '#/components/responses/Error' }
 
   /v1/meta:
     get:
@@ -277,6 +294,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Meta' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/cities:
     get:
       tags: [reference]
@@ -294,6 +312,7 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/City' } }
+        default: { $ref: '#/components/responses/Error' }
 
   /v1/players:
     get:
@@ -314,6 +333,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PlayerPage' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/players/{id}:
     get:
       tags: [players]
@@ -328,6 +348,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PlayerProfile' }
         '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/players/{id}/endorsements/{skill}:
     parameters:
       - $ref: '#/components/parameters/id'
@@ -343,12 +364,14 @@ paths:
         '204': { description: Endorsed (idempotent) }
         '404': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
     delete:
       tags: [players]
       operationId: unendorse
       summary: Unendorse
       responses:
         '204': { description: Endorsement removed }
+        default: { $ref: '#/components/responses/Error' }
   /v1/connections:
     get:
       tags: [players]
@@ -360,6 +383,7 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/Connection' } }
+        default: { $ref: '#/components/responses/Error' }
     post:
       tags: [players]
       operationId: requestConnection
@@ -379,6 +403,7 @@ paths:
         '201': { $ref: '#/components/responses/ConnectionState' }
         '404': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/connections/{id}/accept:
     post:
       tags: [players]
@@ -388,6 +413,7 @@ paths:
       responses:
         '204': { description: Connected }
         '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/connections/{id}:
     delete:
       tags: [players]
@@ -398,6 +424,7 @@ paths:
       responses:
         '204': { description: Removed }
         '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
 
   /v1/venues:
     get:
@@ -421,6 +448,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/VenuePage' }
         '400': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
     post:
       tags: [venues]
       operationId: createVenue
@@ -431,6 +459,7 @@ paths:
         '201': { $ref: '#/components/responses/Venue' }
         '403': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/venues/{id}:
     parameters: [{ $ref: '#/components/parameters/id' }]
     get:
@@ -445,6 +474,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/VenueDetail' }
         '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
     patch:
       tags: [venues]
       operationId: updateVenue
@@ -455,6 +485,7 @@ paths:
         '200': { $ref: '#/components/responses/Venue' }
         '403': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/venues/{id}/hours:
     put:
       tags: [venues]
@@ -477,6 +508,7 @@ paths:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/OpeningHours' } }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/venues/{id}/photos:
     post:
       tags: [venues]
@@ -491,6 +523,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Photo' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/venues/{id}/photos/{photoId}:
     delete:
       tags: [venues]
@@ -501,6 +534,7 @@ paths:
         - { name: photoId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '204': { description: Photo deleted }
+        default: { $ref: '#/components/responses/Error' }
   /v1/venues/{id}/pitches:
     post:
       tags: [venues]
@@ -511,6 +545,7 @@ paths:
       responses:
         '201': { $ref: '#/components/responses/Pitch' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/pitches/{id}:
     parameters: [{ $ref: '#/components/parameters/id' }]
     patch:
@@ -521,6 +556,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/Pitch' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
     delete:
       tags: [venues]
       operationId: deletePitch
@@ -529,6 +565,7 @@ paths:
       responses:
         '204': { description: Deleted }
         '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/pitches/{id}/availability:
     get:
       tags: [venues]
@@ -549,6 +586,7 @@ paths:
               schema: { $ref: '#/components/schemas/Availability' }
         '404': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/pitches/{id}/closures:
     parameters: [{ $ref: '#/components/parameters/id' }]
     get:
@@ -561,6 +599,7 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/Closure' } }
+        default: { $ref: '#/components/responses/Error' }
     post:
       tags: [venues]
       operationId: createClosure
@@ -584,6 +623,7 @@ paths:
               schema: { $ref: '#/components/schemas/Closure' }
         '409': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/pitches/{id}/closures/{closureId}:
     delete:
       tags: [venues]
@@ -594,6 +634,7 @@ paths:
         - { name: closureId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '204': { description: Closure removed }
+        default: { $ref: '#/components/responses/Error' }
 
   /v1/bookings:
     post:
@@ -620,6 +661,7 @@ paths:
         '201': { $ref: '#/components/responses/Booking' }
         '409': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/bookings/{id}:
     get:
       tags: [bookings]
@@ -629,6 +671,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/Booking' }
         '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/bookings/{id}/cancel:
     post:
       tags: [bookings]
@@ -646,6 +689,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/Booking' }
         '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/bookings/{id}/checkout:
     post:
       tags: [bookings]
@@ -661,6 +705,7 @@ paths:
               schema: { $ref: '#/components/schemas/Checkout' }
         '409': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/payments/checkout/{id}:
     get:
       tags: [bookings]
@@ -676,6 +721,7 @@ paths:
         '200': { description: Checkout page, content: { text/html: { schema: { type: string } } } }
         '303': { description: Already settled; redirects to the web app }
         '403': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/payments/cmi/callback:
     post:
       tags: [bookings]
@@ -689,6 +735,7 @@ paths:
             schema: { type: object, additionalProperties: { type: string } }
       responses:
         '200': { description: '`ACTION=POSTAUTH` or `FAILURE`', content: { text/plain: { schema: { type: string } } } }
+        default: { $ref: '#/components/responses/Error' }
   /v1/payments/sandbox/complete:
     post:
       tags: [bookings]
@@ -703,6 +750,7 @@ paths:
       responses:
         '303': { description: Redirects to the booking page of the web app }
         '400': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
 
   /v1/owner/summary:
     get:
@@ -715,6 +763,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/OwnerSummary' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/owner/venues:
     get:
       tags: [owner]
@@ -726,6 +775,7 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/Venue' } }
+        default: { $ref: '#/components/responses/Error' }
   /v1/owner/bookings:
     get:
       tags: [owner]
@@ -744,6 +794,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BookingPage' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/owner/bookings/{id}/status:
     post:
       tags: [owner]
@@ -762,6 +813,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/Booking' }
         '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
 
   /v1/games:
     get:
@@ -787,6 +839,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GamePage' }
+        default: { $ref: '#/components/responses/Error' }
     post:
       tags: [games]
       operationId: createGame
@@ -798,6 +851,7 @@ paths:
       responses:
         '201': { $ref: '#/components/responses/GameDetail' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/games/{id}:
     parameters: [{ $ref: '#/components/parameters/id' }]
     get:
@@ -808,6 +862,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/GameDetail' }
         '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
     patch:
       tags: [games]
       operationId: updateGame
@@ -817,6 +872,7 @@ paths:
         '200': { $ref: '#/components/responses/GameDetail' }
         '403': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/games/{id}/cancel:
     post:
       tags: [games]
@@ -827,6 +883,7 @@ paths:
         '204': { description: Cancelled; participants are notified }
         '403': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/games/{id}/join:
     post:
       tags: [games]
@@ -838,6 +895,7 @@ paths:
         '200': { $ref: '#/components/responses/GameDetail' }
         '403': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/games/{id}/leave:
     post:
       tags: [games]
@@ -848,6 +906,7 @@ paths:
       responses:
         '204': { description: Left }
         '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/games/{id}/invitations:
     post:
       tags: [games]
@@ -874,6 +933,7 @@ paths:
                 properties:
                   invited: { type: array, items: { type: string, format: uuid } }
         '403': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
 
   /v1/groups:
     post:
@@ -884,6 +944,7 @@ paths:
       responses:
         '201': { $ref: '#/components/responses/Group' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/groups/{id}:
     parameters: [{ $ref: '#/components/parameters/id' }]
     get:
@@ -893,6 +954,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/Group' }
         '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
     patch:
       tags: [groups]
       operationId: updateGroup
@@ -901,6 +963,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/Group' }
         '403': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
     delete:
       tags: [groups]
       operationId: deleteGroup
@@ -908,6 +971,7 @@ paths:
       responses:
         '204': { description: Group deleted }
         '403': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/groups/{id}/invite-code:
     post:
       tags: [groups]
@@ -917,6 +981,7 @@ paths:
       parameters: [{ $ref: '#/components/parameters/id' }]
       responses:
         '200': { $ref: '#/components/responses/Group' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/groups/{id}/members:
     get:
       tags: [groups]
@@ -929,6 +994,7 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/GroupMember' } }
+        default: { $ref: '#/components/responses/Error' }
   /v1/groups/{id}/members/{userId}:
     parameters:
       - $ref: '#/components/parameters/id'
@@ -949,6 +1015,7 @@ paths:
       responses:
         '204': { description: Role changed }
         '403': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
     delete:
       tags: [groups]
       operationId: removeMember
@@ -958,6 +1025,7 @@ paths:
         '204': { description: Removed }
         '403': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/groups/{id}/invitations:
     parameters: [{ $ref: '#/components/parameters/id' }]
     get:
@@ -970,6 +1038,7 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/GroupInvitation' } }
+        default: { $ref: '#/components/responses/Error' }
     post:
       tags: [groups]
       operationId: inviteToGroup
@@ -990,6 +1059,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/GroupInvitation' }
         '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/groups/{id}/games:
     get:
       tags: [groups]
@@ -1002,6 +1072,7 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/Game' } }
+        default: { $ref: '#/components/responses/Error' }
   /v1/groups/{id}/schedules:
     parameters: [{ $ref: '#/components/parameters/id' }]
     get:
@@ -1014,6 +1085,7 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/Schedule' } }
+        default: { $ref: '#/components/responses/Error' }
     post:
       tags: [groups]
       operationId: createSchedule
@@ -1031,6 +1103,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Schedule' }
         '422': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/groups/{id}/schedules/{scheduleId}:
     delete:
       tags: [groups]
@@ -1041,6 +1114,7 @@ paths:
         - { name: scheduleId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '204': { description: Deleted; games already generated stay }
+        default: { $ref: '#/components/responses/Error' }
   /v1/invites/{code}:
     get:
       tags: [groups]
@@ -1050,6 +1124,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/Group' }
         '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/invites/{code}/join:
     post:
       tags: [groups]
@@ -1059,6 +1134,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/Group' }
         '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/invitations/{id}/accept:
     post:
       tags: [groups]
@@ -1068,6 +1144,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/GroupInvitation' }
         '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/invitations/{id}/decline:
     post:
       tags: [groups]
@@ -1077,6 +1154,7 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/GroupInvitation' }
         '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
 
   /v1/notifications:
     get:
@@ -1093,6 +1171,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/NotificationPage' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/notifications/unread-count:
     get:
       tags: [notifications]
@@ -1108,6 +1187,7 @@ paths:
                 required: [count]
                 properties:
                   count: { type: integer }
+        default: { $ref: '#/components/responses/Error' }
   /v1/notifications/read:
     post:
       tags: [notifications]
@@ -1123,6 +1203,7 @@ paths:
                 ids: { type: array, maxItems: 200, items: { type: string, format: uuid } }
       responses:
         '204': { description: Marked as read }
+        default: { $ref: '#/components/responses/Error' }
 
   /v1/admin/stats:
     get:
@@ -1136,6 +1217,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/AdminStats' }
         '403': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/admin/venues:
     get:
       tags: [admin]
@@ -1151,6 +1233,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/VenuePage' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/admin/venues/{id}:
     patch:
       tags: [admin]
@@ -1168,6 +1251,7 @@ paths:
                 status: { $ref: '#/components/schemas/VenueStatus' }
       responses:
         '200': { $ref: '#/components/responses/Venue' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/admin/cities/{id}:
     patch:
       tags: [admin]
@@ -1191,6 +1275,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/City' }
+        default: { $ref: '#/components/responses/Error' }
 
 components:
   securitySchemes:
