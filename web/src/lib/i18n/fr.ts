@@ -64,6 +64,8 @@ export const fr = {
   'common.perPlayer': 'par joueur',
   'common.phone': 'Téléphone',
   'common.save': 'Enregistrer',
+  'common.retry': 'Réessayer',
+  'common.sending': 'Envoi…',
   'common.saved': 'Enregistré.',
   'common.search': 'Rechercher',
   'common.seeAll': 'Tout voir',
@@ -181,6 +183,7 @@ export const fr = {
   // Settings
   'settings.welcome': 'Bienvenue sur Moul Ballon ! Prends une minute pour configurer ton profil.',
   'settings.photo': 'Photo de profil',
+  'settings.choosePhoto': 'Choisir une photo',
   'settings.photoHint': 'JPEG, PNG ou WebP, 5 Mo maximum.',
   'settings.upload': 'Importer',
   'settings.profile': 'Profil',
@@ -248,6 +251,7 @@ export const fr = {
   'games.filter.week': '7 prochains jours',
   'games.filter.anyFormat': 'Tout format',
   'games.filter.anyLevel': 'Tout niveau',
+  'games.filter.more': 'Filtres',
   'games.filter.hideFull': 'Masquer les matchs complets',
   'game.title': 'Titre',
   'game.titleField': 'Titre',
@@ -524,6 +528,7 @@ export const fr = {
   'owner.hours.opens': 'Ouverture',
   'owner.hours.closes': 'Fermeture',
   'owner.hours.midnight': 'Indique 00:00 comme heure de fermeture si tu fermes à minuit.',
+  'owner.photos.add': 'Ajouter une photo',
   'owner.photos.cover': 'Couverture',
   'owner.photos.hint': {
     one: 'JPEG, PNG ou WebP, 5 Mo maximum. Encore {n} photo possible.',
@@ -567,6 +572,8 @@ export const fr = {
   'admin.deactivate': 'Désactiver',
 
   // Error pages
+  'offline.title': 'Pas de connexion',
+  'offline.text': 'Vérifie ton réseau. La page revient dès que tu es de nouveau en ligne.',
   'error.notFound': 'Page introuvable',
   'error.forbidden': 'Accès refusé',
   'error.generic': 'Une erreur est survenue',

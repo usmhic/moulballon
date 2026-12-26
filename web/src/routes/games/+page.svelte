@@ -19,6 +19,9 @@
     u.searchParams.delete('offset');
     return u.pathname + u.search;
   };
+  const chosen = $derived(
+    ['when', 'format', 'skillLevel', 'hideFull'].filter((name) => q.get(name)).length,
+  );
   const nextHref = $derived.by(() => {
     if (data.page.nextOffset == null) return null;
     const u = new URL(page.url.href);
@@ -38,7 +41,7 @@
     <a href="/games/new" class="btn-primary"><Icon name="plus" />{i18n.t('games.new')}</a>
   </div>
 
-  <form method="GET" class="mt-5 flex flex-col gap-2" data-sveltekit-keepfocus>
+  <form method="GET" class="foldable mt-5 flex flex-col gap-2" data-sveltekit-keepfocus>
     {#if q.get('lat')}<input type="hidden" name="lat" value={q.get('lat')} /><input
         type="hidden"
         name="lng"
@@ -57,9 +60,17 @@
           <option value={c.id} selected={data.cityId === c.id}>{cityName(c, i18n.locale)}</option>
         {/each}
       </select>
+      <!-- On phones the other filters fold away behind this. A checkbox, so it works without JavaScript. -->
+      <label
+        class="btn-secondary cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-pitch-600 sm:hidden"
+      >
+        <input type="checkbox" class="more-filters sr-only" checked={chosen > 0} />
+        <Icon name="filter" size={18} />{i18n.t('games.filter.more')}
+        {#if chosen}<span class="chip bg-pitch-700 px-2 py-0.5 text-white">{chosen}</span>{/if}
+      </label>
       <select
         name="when"
-        class="input"
+        class="folds input"
         onchange={(e) => e.currentTarget.form?.requestSubmit()}
         aria-label={i18n.t('games.filter.when')}
       >
@@ -74,7 +85,7 @@
       </select>
       <select
         name="format"
-        class="input"
+        class="folds input"
         onchange={(e) => e.currentTarget.form?.requestSubmit()}
         aria-label={i18n.t('game.format')}
       >
@@ -88,7 +99,7 @@
       </select>
       <select
         name="skillLevel"
-        class="input"
+        class="folds input"
         onchange={(e) => e.currentTarget.form?.requestSubmit()}
         aria-label={i18n.t('game.level')}
       >
@@ -99,7 +110,7 @@
       </select>
     </div>
     <div class="grid grid-cols-2 items-start gap-2 sm:flex">
-      <label class="check col-span-full">
+      <label class="folds check col-span-full">
         <input
           type="checkbox"
           name="hideFull"

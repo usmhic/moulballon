@@ -41,6 +41,7 @@
         <input
           class="input ps-10"
           type="search"
+          enterkeyhint="search"
           name="q"
           value={q.get('q') ?? ''}
           placeholder={i18n.t('players.searchPlaceholder')}

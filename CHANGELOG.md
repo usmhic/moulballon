@@ -12,6 +12,11 @@ First public release.
 
 ### Added
 
+- Made for the thumb on phones: the button to join a game stays above the tab
+  bar, the filters of the games page fold away, choosing a photo is enough to
+  send it, number fields open the number keyboard, and buttons answer the tap.
+- The installed web app opens faster and has a page of its own without signal,
+  which leaves by itself when the signal is back.
 - Pickup games: create public or private games with a level, price and player
   limit, join, leave, waiting list, invitations, reminders and endorsements.
 - Groups with members, admins and recurring games.

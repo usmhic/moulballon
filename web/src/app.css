@@ -79,6 +79,13 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+  /* The tap is shown by the thing itself, and answers at once: no waiting for a second tap. */
+  a,
+  button,
+  summary,
+  label {
+    touch-action: manipulation;
+  }
   :focus-visible {
     outline: 2px solid var(--color-pitch-600);
     outline-offset: 2px;
@@ -145,6 +152,18 @@
   .filters {
     @apply grid grid-cols-2 gap-2 sm:grid-cols-4;
   }
+  /* Filters that few people need fold away on phones until `.more-filters` is checked. */
+  .foldable:not(:has(.more-filters:checked)) .folds {
+    @apply max-sm:hidden;
+  }
+  /* The one thing to do on a page, always within reach of the thumb: above the tab bar on phones. */
+  .thumb-bar {
+    @apply max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(3.75rem+env(safe-area-inset-bottom))] max-md:z-20
+			max-md:border-t max-md:border-line max-md:bg-white/95 max-md:px-4 max-md:py-3 max-md:backdrop-blur;
+  }
+  body:has(.thumb-bar) > div > footer {
+    @apply max-md:pb-[calc(8.5rem+env(safe-area-inset-bottom))];
+  }
   /* A checkbox with its label, sized like an input. */
   .check {
     @apply flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 py-2 text-sm md:min-h-10;
@@ -172,4 +191,45 @@
 .maplibregl-ctrl.maplibregl-ctrl-group button {
   width: 2.5rem;
   height: 2.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.btn, .btn-primary, .btn-secondary, .btn-danger, .btn-ghost, .pill, a.card):active:not(
+      :disabled
+    ) {
+    transform: scale(0.98);
+  }
+  /* Pages cross-fade like the screens of an app, and the bars stay where they are. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 140ms;
+  }
+  .bar-top {
+    view-transition-name: bar-top;
+  }
+  .bar-tabs {
+    view-transition-name: bar-tabs;
+  }
+}
+
+/* The thin line that says a page is on its way. It waits a moment, so fast pages never show it. */
+.loading-line {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  background: var(--color-bib-400);
+  transform-origin: left;
+  animation: loading-line 8s cubic-bezier(0.1, 0.7, 0.1, 1) 150ms both;
+}
+[dir='rtl'] .loading-line {
+  transform-origin: right;
+}
+@keyframes loading-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.95);
+  }
 }

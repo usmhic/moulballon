@@ -53,6 +53,8 @@ export const en: Messages = {
   'common.perPlayer': 'per player',
   'common.phone': 'Phone',
   'common.save': 'Save',
+  'common.retry': 'Try again',
+  'common.sending': 'Sending…',
   'common.saved': 'Saved.',
   'common.search': 'Search',
   'common.seeAll': 'See all',
@@ -167,6 +169,7 @@ export const en: Messages = {
   // Settings
   'settings.welcome': 'Welcome to Moul Ballon! Take a minute to set up your profile.',
   'settings.photo': 'Profile photo',
+  'settings.choosePhoto': 'Choose a photo',
   'settings.photoHint': 'JPEG, PNG or WebP, up to 5 MB.',
   'settings.upload': 'Upload',
   'settings.profile': 'Profile',
@@ -234,6 +237,7 @@ export const en: Messages = {
   'games.filter.week': 'Next 7 days',
   'games.filter.anyFormat': 'Any format',
   'games.filter.anyLevel': 'Any level',
+  'games.filter.more': 'Filters',
   'games.filter.hideFull': 'Hide full games',
   'game.title': 'Title',
   'game.titleField': 'Title',
@@ -505,6 +509,7 @@ export const en: Messages = {
   'owner.hours.opens': 'Opens at',
   'owner.hours.closes': 'Closes at',
   'owner.hours.midnight': 'Use 00:00 as the closing time when you close at midnight.',
+  'owner.photos.add': 'Add a photo',
   'owner.photos.cover': 'Cover',
   'owner.photos.hint': {
     one: 'JPEG, PNG or WebP, up to 5 MB. {n} more photo allowed.',
@@ -548,6 +553,8 @@ export const en: Messages = {
   'admin.deactivate': 'Deactivate',
 
   // Error pages
+  'offline.title': 'No connection',
+  'offline.text': 'Check your network. The page comes back as soon as you are online again.',
   'error.notFound': 'Page not found',
   'error.forbidden': 'Access denied',
   'error.generic': 'Something went wrong',

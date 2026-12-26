@@ -55,7 +55,7 @@ test.describe('signed in as a venue owner', () => {
       mimeType: 'image/png',
       buffer: png,
     });
-    await page.getByRole('button', { name: 'Importer' }).click();
+    // Choosing the photo is enough: there is no second button.
     await expect(photos).toHaveCount(before + 1);
     await expect(page).toHaveURL(/tab=photos/);
 

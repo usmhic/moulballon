@@ -6,6 +6,7 @@
   import FieldError from '#lib/components/FieldError.svelte';
   import FormMessage from '#lib/components/FormMessage.svelte';
   import Icon from '#lib/components/Icon.svelte';
+  import PhotoPicker from '#lib/components/PhotoPicker.svelte';
   import VenueFields from '#lib/components/VenueFields.svelte';
   import { dateTime, money, weekdayName } from '#lib/format.js';
   import { useI18n } from '#lib/i18n/index.js';
@@ -24,6 +25,7 @@
   const hoursFor = (wd: number) => v.hours.find((h) => h.weekday === wd);
   let editing = $state<string | null>(null);
   let adding = $state(false);
+  let sending = $state(false);
   const tone = {
     draft: 'bg-slate-100 text-slate-700',
     published: 'bg-pitch-100 text-pitch-800',
@@ -397,20 +399,16 @@
             method="POST"
             action={actionUrl(page.url, 'upload')}
             enctype="multipart/form-data"
-            use:enhance
+            use:enhance={() => {
+              sending = true;
+              return async ({ update }) => {
+                await update();
+                sending = false;
+              };
+            }}
             class="mt-5 flex flex-wrap items-center gap-3"
           >
-            <input
-              type="file"
-              name="file"
-              accept="image/jpeg,image/png,image/webp"
-              required
-              aria-label={i18n.t('owner.tab.photos')}
-              class="max-w-full py-2.5 text-sm"
-            />
-            <button class="btn-secondary">
-              <Icon name="image" size={18} />{i18n.t('settings.upload')}
-            </button>
+            <PhotoPicker label={i18n.t('owner.photos.add')} busy={sending} />
             <p class="w-full text-xs text-muted">
               {i18n.t('owner.photos.hint', { n: 12 - v.photos.length })}
             </p>

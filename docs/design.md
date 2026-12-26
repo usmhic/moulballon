@@ -164,6 +164,8 @@ The shared classes in `app.css`, from most to least used:
 | `.label`         | The label above a field                                      |
 | `.pill`          | A choice to press: filters and tabs, green when selected     |
 | `.filters`       | Selects above a list: two by two on phones, else in one line |
+| `.foldable`      | A form whose `.folds` fields hide on phones until asked for  |
+| `.thumb-bar`     | The one thing to do, fixed above the tab bar on phones       |
 | `.check`         | A checkbox with its label, sized like an input               |
 | `.more`          | A link that stands alone, such as "See all"                  |
 | `.h1`, `.h2`     | Page and section titles                                      |

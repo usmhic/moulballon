@@ -320,7 +320,15 @@
               {i18n.t('game.maxPlayers')}
               <span class="font-normal text-muted">({i18n.t('common.optional')})</span>
             </label>
-            <input class="input" type="number" id="maxPlayers" name="maxPlayers" min="2" max="30" />
+            <input
+              class="input"
+              type="number"
+              inputmode="numeric"
+              id="maxPlayers"
+              name="maxPlayers"
+              min="2"
+              max="30"
+            />
           </div>
           <fieldset class="flex gap-2 sm:col-span-2">
             <legend class="label">{i18n.t('game.where')}</legend>

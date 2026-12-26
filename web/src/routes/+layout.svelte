@@ -2,7 +2,8 @@
   import '@fontsource-variable/archivo/standard.css';
   import '@fontsource-variable/cairo';
   import '../app.css';
-  import { page } from '$app/state';
+  import { onNavigate } from '$app/navigation';
+  import { navigating, page } from '$app/state';
   import type { LayoutProps } from './$types';
   import Icon, { type IconName } from '#lib/components/Icon.svelte';
   import Avatar from '#lib/components/Avatar.svelte';
@@ -10,6 +11,22 @@
 
   let { data, children }: LayoutProps = $props();
   const i18n = provideI18n(() => data.locale);
+
+  // Between two pages, not when a filter changes the same one.
+  onNavigate((navigation) => {
+    if (
+      !document.startViewTransition ||
+      navigation.from?.url.pathname === navigation.to?.url.pathname
+    )
+      return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    return new Promise((resolve) => {
+      document.startViewTransition(async () => {
+        resolve();
+        await navigation.complete;
+      });
+    });
+  });
 
   type NavItem = { href: string; label: string; icon: IconName };
   const nav = $derived<NavItem[]>([
@@ -48,7 +65,9 @@
   {i18n.t('common.skipToContent')}
 </a>
 
-<header class="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
+{#if navigating.to}<div class="loading-line" aria-hidden="true"></div>{/if}
+
+<header class="bar-top sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
   <div class="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 lg:gap-4 sm:px-6">
     <a href="/" class="font-display flex items-center gap-2 font-extrabold text-pitch-950">
       <img src="/favicon.svg" alt="" width="34" height="34" />
@@ -164,7 +183,7 @@
 </footer>
 
 <nav
-  class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+  class="bar-tabs fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
   aria-label={i18n.t('nav.main')}
 >
   <ul class="grid grid-cols-5">
@@ -172,7 +191,9 @@
       <li>
         <a
           href={item.href}
-          class="flex flex-col items-center gap-0.5 py-2 text-xs font-medium {active(item.href)
+          class="flex flex-col items-center gap-0.5 py-2 text-xs font-medium active:bg-pitch-50 {active(
+            item.href,
+          )
             ? 'text-pitch-700'
             : 'text-muted'}"
           aria-current={active(item.href) ? 'page' : undefined}

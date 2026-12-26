@@ -55,6 +55,8 @@ export const ar: Messages = {
   'common.perPlayer': 'للاعب',
   'common.phone': 'الهاتف',
   'common.save': 'حفظ',
+  'common.retry': 'أعد المحاولة',
+  'common.sending': 'جارٍ الإرسال…',
   'common.saved': 'تم الحفظ.',
   'common.search': 'بحث',
   'common.seeAll': 'عرض الكل',
@@ -178,6 +180,7 @@ export const ar: Messages = {
   // Settings
   'settings.welcome': 'مرحبًا بك في مول البالون! خذ دقيقة لإعداد ملفك.',
   'settings.photo': 'صورة الملف',
+  'settings.choosePhoto': 'اختر صورة',
   'settings.photoHint': 'JPEG أو PNG أو WebP، بحد أقصى 5 ميغابايت.',
   'settings.upload': 'رفع',
   'settings.profile': 'الملف الشخصي',
@@ -243,6 +246,7 @@ export const ar: Messages = {
   'games.filter.week': 'الأيام السبعة القادمة',
   'games.filter.anyFormat': 'كل الصيغ',
   'games.filter.anyLevel': 'كل المستويات',
+  'games.filter.more': 'المرشحات',
   'games.filter.hideFull': 'إخفاء المباريات المكتملة',
   'game.title': 'العنوان',
   'game.titleField': 'العنوان',
@@ -539,6 +543,7 @@ export const ar: Messages = {
   'owner.hours.opens': 'يفتح على',
   'owner.hours.closes': 'يغلق على',
   'owner.hours.midnight': 'استخدم 00:00 كوقت إغلاق إذا كنت تغلق عند منتصف الليل.',
+  'owner.photos.add': 'أضف صورة',
   'owner.photos.cover': 'الغلاف',
   'owner.photos.hint': {
     zero: 'JPEG أو PNG أو WebP، بحد أقصى 5 ميغابايت. لا يمكن إضافة صور أخرى.',
@@ -585,6 +590,8 @@ export const ar: Messages = {
   'admin.deactivate': 'تعطيل',
 
   // Error pages
+  'offline.title': 'لا يوجد اتصال',
+  'offline.text': 'تحقق من الشبكة. ستعود الصفحة فور عودة الاتصال.',
   'error.notFound': 'الصفحة غير موجودة',
   'error.forbidden': 'الوصول مرفوض',
   'error.generic': 'حدث خطأ',

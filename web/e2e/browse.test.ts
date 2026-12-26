@@ -33,6 +33,39 @@ test('a visitor can open a game and a venue from the lists', async ({ page }) =>
   await expectNoHorizontalScroll(page);
 });
 
+test('on a phone the filters fold away and the join button stays in reach', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/games?city=all');
+  const level = page.getByLabel('Niveau');
+  await expect(page.getByLabel('Ville')).toBeVisible();
+  await expect(level).toBeHidden();
+  await page.getByText('Filtres').click();
+  await expect(level).toBeVisible();
+  await level.selectOption('intermediate');
+  await expect(page).toHaveURL(/skillLevel=intermediate/);
+  await expect(level).toBeVisible();
+  await expectNoHorizontalScroll(page);
+
+  await page.goto('/games?city=all');
+  await page.locator('main a[href^="/games/"]:not([href="/games/new"])').first().click();
+  await expect(page.getByRole('link', { name: 'Connecte-toi pour rejoindre' })).toBeInViewport();
+  await expectNoHorizontalScroll(page);
+});
+
+test('without signal there is a page that says so, in the right language', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+  await page.reload();
+  await context.setOffline(true);
+  await page.goto('/venues');
+  await expect(page.getByRole('heading', { name: 'Pas de connexion' })).toBeVisible();
+  await context.setOffline(false);
+  await expect(page.getByRole('heading', { name: 'Terrains', level: 1 })).toBeVisible();
+});
+
 test('the language menu switches to English, Spanish and Arabic', async ({ page }) => {
   await page.goto('/games');
   await page.getByLabel('Langue').click();

@@ -188,6 +188,7 @@
         <input
           class="input"
           type="number"
+          inputmode="numeric"
           id="maxPlayers"
           name="maxPlayers"
           min="2"
@@ -201,6 +202,7 @@
         <input
           class="input"
           type="number"
+          inputmode="numeric"
           id="price"
           name="price"
           min="0"

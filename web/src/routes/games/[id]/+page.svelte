@@ -161,11 +161,13 @@
         {/if}
         {#if open}
           {#if !me}
-            <a href="/login?next=/games/{g.id}" class="btn-primary w-full">
-              {i18n.t('game.signInToJoin')}
-            </a>
+            <div class="thumb-bar">
+              <a href="/login?next=/games/{g.id}" class="btn-primary w-full">
+                {i18n.t('game.signInToJoin')}
+              </a>
+            </div>
           {:else if !g.myStatus || g.myStatus === 'invited'}
-            <form method="POST" action="?/join" use:enhance={submit}>
+            <form method="POST" action="?/join" use:enhance={submit} class="thumb-bar">
               <button class="btn-primary w-full" disabled={busy}>
                 {g.playersCount >= g.maxPlayers ? i18n.t('game.joinWaitlist') : i18n.t('game.join')}
               </button>

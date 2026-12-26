@@ -64,6 +64,7 @@
       <input
         class="input"
         type="number"
+        inputmode="numeric"
         id="maxPlayers"
         name="maxPlayers"
         min={Math.max(2, g.playersCount)}
@@ -77,6 +78,7 @@
       <input
         class="input"
         type="number"
+        inputmode="numeric"
         id="price"
         name="price"
         min="0"

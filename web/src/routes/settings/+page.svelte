@@ -6,6 +6,7 @@
   import FieldError from '#lib/components/FieldError.svelte';
   import FormMessage from '#lib/components/FormMessage.svelte';
   import Icon from '#lib/components/Icon.svelte';
+  import PhotoPicker from '#lib/components/PhotoPicker.svelte';
   import { cityName } from '#lib/format.js';
   import { localeNames, useI18n } from '#lib/i18n/index.js';
 
@@ -21,6 +22,7 @@
   const positions = $derived(val<string[]>('positions', user.positions));
   let confirmDelete = $state(false);
   let preview = $state<string | null>(null);
+  let sending = $state(false);
 </script>
 
 <svelte:head><title>{i18n.t('nav.settings')} · {i18n.t('app.name')}</title></svelte:head>
@@ -39,11 +41,14 @@
       method="POST"
       action="?/avatar"
       enctype="multipart/form-data"
-      use:enhance={() =>
-        async ({ update }) => {
+      use:enhance={() => {
+        sending = true;
+        return async ({ update }) => {
           await update();
+          sending = false;
           preview = null;
-        }}
+        };
+      }}
       class="mt-4 flex flex-wrap items-center gap-4"
     >
       {#if preview}<img
@@ -51,24 +56,14 @@
           alt=""
           class="h-20 w-20 rounded-full object-cover"
         />{:else}<Avatar name={user.displayName} url={user.avatarUrl} size={80} />{/if}
-      <div class="flex flex-col gap-2">
-        <input
-          type="file"
-          name="file"
-          accept="image/jpeg,image/png,image/webp"
-          required
-          aria-label={i18n.t('settings.photo')}
-          class="max-w-full py-2.5 text-sm"
-          onchange={(e) => {
-            const f = e.currentTarget.files?.[0];
-            preview = f ? URL.createObjectURL(f) : null;
-          }}
+      <div class="flex flex-col items-start gap-2">
+        <PhotoPicker
+          label={i18n.t('settings.choosePhoto')}
+          busy={sending}
+          onpick={(file) => (preview = URL.createObjectURL(file))}
         />
         <p class="text-xs text-muted">{i18n.t('settings.photoHint')}</p>
       </div>
-      <button class="btn-secondary">
-        <Icon name="image" size={18} />{i18n.t('settings.upload')}
-      </button>
     </form>
     {#if which === 'avatar'}<div class="mt-3">
         <FormMessage {form} success={i18n.t('common.saved')} />
@@ -92,6 +87,7 @@
         class="input"
         id="displayName"
         name="displayName"
+        autocomplete="name"
         required
         minlength="2"
         maxlength="60"
@@ -111,6 +107,7 @@
           name="phone"
           type="tel"
           inputmode="tel"
+          autocomplete="tel"
           placeholder="+212 6…"
           value={val('phone', user.phone ?? '')}
         />
@@ -172,6 +169,7 @@
         <input
           class="input"
           type="number"
+          inputmode="numeric"
           id="experienceYears"
           name="experienceYears"
           min="0"
