@@ -29,7 +29,8 @@ export default {
     {
       name: 'phone-game',
       device: 'phone',
-      as: player,
+      // Someone who has not joined yet, so the picture shows the button.
+      as: 'nora@moulballon.test',
       path: (ids) => `/games/${ids.game}`,
       hide: 'div:has(> [role=region][aria-label])',
     },
