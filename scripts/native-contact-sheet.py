@@ -21,11 +21,3 @@ sheet.save(out, "JPEG", quality=70)
 text = base64.b64encode(out.getvalue()).decode()
 for i in range(0, len(text), 4000):
     print("sheet:" + text[i : i + 4000])
-# TEMPORARY: the website's pictures, one by one.
-for file in sorted(pathlib.Path(sys.argv[1]).rglob("phone-*.png")):
-    out = io.BytesIO()
-    shot = Image.open(file).convert("RGB")
-    shot.resize((780, shot.height * 780 // shot.width), Image.LANCZOS).save(out, "WEBP", quality=88)
-    text = base64.b64encode(out.getvalue()).decode()
-    for i in range(0, len(text), 4000):
-        print(f"site:{file.parent.name}/{file.name}:{text[i : i + 4000]}")

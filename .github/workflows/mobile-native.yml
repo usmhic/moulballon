@@ -12,7 +12,7 @@ on:
       - '.github/workflows/mobile-native.yml'
       - 'scripts/native-*'
   push:
-    branches: [main, claude/determined-brahmagupta-dcxt8k]
+    branches: [main]
     paths:
       - 'mobile/**'
       - 'web/src/lib/**'
