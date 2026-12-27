@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  time,
+  moroccoZone,
   addDays,
   cityName,
   initials,
@@ -43,6 +45,16 @@ describe('dates in Casablanca', () => {
   it('names weekdays from 0 = Sunday', () => {
     expect(weekdayName(0, 'en')).toBe('Sunday');
     expect(weekdayName(1, 'fr')).toBe('lundi');
+  });
+});
+
+describe('moroccoZone', () => {
+  it('does not trust old time zone data after the change of September 2026', () => {
+    expect(moroccoZone('2026-09-20T00:59:59Z')).toBe('Africa/Casablanca');
+    expect(moroccoZone('2026-09-20T01:00:00Z')).toBe('UTC');
+    expect(time('2026-12-28T20:00:00Z', 'fr')).toBe('20:00');
+    expect(casablancaToUtc('2026-12-28T20:00')).toBe('2026-12-28T20:00:00.000Z');
+    expect(localInput('2026-12-28T20:00:00Z')).toBe('2026-12-28T20:00');
   });
 });
 

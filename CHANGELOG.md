@@ -10,6 +10,11 @@ and this project adheres to
 
 First public release.
 
+### Fixed
+
+- Times are right on phones and browsers that don't know yet that Morocco moved to
+  UTC for good on 20 September 2026: they showed games an hour late.
+
 ### Added
 
 - An iPhone and Android app for players (`mobile/`): find and join games, organise

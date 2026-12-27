@@ -4,13 +4,13 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import type { Booking, Game, Participant, Player, Venue } from '#lib/api/types.js';
 import {
-  TIMEZONE,
   avatarColour,
   dateTime,
   initials,
   intl,
   km,
   money,
+  moroccoZone,
   time,
   weekdayOf,
 } from '#lib/format.js';
@@ -274,7 +274,9 @@ export function DayTile({ iso }: { iso: string }) {
   const { locale } = useApp();
   const { colors, styles } = useUi();
   const part = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(intl(locale), { timeZone: TIMEZONE, ...options }).format(new Date(iso));
+    new Intl.DateTimeFormat(intl(locale), { timeZone: moroccoZone(iso), ...options }).format(
+      new Date(iso),
+    );
   return (
     <View
       style={{

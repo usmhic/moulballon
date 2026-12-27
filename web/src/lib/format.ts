@@ -1,8 +1,17 @@
 // Formatting helpers. Every date is shown in Morocco's time zone, whatever the
 // device time zone, because games and bookings happen locally.
 
-/** Time zone used for every date shown in the app. */
-export const TIMEZONE = 'Africa/Casablanca';
+/** Morocco has kept UTC all year since this moment (tzdb 2026c). */
+const PERMANENT_UTC = Date.parse('2026-09-20T01:00:00Z');
+
+/**
+ * Morocco's time zone at an instant. Phones and browsers with older time zone data still add an hour
+ * after the change of 2026, which would send players to a game an hour late, so from then on this
+ * does not ask them. If Morocco changes its clocks again, change this too.
+ */
+export function moroccoZone(iso: string | Date): string {
+  return new Date(iso).getTime() >= PERMANENT_UTC ? 'UTC' : 'Africa/Casablanca';
+}
 
 const intlLocale: Record<string, string> = { fr: 'fr-MA', en: 'en-GB', ar: 'ar-MA', es: 'es-ES' };
 
@@ -22,7 +31,7 @@ export function money(cents: number | null | undefined, locale: string): string 
 }
 
 function fmt(iso: string | Date, locale: string, opts: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat(intl(locale), { timeZone: TIMEZONE, ...opts }).format(
+  return new Intl.DateTimeFormat(intl(locale), { timeZone: moroccoZone(iso), ...opts }).format(
     new Date(iso),
   );
 }
@@ -62,7 +71,7 @@ export function localDate(iso: string | Date = new Date()): string {
 /** "YYYY-MM-DDTHH:MM" of an instant in Casablanca, for datetime-local inputs. */
 export function localInput(iso: string | Date): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: TIMEZONE,
+    timeZone: moroccoZone(iso),
     hourCycle: 'h23',
     year: 'numeric',
     month: '2-digit',

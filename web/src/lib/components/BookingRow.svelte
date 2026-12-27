@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Booking } from '#lib/api/types.js';
-  import { money, time, weekdayOf } from '#lib/format.js';
+  import { money, moroccoZone, time, weekdayOf } from '#lib/format.js';
   import { useI18n } from '#lib/i18n/index.js';
   import BookingStatus from './BookingStatus.svelte';
   import Icon from './Icon.svelte';
@@ -26,11 +26,11 @@
     <span class="text-xs font-medium uppercase">
       {new Intl.DateTimeFormat(i18n.locale, {
         month: 'short',
-        timeZone: 'Africa/Casablanca',
+        timeZone: moroccoZone(b.startsAt),
       }).format(new Date(b.startsAt))}
     </span>
     <span class="text-xl font-bold">
-      {new Intl.DateTimeFormat('en', { day: 'numeric', timeZone: 'Africa/Casablanca' }).format(
+      {new Intl.DateTimeFormat('en', { day: 'numeric', timeZone: moroccoZone(b.startsAt) }).format(
         new Date(b.startsAt),
       )}
     </span>
