@@ -5,13 +5,15 @@ import { useUi } from '@/ui-theme';
 /** The system's own tab bar: Liquid Glass on iOS 26, Material on Android. */
 export default function TabsLayout() {
   const { t, unread } = useApp();
-  const { colors, brand } = useUi();
+  const { colors, brand, rtl } = useUi();
   return (
     <NativeTabs
       tintColor={colors.pitch}
       badgeBackgroundColor={brand.bib}
       badgeTextColor={brand.night}
       minimizeBehavior="onScrollDown"
+      // The iPhone would follow its own language here, not the one chosen in the app.
+      unstable_nativeProps={{ direction: rtl ? 'rtl' : 'ltr' }}
       {...(process.env.EXPO_OS === 'android' && {
         labelVisibilityMode: 'labeled',
         backgroundColor: colors.surface,

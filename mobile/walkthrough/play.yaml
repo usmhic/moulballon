@@ -59,6 +59,15 @@ name: Play
 - tapOn: 'City: Marrakech'
 - waitForAnimationToEnd
 - takeScreenshot: 05-cities
+# The iPhone's menu is shorter than the list, and Maestro does not see that it hides the last ones.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: '50%,70%'
+          end: '50%,35%'
+      - waitForAnimationToEnd
 - scrollUntilVisible:
     element: 'Tangier'
     timeout: 30000
