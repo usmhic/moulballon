@@ -1,5 +1,5 @@
 import { MenuView } from '@expo/ui/community/menu';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { type StyleProp, Text, View, type ViewStyle } from 'react-native';
 import { haptics } from './haptics';
 import { Icon } from './icon';
@@ -86,15 +86,22 @@ export function Select<T extends string>({
   const { colors, styles } = useUi();
   const { label, options, value } = props;
   const chosen = options.find((option) => option.value === value);
+  // The native menu hugs what is inside it, so the box is told how wide the form is.
+  const [width, setWidth] = useState<number>();
   return (
-    <View>
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <Text style={styles.label}>{label}</Text>
       <Menu {...props} style={{ alignSelf: 'stretch' }}>
         <View
           accessible
           accessibilityRole="button"
           accessibilityLabel={`${label}: ${chosen?.label ?? ''}`}
-          style={[styles.input, styles.row, error ? { borderColor: colors.danger } : null]}
+          style={[
+            styles.input,
+            styles.row,
+            { width },
+            error ? { borderColor: colors.danger } : null,
+          ]}
         >
           <Text
             style={[styles.body, { flex: 1 }, chosen ? null : { color: colors.muted }]}

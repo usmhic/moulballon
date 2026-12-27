@@ -5,6 +5,9 @@ name: The website's pictures
 ---
 - launchApp:
     clearState: true
+- extendedWaitUntil:
+    visible: '.*Match du soir à Malabata.*'
+    timeout: 60000
 - openLink: 'moulballon:///login'
 - extendedWaitUntil:
     visible: 'Welcome back'

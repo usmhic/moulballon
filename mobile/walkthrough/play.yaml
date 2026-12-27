@@ -104,6 +104,7 @@ name: Play
 - extendedWaitUntil:
     visible: 'Approve test payment'
     timeout: 90000
+- waitForAnimationToEnd
 - takeScreenshot: 09-pay
 - tapOn: 'Approve test payment'
 - extendedWaitUntil:

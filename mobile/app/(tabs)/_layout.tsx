@@ -13,6 +13,7 @@ export default function TabsLayout() {
       badgeTextColor={brand.night}
       minimizeBehavior="onScrollDown"
       {...(process.env.EXPO_OS === 'android' && {
+        labelVisibilityMode: 'labeled',
         backgroundColor: colors.surface,
         indicatorColor: colors.soft,
         iconColor: { default: colors.muted, selected: colors.pitch },
