@@ -26,7 +26,9 @@ Players pay for a pitch booking in one of two ways:
    if someone else has booked it meanwhile, the API tells the provider not to
    capture, so the player is not charged.
 5. The provider sends the player back to the booking in the web app
-   (`WEB_URL/bookings/{id}?payment=ok` or `failed`).
+   (`WEB_URL/bookings/{id}?payment=success` or `failed`), or to the mobile app when
+   the payment started there (`moulballon://bookings/{id}`, through
+   `/v1/payments/return/{id}`).
 
 A booking is only confirmed by the signed callback in step 4, never by the
 player's return in step 5, so a player cannot fake a payment by opening the

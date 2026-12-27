@@ -696,7 +696,14 @@ paths:
       operationId: checkoutBooking
       summary: Checkout booking
       description: Returns a signed URL that opens the payment gateway in a browser.
-      parameters: [{ $ref: '#/components/parameters/id' }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - name: app
+          in: query
+          description: >-
+            Set by the mobile app: after paying, the browser goes back to the app
+            (`moulballon://bookings/{id}?payment=success` or `failed`) and not to the web app.
+          schema: { type: boolean }
       responses:
         '200':
           description: Checkout link
@@ -717,10 +724,37 @@ paths:
         - $ref: '#/components/parameters/id'
         - { name: exp, in: query, required: true, schema: { type: integer } }
         - { name: sig, in: query, required: true, schema: { type: string } }
+        - { name: app, in: query, schema: { type: boolean } }
       responses:
         '200': { description: Checkout page, content: { text/html: { schema: { type: string } } } }
-        '303': { description: Already settled; redirects to the web app }
+        '303': { description: Already settled; redirects to the web or mobile app }
         '403': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/payments/return/{id}:
+    get:
+      tags: [bookings]
+      operationId: paymentReturn
+      summary: Return to the mobile app
+      description: >-
+        Where the gateway sends a payer who came from the mobile app. Redirects to the booking in the
+        app. It proves nothing about the payment.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - { name: payment, in: query, schema: { type: string, enum: [success, failed] } }
+      responses:
+        '303': { description: Redirects to the mobile app }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      tags: [bookings]
+      operationId: paymentReturnPost
+      summary: Return to the mobile app (gateways that post)
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - { name: payment, in: query, schema: { type: string, enum: [success, failed] } }
+      responses:
+        '303': { description: Redirects to the mobile app }
         default: { $ref: '#/components/responses/Error' }
   /v1/payments/cmi/callback:
     post:

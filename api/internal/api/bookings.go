@@ -217,6 +217,9 @@ func (s *Server) checkoutBooking(w http.ResponseWriter, r *http.Request) error {
 	}
 	url := s.cfg.PublicURL + "/v1/payments/checkout/" + pay.ID.String() +
 		"?exp=" + strconv.FormatInt(exp.Unix(), 10) + "&sig=" + s.signer.Sign(pay.ID.String(), exp)
+	if fromApp(r) {
+		url += "&app=true"
+	}
 	httpx.JSON(w, 200, checkoutResp{PaymentID: pay.ID, URL: url, ExpiresAt: exp})
 	return nil
 }
@@ -261,18 +264,24 @@ func (s *Server) checkoutPage(w http.ResponseWriter, r *http.Request) error {
 		return storeErr(err, "booking")
 	}
 	if pay.Status != "pending" || b.Status != domain.BookingPendingPayment {
-		http.Redirect(w, r, s.bookingReturnURL(b.ID, b.Status == domain.BookingConfirmed), http.StatusSeeOther)
+		http.Redirect(w, r, s.bookingReturnURL(b.ID, b.Status == domain.BookingConfirmed, fromApp(r)), http.StatusSeeOther)
 		return nil
 	}
 	u, err := s.store.UserByID(r.Context(), b.BookerID)
 	if err != nil {
 		return err
 	}
+	okURL, failURL := s.bookingReturnURL(b.ID, true, false), s.bookingReturnURL(b.ID, false, false)
+	if fromApp(r) {
+		// A gateway may refuse the address of an app, so it goes through paymentReturn.
+		back := s.cfg.PublicURL + "/v1/payments/return/" + b.ID.String()
+		okURL, failURL = back+"?payment=success", back+"?payment=failed"
+	}
 	form, err := s.payments.Checkout(payments.CheckoutRequest{
 		OrderID:     pay.OrderID,
 		AmountCents: pay.AmountCents,
-		OkURL:       s.bookingReturnURL(b.ID, true),
-		FailURL:     s.bookingReturnURL(b.ID, false),
+		OkURL:       okURL,
+		FailURL:     failURL,
 		CallbackURL: s.cfg.PublicURL + "/v1/payments/cmi/callback",
 		ShopURL:     s.cfg.WebURL,
 		Email:       u.Email,
@@ -282,6 +291,14 @@ func (s *Server) checkoutPage(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
+	formTargets := formOrigin(form.Action)
+	if fromApp(r) {
+		// Browsers check the page the form ends up on too, which is the app.
+		formTargets += " " + s.cfg.PublicURL + " " + appScheme + ":"
+		if s.payments.Name() == "sandbox" {
+			form.Action += "?app=true"
+		}
+	}
 	nonceBytes := make([]byte, 16)
 	_, _ = rand.Read(nonceBytes)
 	nonce := base64.StdEncoding.EncodeToString(nonceBytes)
@@ -289,7 +306,7 @@ func (s *Server) checkoutPage(w http.ResponseWriter, r *http.Request) error {
 	h.Set("Content-Type", "text/html; charset=utf-8")
 	h.Set("Cache-Control", "no-store")
 	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'nonce-"+nonce+"'; script-src 'nonce-"+nonce+
-		"'; form-action "+formOrigin(form.Action)+"; frame-ancestors 'none'; base-uri 'none'")
+		"'; form-action "+formTargets+"; frame-ancestors 'none'; base-uri 'none'")
 	return checkoutTmpl.Execute(w, map[string]any{
 		"Lang":    u.Locale,
 		"Nonce":   nonce,
@@ -311,12 +328,33 @@ func formOrigin(action string) string {
 	return action
 }
 
-func (s *Server) bookingReturnURL(id uuid.UUID, ok bool) string {
+// appScheme is what the addresses of the mobile app start with (see mobile/app.json).
+const appScheme = "moulballon"
+
+// fromApp reports whether the payer came from the mobile app, and goes back to it.
+func fromApp(r *http.Request) bool { return r.URL.Query().Get("app") == "true" }
+
+// paymentReturn is where a gateway sends a payer who came from the mobile app. Like the
+// return to the web app it proves nothing: only the signed callback confirms a booking.
+func (s *Server) paymentReturn(w http.ResponseWriter, r *http.Request) error {
+	id, err := httpx.PathUUID(r, "id")
+	if err != nil {
+		return err
+	}
+	http.Redirect(w, r, s.bookingReturnURL(id, r.URL.Query().Get("payment") == "success", true), http.StatusSeeOther)
+	return nil
+}
+
+func (s *Server) bookingReturnURL(id uuid.UUID, ok, app bool) string {
 	outcome := "failed"
 	if ok {
 		outcome = "success"
 	}
-	return s.cfg.WebURL + "/bookings/" + id.String() + "?payment=" + outcome
+	base := s.cfg.WebURL
+	if app {
+		base = appScheme + ":/"
+	}
+	return base + "/bookings/" + id.String() + "?payment=" + outcome
 }
 
 // settle verifies a gateway notification and applies it. It reports whether
@@ -380,7 +418,7 @@ func (s *Server) sandboxComplete(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	http.Redirect(w, r, s.bookingReturnURL(b.ID, confirmed), http.StatusSeeOther)
+	http.Redirect(w, r, s.bookingReturnURL(b.ID, confirmed, fromApp(r)), http.StatusSeeOther)
 	return nil
 }
 

@@ -496,6 +496,43 @@ func TestOnlinePaymentSandbox(t *testing.T) {
 	}
 }
 
+func TestPayingFromTheMobileApp(t *testing.T) {
+	h := newHarness(t)
+	owner, player := h.register("owner"), h.register("player")
+	_, pitchID := h.venueWithPitch(owner)
+	b := h.expect(h.do("POST", "/v1/bookings", player.Token, map[string]any{
+		"pitchId": pitchID, "startsAt": slot(2, 19), "paymentMethod": "online",
+	}), 201)
+	co := h.expect(h.do("POST", "/v1/bookings/"+b.str("id")+"/checkout?app=true", player.Token, nil), 200)
+	page := h.do("GET", strings.TrimPrefix(co.str("url"), "http://api.test"), "", nil)
+	if csp := page.Header.Get("Content-Security-Policy"); !strings.Contains(csp, "moulballon:") {
+		t.Errorf("the form may not lead back to the app: %s", csp)
+	}
+	action := regexp.MustCompile(`action="http://api.test([^"]+)"`).FindStringSubmatch(string(page.Raw))
+	if action == nil {
+		t.Fatalf("no form on the checkout page: %s", page.Raw)
+	}
+	form := url.Values{"outcome": {"approve"}}
+	for _, m := range regexp.MustCompile(`name="([^"]+)" value="([^"]*)"`).FindAllStringSubmatch(string(page.Raw), -1) {
+		if m[1] != "outcome" {
+			form.Set(m[1], htmlUnescape(m[2]))
+		}
+	}
+	req := mustReq("POST", h.http.URL+htmlUnescape(action[1]), strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	want := "moulballon://bookings/" + b.str("id") + "?payment=success"
+	if got := h.send(req).Header.Get("Location"); got != want {
+		t.Errorf("after paying: %q, want %q", got, want)
+	}
+	// Gateways come back through a page of the API, by link or by form.
+	for _, method := range []string{"GET", "POST"} {
+		r := h.do(method, "/v1/payments/return/"+b.str("id")+"?payment=failed", "", nil)
+		if got := r.Header.Get("Location"); r.Status != 303 || got != "moulballon://bookings/"+b.str("id")+"?payment=failed" {
+			t.Errorf("%s return: %d %q", method, r.Status, got)
+		}
+	}
+}
+
 func htmlUnescape(s string) string {
 	return strings.NewReplacer("&amp;", "&", "&#43;", "+", "&#34;", `"`, "&#39;", "'", "&lt;", "<", "&gt;", ">").Replace(s)
 }

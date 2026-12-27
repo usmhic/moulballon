@@ -685,6 +685,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/payments/return/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Return to the mobile app
+         * @description Where the gateway sends a payer who came from the mobile app. Redirects to the booking in the app. It proves nothing about the payment.
+         */
+        get: operations["paymentReturn"];
+        put?: never;
+        /** Return to the mobile app (gateways that post) */
+        post: operations["paymentReturnPost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/payments/cmi/callback": {
         parameters: {
             query?: never;
@@ -2978,7 +2999,10 @@ export interface operations {
     };
     checkoutBooking: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Set by the mobile app: after paying, the browser goes back to the app (`moulballon://bookings/{id}?payment=success` or `failed`) and not to the web app. */
+                app?: boolean;
+            };
             header?: never;
             path: {
                 id: components["parameters"]["id"];
@@ -3006,6 +3030,7 @@ export interface operations {
             query: {
                 exp: number;
                 sig: string;
+                app?: boolean;
             };
             header?: never;
             path: {
@@ -3024,7 +3049,7 @@ export interface operations {
                     "text/html": string;
                 };
             };
-            /** @description Already settled; redirects to the web app */
+            /** @description Already settled; redirects to the web or mobile app */
             303: {
                 headers: {
                     [name: string]: unknown;
@@ -3032,6 +3057,52 @@ export interface operations {
                 content?: never;
             };
             403: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    paymentReturn: {
+        parameters: {
+            query?: {
+                payment?: "success" | "failed";
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Redirects to the mobile app */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    paymentReturnPost: {
+        parameters: {
+            query?: {
+                payment?: "success" | "failed";
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Redirects to the mobile app */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             default: components["responses"]["Error"];
         };
     };

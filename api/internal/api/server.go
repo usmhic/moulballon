@@ -152,6 +152,8 @@ func (s *Server) Routes() []Route {
 		{"POST", "/v1/bookings/{id}/cancel", User, s.cancelBooking},
 		{"POST", "/v1/bookings/{id}/checkout", User, s.checkoutBooking},
 		{"GET", "/v1/payments/checkout/{id}", Public, s.checkoutPage},
+		{"GET", "/v1/payments/return/{id}", Public, s.paymentReturn},
+		{"POST", "/v1/payments/return/{id}", Public, s.paymentReturn},
 		{"POST", "/v1/payments/cmi/callback", Public, s.cmiCallback},
 		{"POST", "/v1/payments/sandbox/complete", Public, s.sandboxComplete},
 
