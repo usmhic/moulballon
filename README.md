@@ -30,6 +30,15 @@ guide, and [how to start with an AI coding assistant](https://usmhic.github.io/m
   <img src="docs/images/venue-mobile-ar.png" alt="Venue page in Arabic, laid out right to left" width="25%">
 </p>
 
+The iPhone and Android app, here on Android:
+
+<p>
+  <img src="docs/site/shots/en/phone-games.webp" alt="The games of the app, with filters for the day and the city" width="23%">
+  <img src="docs/site/shots/en/phone-venue.webp" alt="Booking a pitch in the app: the day, the time and the total" width="23%">
+  <img src="docs/site/shots/fr/phone-group.webp" alt="The members of a group, in French" width="23%">
+  <img src="docs/site/shots/ar/phone-me.webp" alt="The page of a player in Arabic, right to left" width="23%">
+</p>
+
 More screenshots (the games list, a game in French, the home page in Spanish
 and a player's profile) are in the [screenshot gallery](docs/design.md#screenshots).
 
