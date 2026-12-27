@@ -17,3 +17,6 @@ api/moulballon
 # Documentation site (docs/site)
 docs/site/node_modules/
 docs/site/dist/
+
+# Pictures of the mobile walkthroughs (scripts/native-walkthrough.sh)
+/walkthrough/

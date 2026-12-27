@@ -1,7 +1,8 @@
 # Common tasks. Run `make help` for the list. CI runs the same targets.
 
 SHELL := /bin/bash
-WEB   := pnpm --dir web
+WEB    := pnpm --dir web
+MOBILE := pnpm --dir mobile
 # Formats the Markdown, YAML and examples outside web/ (web/ has its own setup).
 PRETTIER := web/node_modules/.bin/prettier
 DEV_COMPOSE := docker compose -f docker-compose.yml -f docker-compose.dev.yml
@@ -64,6 +65,19 @@ test-e2e: ## Browser tests (Playwright) against a running stack, see docs/develo
 .PHONY: api-types
 api-types: ## Regenerate the web app's types from the OpenAPI contract
 	$(WEB) api:types
+
+# ---- Mobile app --------------------------------------------------------
+
+.PHONY: mobile-install mobile dev-mobile
+mobile-install: ## Install the dependencies of the phone app
+	$(MOBILE) install --frozen-lockfile
+mobile: ## Lint, type-check, test and bundle the phone app
+	$(MOBILE) lint
+	$(MOBILE) check
+	$(MOBILE) test
+	$(MOBILE) bundle
+dev-mobile: ## Start the phone app's development server (see mobile/README.md)
+	$(MOBILE) start
 
 # ---- Build -------------------------------------------------------------
 

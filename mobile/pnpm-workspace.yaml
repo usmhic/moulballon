@@ -1,0 +1,4 @@
+# The app is a project of its own, like web/. React Native works best with a flat node_modules.
+packages:
+  - '.'
+nodeLinker: hoisted

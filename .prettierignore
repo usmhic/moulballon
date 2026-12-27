@@ -1,4 +1,5 @@
-# The web app has its own Prettier setup (see web/).
+# The web and mobile apps have their own Prettier setup.
 web/
+mobile/
 api/openapi/openapi.yaml
 docs/site/dist/

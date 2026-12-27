@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "Moul Ballon",
+    "slug": "moulballon",
+    "scheme": "moulballon",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ma.moulballon.app",
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "ma.moulballon.app",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/monochrome-icon.png",
+        "backgroundColor": "#095c39"
+      },
+      "blockedPermissions": ["android.permission.CAMERA", "android.permission.RECORD_AUDIO"]
+    },
+    "extra": { "supportsRTL": true },
+    "locales": {
+      "en": "./locales/en.json",
+      "fr": "./locales/fr.json",
+      "es": "./locales/es.json",
+      "ar": "./locales/ar.json"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-localization",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-image",
+      [
+        "expo-splash-screen",
+        { "image": "./assets/mark.png", "imageWidth": 140, "backgroundColor": "#095c39" }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Moul Ballon shows the games and pitches near you, and the place of a game you organise.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Moul Ballon opens your photos so you can choose a profile picture.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}

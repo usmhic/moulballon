@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "يعرض مول البالون المباريات والملاعب القريبة منك، ومكان المباراة التي تنظمها.",
+    "NSPhotoLibraryUsageDescription": "يفتح مول البالون صورك لتختار صورة ملفك الشخصي.",
+    "CFBundleDisplayName": "مول البالون"
+  },
+  "android": {
+    "app_name": "مول البالون"
+  }
+}

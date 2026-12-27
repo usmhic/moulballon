@@ -1,0 +1,71 @@
+# The website's phones (docs/site/shots), on Android, once per language. LANGUAGE is a label of the
+# language menu; FOLDER, a folder of docs/site/shots; the others, pages of the demo data.
+appId: ma.moulballon.app
+name: The website's pictures
+---
+- launchApp:
+    clearState: true
+- openLink: 'moulballon:///login'
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 60000
+- tapOn: 'Email'
+- inputText: 'yassine@moulballon.test'
+- tapOn: 'Password'
+- inputText: 'demo-password'
+- pressKey: Enter
+- extendedWaitUntil:
+    notVisible: 'Welcome back'
+    timeout: 60000
+- runFlow:
+    when:
+      true: ${FOLDER != 'en'}
+    commands:
+      - launchApp
+      - tapOn: 'Me'
+      - scrollUntilVisible:
+          element: 'Language: English'
+          centerElement: true
+          timeout: 60000
+      - tapOn: 'Language: English'
+      - waitForAnimationToEnd
+      - tapOn: ${LANGUAGE}
+      - waitForAnimationToEnd
+# Started again, the app opens on its first page with nothing behind it.
+- launchApp
+- extendedWaitUntil:
+    visible: '.*Match du soir à Malabata.*'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${FOLDER}/phone-games
+- openLink: 'moulballon:///games/${GAME}'
+- extendedWaitUntil:
+    visible: '.*Yassine El Amrani.*'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${FOLDER}/phone-game
+- openLink: 'moulballon:///venues/${VENUE}'
+- extendedWaitUntil:
+    visible: 'Terrain A.*'
+    timeout: 60000
+- waitForAnimationToEnd
+- tapOn:
+    id: 'day-1'
+- extendedWaitUntil:
+    visible: '18:00'
+    timeout: 60000
+- tapOn: '18:00'
+- waitForAnimationToEnd
+- takeScreenshot: ${FOLDER}/phone-pitch
+- openLink: 'moulballon:///groups/${GROUP}?tab=members'
+- extendedWaitUntil:
+    visible: '.*Hamza Ouazzani.*'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${FOLDER}/phone-group
+- openLink: 'moulballon:///me'
+- extendedWaitUntil:
+    visible: '.*Match du soir à Malabata.*'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${FOLDER}/phone-me

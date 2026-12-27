@@ -1,0 +1,55 @@
+# The same player, still signed in, in Arabic. Runs after play.yaml.
+appId: ma.moulballon.app
+name: In Arabic
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'Me'
+    timeout: 60000
+- tapOn: 'Me'
+- scrollUntilVisible:
+    element: 'Language: English'
+    centerElement: true
+    timeout: 60000
+- tapOn: 'Language: English'
+- waitForAnimationToEnd
+- takeScreenshot: 20-languages
+- tapOn: 'العربية'
+# The app starts again, the other way around.
+- extendedWaitUntil:
+    visible: 'المباريات'
+    timeout: 60000
+- launchApp
+- extendedWaitUntil:
+    visible: 'المجموعات'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 21-games-ar
+- tapOn: 'الملاعب'
+- waitForAnimationToEnd
+- takeScreenshot: 22-pitches-ar
+- tapOn: 'المجموعات'
+- waitForAnimationToEnd
+- takeScreenshot: 23-groups-ar
+- tapOn: 'حسابي'
+- extendedWaitUntil:
+    visible: 'مبارياتك القادمة'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 24-me-ar
+- tapOn: '.*Five de Nora.*'
+- extendedWaitUntil:
+    visible: 'تعديل المباراة'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 25-game-ar
+- scrollUntilVisible:
+    element: 'تعديل المباراة'
+    centerElement: true
+    timeout: 60000
+- tapOn: 'تعديل المباراة'
+- extendedWaitUntil:
+    visible: 'المستوى.*'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 26-edit-ar

@@ -1,0 +1,173 @@
+name: Mobile native
+
+# Builds the app for both platforms, unsigned, then joins a game, books a pitch and pays for it on an
+# Android emulator and an iPhone simulator, like a person would. The JavaScript bundle alone cannot tell whether the native
+# parts (tab bar, headers, pickers, keyboard) build and work together. The pictures are in the run's
+# artifacts, with a small sheet of them at the end of each job's log.
+on:
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - 'web/src/lib/**'
+      - '.github/workflows/mobile-native.yml'
+      - 'scripts/native-*'
+  push:
+    branches: [main, claude/determined-brahmagupta-dcxt8k]
+    paths:
+      - 'mobile/**'
+      - 'web/src/lib/**'
+      - '.github/workflows/mobile-native.yml'
+      - 'scripts/native-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-native-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EXPO_NO_TELEMETRY: '1'
+  MAESTRO_CLI_NO_ANALYTICS: '1'
+  # The first start on a cold iPhone simulator takes minutes.
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: '300000'
+  MAESTRO_VERSION: '2.14.0'
+  DATABASE_URL: postgres://moulballon@localhost:5432/moulballon?sslmode=disable
+
+jobs:
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: moulballon
+          POSTGRES_DB: moulballon
+          # Throwaway database that only lives for this job.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U moulballon"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: mobile/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: mobile/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Generate the native project
+        run: pnpm exec expo prebuild --platform android --no-install
+      - name: Build
+        working-directory: mobile/android
+        env:
+          # The emulator's name for the machine it runs on.
+          EXPO_PUBLIC_API_URL: http://10.0.2.2:8080
+        run: |
+          # Only this build may talk to a server without encryption.
+          sed -i 's/<application /<application android:usesCleartextTraffic="true" /' app/src/main/AndroidManifest.xml
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+      - name: Start a server with the demo data
+        working-directory: .
+        env:
+          PUBLIC_URL: http://10.0.2.2:8080
+        run: scripts/native-server.sh
+      - name: Allow the emulator to use the processor's virtualisation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Use the app like a person would
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            adb install mobile/android/app/build/outputs/apk/release/app-release.apk
+            scripts/native-walkthrough.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-screens
+          path: walkthrough/
+
+  ios:
+    name: iPhone
+    runs-on: macos-26
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: mobile/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: mobile/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Generate the native project
+        run: pnpm exec expo prebuild --platform ios --no-install
+      - name: Install pods
+        working-directory: mobile/ios
+        run: pod install
+      - name: Build
+        working-directory: mobile/ios
+        env:
+          EXPO_PUBLIC_API_URL: http://localhost:8080
+        run: >-
+          xcodebuild -quiet -workspace MoulBallon.xcworkspace -scheme MoulBallon -configuration Release
+          -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build
+          ARCHS=arm64 CODE_SIGN_IDENTITY=- build
+      - name: Start a server with the demo data
+        working-directory: .
+        run: |
+          brew install postgresql@18
+          export PATH="$(brew --prefix postgresql@18)/bin:$PATH"
+          initdb --username=moulballon --auth=trust "$RUNNER_TEMP/db" > /dev/null
+          pg_ctl -D "$RUNNER_TEMP/db" -l "$RUNNER_TEMP/db.log" -w start
+          createdb --username=moulballon --host=localhost moulballon
+          scripts/native-server.sh
+      - name: Use the app like a person would
+        working-directory: .
+        run: |
+          phone=$(xcrun simctl list devices available | grep -m1 -E 'iPhone 17 \(' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$phone" && xcrun simctl bootstatus "$phone"
+          xcrun simctl install "$phone" mobile/ios/build/Build/Products/Release-iphonesimulator/MoulBallon.app
+          scripts/native-walkthrough.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: iphone-screens
+          path: walkthrough/

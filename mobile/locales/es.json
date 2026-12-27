@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Moul Ballon muestra los partidos y los campos cerca de ti, y el lugar de un partido que organizas.",
+    "NSPhotoLibraryUsageDescription": "Moul Ballon abre tus fotos para que elijas tu foto de perfil.",
+    "CFBundleDisplayName": "Moul Ballon"
+  },
+  "android": {
+    "app_name": "Moul Ballon"
+  }
+}
