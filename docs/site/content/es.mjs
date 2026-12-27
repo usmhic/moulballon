@@ -113,6 +113,7 @@ export default {
         'Partidos, listas de espera y grupos semanales',
         'Reserva de pistas, en efectivo o con tarjeta mediante CMI',
         'Un panel para los dueños de pistas',
+        'Una aplicación para iPhone y Android, y una web',
         'Doce ciudades abiertas, en cuatro idiomas',
       ],
     ],

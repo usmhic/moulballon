@@ -14,6 +14,9 @@ Moul Ballon is a pickup football and pitch booking app for Morocco, in French
 - `web/`: SvelteKit 3 (Svelte 5 runes), Tailwind CSS 4, Node adapter. Server
   rendered; every change is a form action. Talks only to the API, through a
   client typed from the OpenAPI contract.
+- `mobile/`: Expo (React Native) app for players on iPhone and Android, its own
+  pnpm package. It shares texts, formats and API types with the web app by
+  importing `web/src/lib` as `#lib/*`. Read `mobile/README.md` first.
 - `examples/`: an API client script and a push gateway, both tested in CI.
 - `docs/`: architecture, scaling, configuration, deployment, development, API,
   payments, push notifications, and a tutorial. `docs/site/` turns them into the
@@ -42,6 +45,7 @@ make lint             # golangci-lint, ESLint, Redocly
 make typecheck        # go vet + svelte-check
 make test             # Go (-race) + Vitest + examples
 make build
+make mobile           # lint, types, tests and bundle of the phone app
 ```
 
 - Database tests run only when `TEST_DATABASE_URL` points to a disposable
@@ -68,6 +72,8 @@ make build
 | `brand/`                                                       | Logo files; `pnpm --dir web icons` redraws the icons        |
 | `web/src/app.css`                                              | Colour, type and component tokens; see `docs/design.md`     |
 | `web/src/lib/api/schema.d.ts`                                  | Generated from the contract; never edit by hand             |
+| `mobile/app/`, `mobile/src/`                                   | Screens of the phone app, and what they share               |
+| `mobile/walkthrough/`                                          | Steps run on simulators (`mobile-native.yml`)               |
 | `web/e2e/`                                                     | Playwright tests                                            |
 | `web/scripts/screenshots.mjs`                                  | Takes `docs/images/*.png` from the demo data                |
 
@@ -95,6 +101,10 @@ the page keeps its tab and filters. Guard pages with `requireUser`,
 **New text**: add the key to `fr.ts` first, then `en.ts`, `ar.ts` and `es.ts`
 with the same placeholders; `i18n.test.ts` checks all four. Plural messages are objects
 keyed by CLDR category (`one`, `few`, `many`, `other`…) and read `n`.
+
+**Shared code**: files of `web/src/lib` that `mobile/` imports (`api/`, `format.ts`,
+`cities.ts`, `notifications.ts`, `i18n/translate.ts` and the messages) must not use
+Svelte, `$app` or Node. Run `make mobile` after changing them.
 
 **Database change**: add the next numbered file in `api/migrations/` with
 `-- +goose Up` and `-- +goose Down` sections. Keep it backward compatible with

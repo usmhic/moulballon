@@ -12,6 +12,12 @@ First public release.
 
 ### Added
 
+- An iPhone and Android app for players (`mobile/`): find and join games, organise
+  one, book a pitch and pay for it, groups, players, notifications and profile, in
+  four languages, light and dark, with the phone's own controls.
+- `POST /v1/bookings/{id}/checkout?app=true` brings players back to the phone app
+  after paying, through `moulballon://`.
+
 - Made for the thumb on phones: the button to join a game stays above the tab
   bar, the filters of the games page fold away, choosing a photo is enough to
   send it, number fields open the number keyboard, and buttons answer the tap.

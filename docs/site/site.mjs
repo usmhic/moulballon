@@ -42,6 +42,7 @@ export default {
       id: 'build',
       pages: [
         ['development', 'docs/development.md'],
+        ['mobile', 'mobile/README.md'],
         ['configuration', 'docs/configuration.md'],
         ['deployment', 'docs/deployment.md'],
       ],
@@ -104,8 +105,9 @@ export default {
     [['Go 1.27', 'net/http', 'pgx', 'goose'], 'api'],
     [['PostgreSQL 18', 'GiST', 'earthdistance'], 'db'],
     [['SvelteKit 3', 'Svelte 5', 'Tailwind CSS 4', 'MapLibre GL'], 'web'],
+    [['Expo 58', 'React Native', 'SwiftUI', 'Jetpack Compose'], 'mobile'],
     [['OpenAPI 3.1', 'openapi-fetch', 'Redocly'], 'contract'],
-    [['go test', 'Vitest', 'Playwright'], 'tests'],
+    [['go test', 'Vitest', 'Playwright', 'Maestro'], 'tests'],
     [['Docker', 'GitHub Actions', 'GHCR'], 'ops'],
   ],
   sample: {
@@ -133,7 +135,7 @@ export default {
   contributeCommands: [
     'git clone https://github.com/usmhic/moulballon.git\nmake install\nmake dev-db',
     'make dev-api    # http://localhost:8080\nmake seed\nmake dev-web    # http://localhost:5173',
-    'make format-check lint typecheck test',
+    'make format-check lint typecheck test\nmake mobile',
     'git switch -c feat/my-idea\ngit commit -m "feat(web): my idea"',
   ],
   wayLinks: [

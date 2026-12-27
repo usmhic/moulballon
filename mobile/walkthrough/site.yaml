@@ -40,7 +40,7 @@ name: The website's pictures
 - takeScreenshot: ${FOLDER}/phone-games
 - openLink: 'moulballon:///games/${GAME}'
 - extendedWaitUntil:
-    visible: '.*Yassine El Amrani.*'
+    visible: '.*Merkala.*'
     timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: ${FOLDER}/phone-game
@@ -56,7 +56,7 @@ name: The website's pictures
     timeout: 60000
 - tapOn: '18:00'
 - waitForAnimationToEnd
-- takeScreenshot: ${FOLDER}/phone-pitch
+- takeScreenshot: ${FOLDER}/phone-venue
 - openLink: 'moulballon:///groups/${GROUP}?tab=members'
 - extendedWaitUntil:
     visible: '.*Hamza Ouazzani.*'

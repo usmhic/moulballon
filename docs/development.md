@@ -39,6 +39,7 @@ make lint           # golangci-lint, ESLint, OpenAPI lint
 make typecheck      # go vet and svelte-check
 make test           # Go and web unit tests, examples
 make build          # API binary and web build
+make mobile         # lint, types, tests and bundle of the phone app
 ```
 
 `make format` fixes formatting.
@@ -70,6 +71,12 @@ make test-e2e
 Set `E2E_BASE_URL` to test another address. The sign-in limit allows 10
 attempts a minute from one address, so wait a minute between repeated full
 runs.
+
+### Phone app
+
+`make mobile` needs no simulator. The **Mobile native** workflow does the rest: it
+builds the app for both platforms and walks through it on an Android emulator and an
+iPhone simulator with the demo data. See [the app's README](../mobile/README.md).
 
 ## Changing the API
 

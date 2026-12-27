@@ -113,6 +113,7 @@ export default {
         'Matchs, listes d’attente et groupes hebdomadaires',
         'Réservation payée en espèces ou par carte, avec CMI',
         'Un tableau de bord pour les terrains',
+        'Une application iPhone et Android, et un site',
         'Douze villes ouvertes, en quatre langues',
       ],
     ],

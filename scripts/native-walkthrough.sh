@@ -38,7 +38,9 @@ if [ "$(uname)" = Linux ]; then
   api=http://localhost:8080/v1
   first() { python3 -c 'import json, sys; d = json.load(sys.stdin); print((d if isinstance(d, list) else d["items"])[0]["id"])'; }
   venue=$(curl --silent --fail "$api/venues?q=Five%20Arena&cityId=tangier" | first)
-  game=$(curl --silent --fail "$api/games?cityId=tangier" | first)
+  # One that the player of these pictures has not joined, so they show the button.
+  game=$(curl --silent --fail "$api/games?cityId=tangier" |
+    python3 -c 'import json, sys; print(next(g["id"] for g in json.load(sys.stdin)["items"] if "Merkala" in g["title"]))')
   token=$(curl --silent --fail "$api/auth/login" --json \
     '{"email":"yassine@moulballon.test","password":"demo-password"}' |
     python3 -c 'import json, sys; print(json.load(sys.stdin)["accessToken"])')

@@ -7,7 +7,7 @@
 
 **Find pickup football games, book pitches, and play with your crew.**
 
-Moul Ballon is an open source web app for amateur football across Morocco,
+Moul Ballon is an open source web and phone app for amateur football across Morocco,
 from Tangier to Agadir, in French, Arabic, English and Spanish. Players find a
 game or a free pitch near them, organisers fill their teams, and venue owners
 take bookings without a notebook. Cities, regions and languages are data:
@@ -57,8 +57,9 @@ and a player's profile) are in the [screenshot gallery](docs/design.md#screensho
 - **Its own identity:** a logo, a palette of pitch green and training-bib
   orange, and self-hosted typefaces (Archivo and Cairo), with text contrast
   that meets WCAG AA. See [design](docs/design.md).
-- **Works on phones:** responsive from 360px wide, with a web app manifest for
-  adding it to the home screen.
+- **An iPhone and Android app** for players, with the phone's own controls, in
+  light and dark: see [`mobile/`](mobile/README.md). The website works on phones
+  too, from 360px wide, and can be added to the home screen.
 
 ## Quick start with Docker
 
@@ -104,6 +105,8 @@ make seed        # demo data (in another terminal)
 make dev-web     # web app with hot reload on http://localhost:5173
 ```
 
+For the phone app, see [`mobile/README.md`](mobile/README.md).
+
 Copy `api/.env.example` to `api/.env` and `web/.env.example` to `web/.env` to
 change settings. Run the checks with `make lint format-check typecheck test`,
 and see `make help` for everything else. [Development](docs/development.md)
@@ -129,25 +132,29 @@ web/                  SvelteKit web app (server-rendered, Node.js)
   src/lib/server/       API client, session cookies, form helpers
   e2e/                  Playwright browser tests
   scripts/              screenshots for the docs (pnpm screenshots)
+mobile/               iPhone and Android app for players (Expo), shares web/src/lib
+  app/                  screens, one file per route
+  src/                  session, texts, colours and shared controls
+  walkthrough/          steps run on simulators in CI
 examples/             API client script and push gateway, see examples/README.md
 docs/                 architecture, design, configuration, deployment, development
 docker-compose.yml    the whole stack with demo data
 Makefile              lint, test, build and run commands, also used by CI
 ```
 
-The API and the web app keep the stack's usual top-level folders (`api/`,
-`web/`) rather than `apps/<name>/`.
+The three apps keep the usual top-level folders (`api/`, `web/`, `mobile/`) rather than `apps/<name>/`.
 
 ## Configuration
 
-Both apps are configured with environment variables, and each place you run
+The apps are configured with environment variables, and each place you run
 them from has a short example file to copy:
 
-| File                                   | Copy to    | Used by                        |
-| -------------------------------------- | ---------- | ------------------------------ |
-| [`.env.example`](.env.example)         | `.env`     | `docker compose up`            |
-| [`api/.env.example`](api/.env.example) | `api/.env` | `make dev-api` and `make seed` |
-| [`web/.env.example`](web/.env.example) | `web/.env` | `make dev-web`                 |
+| File                                         | Copy to       | Used by                        |
+| -------------------------------------------- | ------------- | ------------------------------ |
+| [`.env.example`](.env.example)               | `.env`        | `docker compose up`            |
+| [`api/.env.example`](api/.env.example)       | `api/.env`    | `make dev-api` and `make seed` |
+| [`web/.env.example`](web/.env.example)       | `web/.env`    | `make dev-web`                 |
+| [`mobile/.env.example`](mobile/.env.example) | `mobile/.env` | `make dev-mobile`              |
 
 The files hold only what you are likely to change. Every variable, its default
 and its meaning is listed in
@@ -165,6 +172,7 @@ built from this repository by [docs/site](docs/site/README.md).
 - [Configuration](docs/configuration.md): every environment variable
 - [Deployment](docs/deployment.md): images, reverse proxy, database, backups
 - [Development](docs/development.md): setup, tests, translations, screenshots, the API contract
+- [Phone app](mobile/README.md): run it, how it is built, native controls
 - [API](docs/api.md): authentication, errors and conventions of the REST API
 - [Payments](docs/payments.md): cash, the CMI gateway and the sandbox
 - [Push notifications](docs/push-notifications.md): the webhook and its signature

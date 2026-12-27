@@ -179,6 +179,21 @@ docker compose exec -T db pg_restore -U moulballon -d moulballon --clean --if-ex
 Managed PostgreSQL services make their own backups; see
 [scaling](scaling.md).
 
+## Phone app
+
+The app in [`mobile/`](../mobile/README.md) is built for the stores separately:
+
+1. Set `EXPO_PUBLIC_API_URL` (the API's public `https://` address) and
+   `EXPO_PUBLIC_WEB_URL` (the website's). They are fixed at build time.
+2. Change `ios.bundleIdentifier`, `android.package` and the name in
+   `mobile/app.json` if you publish your own version.
+3. Build and submit with [EAS](https://docs.expo.dev/build/introduction/)
+   (`eas build --platform all`, then `eas submit`), or with
+   `pnpm --dir mobile exec expo prebuild` and Xcode or Gradle. You need your own
+   Apple and Google developer accounts.
+
+`PUBLIC_URL` must be reachable from phones: card payments open there.
+
 ## Before going live
 
 - `APP_ENV=production`. This refuses the sandbox payment provider and the demo

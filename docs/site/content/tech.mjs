@@ -9,7 +9,7 @@ export default {
   },
   tech: {
     title: 'Small parts, hard rules',
-    lead: 'One Go binary, one PostgreSQL database and one server-rendered web app. The rules that matter are enforced by the database itself.',
+    lead: 'One Go binary, one PostgreSQL database, one server-rendered web app and one phone app. The rules that matter are enforced by the database itself.',
     facts: [
       ['{endpoints}', 'API endpoints, all in the contract'],
       ['1', 'binary for the API, worker and CLI'],
@@ -110,11 +110,18 @@ export default {
           'Web app',
           'Server-rendered, with form actions. Maps load only on the pages that show one.',
         ],
+        mobile: [
+          'Phone app',
+          'The phone’s own controls on iPhone and Android, with the web app’s texts and types.',
+        ],
         contract: [
           'API contract',
-          'One file, linted, from which the web client’s types are generated.',
+          'One file, linted, from which both clients’ types are generated.',
         ],
-        tests: ['Tests', 'Handlers run against a real database, and browsers run the whole stack.'],
+        tests: [
+          'Tests',
+          'Handlers run against a real database, browsers run the whole stack, and simulators walk through the phone app.',
+        ],
         ops: [
           'Delivery',
           'Images for amd64 and arm64, a health check in each, and one Compose file.',
@@ -140,7 +147,7 @@ export default {
         ['OpenFreeMap', 'Free map tiles through MapLibre, replaceable with your own style URL.'],
         [
           'Your app',
-          'The API is public and documented. A mobile app or a script can use it like the web app does.',
+          'The API is public and documented. The phone app uses it, and a script can too.',
         ],
       ],
     },
@@ -278,6 +285,7 @@ export default {
     design: ['Design system', 'Logo, colours, type and accessibility rules'],
     scaling: ['Scaling and hosting', 'Three stages, where to host each part, and rough costs'],
     development: ['Development', 'Set up, test, debug and change the API'],
+    mobile: ['Phone app', 'The iPhone and Android app: how to run it and how it is built'],
     configuration: ['Configuration', 'Every setting, its default and when you need it'],
     deployment: ['Deployment', 'Put it online with HTTPS, backups and updates'],
     api: ['Using the API', 'Sign in, paginate, handle errors'],

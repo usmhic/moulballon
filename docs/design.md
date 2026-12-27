@@ -194,6 +194,12 @@ logo's ball), `PitchArt` (drawn in place of a missing photo), `Icon` (one inline
 - **Motion and colour.** Nothing depends on colour alone: a full game says
   "Full", not only a grey bar.
 
+## Phone app
+
+The [phone app](../mobile/README.md) keeps the brand and leaves the rest to the phone: its tab bar,
+headers, menus, date pickers and icons are the system's. `mobile/src/theme.ts` holds the same palette
+for light and dark, titles use Archivo or Cairo like the website, and text uses the system font.
+
 ## Screenshots
 
 Taken from the demo data with `pnpm --dir web screenshots` (see
@@ -216,7 +222,7 @@ Taken from the demo data with `pnpm --dir web screenshots` (see
 ## Changing the design
 
 1. Change the tokens or classes in `web/src/app.css`. Keep the names; pages
-   depend on them.
+   depend on them. Colours have a twin in `mobile/src/theme.ts`.
 2. Check contrast for any new text colour (for example with the
    [WebAIM contrast checker](https://webaim.org/resources/contrastchecker/))
    and update the tables above.

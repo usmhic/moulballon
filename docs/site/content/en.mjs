@@ -110,6 +110,7 @@ export default {
         'Games, waiting lists and weekly groups',
         'Pitch booking, paid in cash or by card through CMI',
         'A dashboard for venues',
+        'An iPhone and Android app, and a website',
         'Twelve cities open, in four languages',
       ],
     ],

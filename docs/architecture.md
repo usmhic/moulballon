@@ -4,13 +4,13 @@ This page explains how Moul Ballon works today. [Scaling and hosting](scaling.md
 covers how to run it for more players, and the [tutorial](tutorial/README.md)
 walks through the code with a real request.
 
-Moul Ballon has three parts: a PostgreSQL database, a Go API that owns all data
-and rules, and a SvelteKit web app that renders pages on the server and talks
-to the API.
+Moul Ballon has four parts: a PostgreSQL database, a Go API that owns all data
+and rules, a SvelteKit web app that renders pages on the server and talks
+to the API, and a phone app for players that talks to the same API.
 
 ```text
  Browser ──HTML/forms──▶ Web app (SvelteKit, Node.js) ──REST + JSON──▶ API (Go) ──▶ PostgreSQL 18
-    │                                                                    │ │
+    │                    Phone app (Expo) ──REST + JSON───────────────▶  │ │
     └──────────── photos (/media/...) ─────────────────────────────────┘ ├─▶ disk or S3 store
                                                                          ├─▶ SMTP server (password resets)
  Card payment page (CMI) ◀──redirect── API ◀──callback── CMI             └─▶ push gateway (webhook)
@@ -104,12 +104,28 @@ forms when it does.
   [OpenFreeMap](https://openfreemap.org) tiles by default, loaded only on pages
   with a map. When the tiles cannot load, the page says so and keeps working.
 
+## Phone app (`mobile/`)
+
+An [Expo](https://docs.expo.dev) app for iPhone and Android, for players. It
+calls the API directly, with the same rules and rights as any client.
+
+- **Shared with the web app:** texts, date and money formats, cities and the
+  generated API types come from `web/src/lib`, so both say the same thing.
+- **Session:** the tokens stay in the phone's keystore (Keychain or Keystore).
+  Requests that need a new access token share one refresh, because each refresh
+  token works once.
+- **Native controls:** tab bar, headers, menus, date pickers and segments are
+  the system's own, and light, dark and right to left follow the phone and the
+  language.
+- **Not in the app:** the owner and admin spaces, which it opens on the website.
+
 ## Payments
 
 Cash at the venue needs nothing: the booking is confirmed at once. With an
 online provider, the booking waits for payment for 15 minutes; the API sends
 the player to the provider's page, the provider calls the API back with a
-signed result, and the player returns to their booking in the web app. See
+signed result, and the player returns to their booking, on the website or in
+the phone app. See
 [payments](payments.md).
 
 ## Push notifications
