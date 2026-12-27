@@ -1,4 +1,5 @@
 // Helpers to read typed values out of submitted forms.
+import { casablancaToUtc } from '../format.js';
 
 /** A trimmed text field, or an empty string when it is missing. */
 export function str(fd: FormData, name: string): string {
@@ -52,25 +53,6 @@ export function localDateTime(fd: FormData, name: string): string | undefined {
   const v = str(fd, name);
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)) return undefined;
   return casablancaToUtc(v);
-}
-
-/** Converts a Casablanca wall-clock "YYYY-MM-DDTHH:MM" into an ISO instant. */
-export function casablancaToUtc(local: string): string {
-  // Find the offset Casablanca had at that wall-clock time (handles Ramadan DST changes).
-  const guess = new Date(`${local}:00Z`);
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Africa/Casablanca',
-    hourCycle: 'h23',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).formatToParts(guess);
-  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
-  const asLocal = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'));
-  const offset = asLocal - guess.getTime();
-  return new Date(guess.getTime() - offset).toISOString();
 }
 
 /** Only allow same-site relative redirects. */

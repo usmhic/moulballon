@@ -55,7 +55,8 @@ export const time = (iso: string | Date, locale: string) =>
 
 /** YYYY-MM-DD of an instant in Casablanca. */
 export function localDate(iso: string | Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TIMEZONE }).format(new Date(iso));
+  // From the parts: how "en-CA" orders a whole date changes from one phone or browser to the next.
+  return localInput(iso).slice(0, 10);
 }
 
 /** "YYYY-MM-DDTHH:MM" of an instant in Casablanca, for datetime-local inputs. */
@@ -71,6 +72,15 @@ export function localInput(iso: string | Date): string {
   }).formatToParts(new Date(iso));
   const g = (t: string) => parts.find((p) => p.type === t)?.value ?? '00';
   return `${g('year')}-${g('month')}-${g('day')}T${g('hour')}:${g('minute')}`;
+}
+
+/** Converts a Casablanca wall-clock "YYYY-MM-DDTHH:MM" into an ISO instant. */
+export function casablancaToUtc(local: string): string {
+  // Find the offset Casablanca had at that wall-clock time (handles Ramadan DST changes).
+  const guess = new Date(`${local}:00Z`);
+  const asLocal = Date.parse(`${localInput(guess)}:00Z`);
+  const offset = asLocal - guess.getTime();
+  return new Date(guess.getTime() - offset).toISOString();
 }
 
 /** Adds days to a YYYY-MM-DD civil date. */
@@ -110,6 +120,24 @@ export function initials(name: string): string {
     .slice(0, 2)
     .map((w) => w[0]!.toUpperCase())
     .join('');
+}
+
+// Deep colours that sit well beside the brand green; white initials on each of them pass WCAG AA.
+const avatarColours = [
+  '#0f7648',
+  '#0e7490',
+  '#4338ca',
+  '#be123c',
+  '#b45309',
+  '#115e59',
+  '#6d28d9',
+  '#334155',
+];
+
+/** The colour behind a player's initials: always the same one for the same name. */
+export function avatarColour(name: string): string {
+  const hash = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 997, 7);
+  return avatarColours[hash % avatarColours.length]!;
 }
 
 /**

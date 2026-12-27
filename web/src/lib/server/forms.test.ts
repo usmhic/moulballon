@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { localInput } from '../format.js';
-import { all, bool, casablancaToUtc, cents, int, optStr, safeNext, str } from './forms.js';
+import { all, bool, cents, int, optStr, safeNext, str } from './forms.js';
 
 const form = (entries: [string, string][]) => {
   const fd = new FormData();
@@ -36,19 +35,6 @@ describe('form readers', () => {
 
   it('collects repeated fields without blanks', () => {
     expect(all(fd, 'tag')).toEqual(['a', 'b']);
-  });
-});
-
-describe('casablancaToUtc', () => {
-  it('converts Moroccan wall-clock time to UTC', () => {
-    expect(casablancaToUtc('2026-07-01T20:00')).toBe('2026-07-01T19:00:00.000Z');
-  });
-
-  it('round-trips with localInput all year, Ramadan included', () => {
-    for (let month = 0; month < 12; month++) {
-      const instant = new Date(Date.UTC(2026, month, 15, 18, 30)).toISOString();
-      expect(casablancaToUtc(localInput(instant))).toBe(instant);
-    }
   });
 });
 

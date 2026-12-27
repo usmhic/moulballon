@@ -7,6 +7,7 @@ import {
   localInput,
   money,
   weekdayName,
+  casablancaToUtc,
 } from './format.js';
 
 describe('money', () => {
@@ -60,5 +61,18 @@ describe('cityName', () => {
     expect(cityName(tangier, 'fr')).toBe('Tanger');
     expect(cityName(tangier, 'ar')).toBe('طنجة');
     expect(cityName(tangier, 'es')).toBe(tangier.nameFr);
+  });
+});
+
+describe('casablancaToUtc', () => {
+  it('converts Moroccan wall-clock time to UTC', () => {
+    expect(casablancaToUtc('2026-07-01T20:00')).toBe('2026-07-01T19:00:00.000Z');
+  });
+
+  it('round-trips with localInput all year, Ramadan included', () => {
+    for (let month = 0; month < 12; month++) {
+      const instant = new Date(Date.UTC(2026, month, 15, 18, 30)).toISOString();
+      expect(casablancaToUtc(localInput(instant))).toBe(instant);
+    }
   });
 });
