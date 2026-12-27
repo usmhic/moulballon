@@ -87,6 +87,7 @@ export function GameForm({
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={styles.page}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
         {editing ? null : (
           <Section title={t('game.new.where')}>

@@ -40,6 +40,7 @@ export function GroupForm({
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={styles.page}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
         {start ? null : <Text style={styles.body}>{t('groups.createHint')}</Text>}
         <Section>
