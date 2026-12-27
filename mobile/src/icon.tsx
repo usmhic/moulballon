@@ -32,7 +32,7 @@ export const ICONS = {
   lock: { ios: 'lock', android: 'lock', web: 'lock' },
   minus: { ios: 'minus', android: 'remove', web: 'remove' },
   // The mirrored names follow the reading direction of the app.
-  next: { ios: 'chevron.forward', android: 'chevron_right', web: 'chevron_right' },
+  next: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
   offline: { ios: 'wifi.slash', android: 'wifi_off', web: 'wifi_off' },
   people: { ios: 'person.2', android: 'group', web: 'group' },
   person: { ios: 'person.crop.circle', android: 'account_circle', web: 'account_circle' },
@@ -60,8 +60,8 @@ export function Icon({
   color?: ColorValue;
 }) {
   const { colors, rtl } = useUi();
-  // SF Symbols flip "forward" themselves; the Material one has to be mirrored.
-  const flip = rtl && name === 'next' && process.env.EXPO_OS !== 'ios';
+  // The phone would follow its own language here, not the one chosen in the app.
+  const flip = rtl && name === 'next';
   return (
     <SymbolView
       name={ICONS[name]}
