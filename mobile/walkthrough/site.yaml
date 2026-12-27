@@ -39,6 +39,9 @@ name: The website's pictures
 - extendedWaitUntil:
     visible: '.*Match du soir à Malabata.*'
     timeout: 60000
+# After the Enter key, Android marks what the keyboard would press, until a finger touches the screen.
+- tapOn:
+    point: '50%,8%'
 - waitForAnimationToEnd
 - takeScreenshot: ${FOLDER}/phone-games
 - openLink: 'moulballon:///games/${GAME}'

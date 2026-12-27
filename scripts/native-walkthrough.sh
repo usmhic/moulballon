@@ -50,6 +50,8 @@ if [ "$(uname)" = Linux ]; then
     walk "site-${language%%:*}" ../../mobile/walkthrough/site.yaml --env GAME="$game" \
       --env VENUE="$venue" --env GROUP="$group" --env FOLDER="${language%%:*}" \
       --env LANGUAGE="${language#*:}" || failed=1
+    # Maestro keeps them deep inside its debug folder.
+    find "debug-site-${language%%:*}" -name 'phone-*.png' -exec mv {} "${language%%:*}/" \;
   done
   cd ..
 fi
