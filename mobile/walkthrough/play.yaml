@@ -83,6 +83,15 @@ name: Play
     timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: 07-pitch
+# Mostly beyond the edge of the iPhone's screen, where a tap would miss it.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          from: 'Terrain A.*'
+          direction: LEFT
+      - waitForAnimationToEnd
 - tapOn: 'Terrain B.*'
 - tapOn:
     id: 'day-1'
@@ -147,7 +156,7 @@ name: Play
 - takeScreenshot: 13-new-game-end
 - tapOn: 'Publish the game'
 - extendedWaitUntil:
-    visible: 'Five de Nora'
+    visible: 'Invite players'
     timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: 14-my-game
