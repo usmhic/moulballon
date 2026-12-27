@@ -556,7 +556,13 @@ export function Stats({ items }: { items: { value: number; label: string }[] }) 
           }}
         >
           <Text style={styles.number}>{value}</Text>
-          <Text style={[styles.muted, { fontSize: 12, textAlign: 'center' }]}>{label}</Text>
+          <Text
+            numberOfLines={label.includes(' ') ? 2 : 1}
+            adjustsFontSizeToFit
+            style={[styles.muted, { fontSize: 12, textAlign: 'center' }]}
+          >
+            {label}
+          </Text>
         </View>
       ))}
     </View>

@@ -10,7 +10,8 @@
     "build": "node build.mjs && node check.mjs",
     "share": "node share.mjs",
     "dev": "node build.mjs --serve",
-    "screenshots": "node screenshots.mjs"
+    "screenshots": "node screenshots.mjs",
+    "app-pictures": "node app-pictures.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

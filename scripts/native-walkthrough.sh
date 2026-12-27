@@ -18,14 +18,15 @@ fi
 walk() { # name, file, extra options of maestro
   [ "$(uname)" = Linux ] && adb shell am force-stop com.google.android.apps.nexuslauncher
   "$RUNNER_TEMP/maestro/bin/maestro" test --debug-output "$PWD/debug-$1" --flatten-debug-output \
-    "${@:3}" "$2"
+    "${@:3}" "$2" && return
+  tail -n 30 "$PWD/debug-$1/maestro.log" | cut -c 1-400
+  return 1
 }
 
 # Maestro can miss its first launch while a phone that just started is still busy, so it warms up first.
 printf 'appId: ma.moulballon.app\n---\n- launchApp\n' > warm-up.yaml
 for try in 1 2 3; do
   walk "warm-up-$try" warm-up.yaml && break
-  tail -n 30 "debug-warm-up-$try/maestro.log" | cut -c 1-400
   sleep 15
 done
 failed=0

@@ -397,7 +397,7 @@ export const es: Messages = {
   'groups.invitedBy': '{name} te invita a unirte a {group}.',
   'groups.tab.games': 'Partidos',
   'groups.tab.members': 'Miembros',
-  'groups.tab.schedules': 'Partidos semanales',
+  'groups.tab.schedules': 'Semanales',
   'groups.tab.settings': 'Ajustes',
   'groups.newGame': 'Nuevo partido',
   'groups.noGames': 'No hay partidos próximos',
