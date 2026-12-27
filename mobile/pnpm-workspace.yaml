@@ -2,3 +2,5 @@
 packages:
   - '.'
 nodeLinker: hoisted
+# Optional native parts we don't use, such as Reanimated, would come along in versions Expo doesn't know.
+autoInstallPeers: false
