@@ -10,6 +10,7 @@ on:
       - '*.md'
       - 'docs/**'
       - 'examples/**'
+      - 'mobile/README.md'
       - 'brand/**'
       - 'api/openapi/**'
       - .github/workflows/pages.yml
