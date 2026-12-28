@@ -201,7 +201,8 @@ headers, menus, date pickers and icons are the system's. `mobile/src/ui/theme.ts
 for light and dark, titles use Archivo or Cairo like the website, and text uses the system font.
 
 - **System controls** take the brand's green too: menus, segments and date pickers on Android would
-  otherwise use the colours of the wallpaper.
+  otherwise use the colours of the wallpaper. What only the phone can draw, such as the buttons of its
+  alerts and the text cursor, gets the green from `mobile/plugins/brand-tint.js`.
 - **Icons.** The iPhone has a light, a dark and a tinted icon; Android has one that fits any shape and
   a single-colour one for themed home screens. The opening screen is the tile's green, or the night
   green when the phone is dark. `pnpm --dir mobile icons` draws them all from `brand/`.

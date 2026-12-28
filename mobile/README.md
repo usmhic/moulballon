@@ -42,6 +42,7 @@ src/                  each folder only uses the ones below it, which ESLint chec
   api/                  typed API client, its address, and the sign-in kept in the phone's keystore
   device/               the phone's own features: photos, position, sharing, haptics
   domain/               plain rules without React: times, slots, form rules, layout, the app's own texts
+plugins/              the brand's colour for alerts and text cursors, set when the apps are built
 walkthrough/          what the robot does on the simulators, for GitHub Actions
 ```
 

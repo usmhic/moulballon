@@ -35,6 +35,7 @@
       "ar": "./locales/ar.json"
     },
     "plugins": [
+      ["./plugins/brand-tint", { "light": "#0f7648", "dark": "#86e19d" }],
       "expo-router",
       "expo-font",
       "expo-localization",

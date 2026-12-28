@@ -31,5 +31,5 @@ module.exports = tseslint.config(
     },
   },
   ...layers.slice(1),
-  { files: ['*.js'], rules: { '@typescript-eslint/no-require-imports': 'off' } },
+  { files: ['*.js', 'plugins/*.js'], rules: { '@typescript-eslint/no-require-imports': 'off' } },
 );
