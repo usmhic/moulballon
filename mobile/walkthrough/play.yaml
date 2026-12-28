@@ -36,7 +36,7 @@ name: Play
     commands:
       - extendedWaitUntil:
           visible: 'Not Now'
-          timeout: 120000
+          timeout: 20000
           optional: true
       - tapOn:
           text: 'Not Now'
@@ -125,6 +125,16 @@ name: Play
 - waitForAnimationToEnd
 - takeScreenshot: 09-pay
 - tapOn: 'Approve test payment'
+# A busy simulator can lose a tap on this page, which runs outside the app. A person then taps again.
+- extendedWaitUntil:
+    notVisible: 'Approve test payment'
+    timeout: 60000
+    optional: true
+- runFlow:
+    when:
+      visible: 'Approve test payment'
+    commands:
+      - tapOn: 'Approve test payment'
 - extendedWaitUntil:
     visible: '.*Payment received.*'
     timeout: 120000

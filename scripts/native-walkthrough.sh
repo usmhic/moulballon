@@ -93,6 +93,8 @@ if [ "$(uname)" = Linux ]; then
 else
   find ~/Library/Logs/DiagnosticReports -name '*.ips' -exec head -c 6000 {} \; 2> /dev/null
 fi
+# What reached the server, to tell a lost tap from a problem in the app.
+[ $failed = 0 ] || grep -v '"path":"/healthz"' "$RUNNER_TEMP/api.log" | tail -n 80 | cut -c 1-300
 # A small contact sheet in the log, for those who cannot download the artifact.
 python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install --quiet pillow
 "$RUNNER_TEMP/py/bin/python" ../scripts/native-contact-sheet.py . || true
