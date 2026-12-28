@@ -1,0 +1,12 @@
+# The website's tablet, in the dark. site.yaml has just chosen the language. FOLDER as there.
+appId: ma.moulballon.app
+name: The website's tablet
+---
+- launchApp
+- extendedWaitUntil:
+    visible: '.*Match du soir à Malabata.*'
+    timeout: 120000
+- tapOn:
+    point: '50%,4%'
+- waitForAnimationToEnd
+- takeScreenshot: ${FOLDER}/tablet-home

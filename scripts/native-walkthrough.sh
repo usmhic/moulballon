@@ -48,11 +48,16 @@ for try in 1 2 3; do
   sleep 15
 done
 failed=0
-for name in play arabic; do
-  walk "$name" "../mobile/walkthrough/$name.yaml" || failed=1
-done
+# Asked for the website's pictures only, it skips the rest.
+if [ "${WEBSITE_ONLY:-}" != true ]; then
+  for name in play arabic; do
+    walk "$name" "../mobile/walkthrough/$name.yaml" || failed=1
+  done
+fi
 # The same screens on other sizes: a small phone, and a tablet both ways up, in the dark.
-if [ "$(uname)" = Linux ]; then
+if [ "${WEBSITE_ONLY:-}" = true ]; then
+  echo "Only the website's pictures."
+elif [ "$(uname)" = Linux ]; then
   size() { # name, pixels, density, night
     adb shell wm size "$2" && adb shell wm density "$3" && adb shell cmd uimode night "$4" && sleep 5
     walk "$1" ../mobile/walkthrough/sizes.yaml --env NAME="$1" --env ORIENTATION= || failed=1
@@ -72,9 +77,15 @@ elif [ -n "${TABLET:-}" ]; then
       --env NAME="ipad-$way" --env ORIENTATION="$way" || failed=1
   done
 fi
-# The website's pictures, on Android only: site/<language>/phone-*.png in the artifact.
+# The website's pictures, on Android only: site/<language>/*.png in the artifact.
 if [ "$(uname)" = Linux ]; then
   mkdir -p site/{en,fr,es,ar} && cd site
+  # The tablet's screen on the same emulator, in the dark, and back.
+  tablet() { # language
+    adb shell wm size 2560x1600 && adb shell wm density 320 && adb shell cmd uimode night yes && sleep 5
+    walk "tablet-$1" ../../mobile/walkthrough/site-tablet.yaml --env FOLDER="$1" || failed=1
+    adb shell wm size reset && adb shell wm density reset && adb shell cmd uimode night no && sleep 5
+  }
   api=http://localhost:8080/v1
   first() { python3 -c 'import json, sys; d = json.load(sys.stdin); print((d if isinstance(d, list) else d["items"])[0]["id"])'; }
   venue=$(curl --silent --fail "$api/venues?q=Five%20Arena&cityId=tangier" | first)
@@ -89,8 +100,10 @@ if [ "$(uname)" = Linux ]; then
     walk "site-${language%%:*}" ../../mobile/walkthrough/site.yaml --env GAME="$game" \
       --env VENUE="$venue" --env GROUP="$group" --env FOLDER="${language%%:*}" \
       --env LANGUAGE="${language#*:}" || failed=1
+    tablet "${language%%:*}"
     # Maestro keeps them deep inside its debug folder.
-    find "debug-site-${language%%:*}" -name 'phone-*.png' -exec mv {} "${language%%:*}/" \;
+    find "debug-site-${language%%:*}" "debug-tablet-${language%%:*}" \( -name 'phone-*.png' -o -name 'tablet-*.png' \) \
+      -exec mv {} "${language%%:*}/" \;
   done
   cd ..
 fi
