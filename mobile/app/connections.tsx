@@ -1,14 +1,23 @@
 import { router } from 'expo-router';
 import { useCallback } from 'react';
-import { Alert, ScrollView, View } from 'react-native';
+import { Alert, View } from 'react-native';
 import type { Connection } from '#lib/api/types.js';
 import { api, ask } from '@/api';
-import { useApp } from '@/app-state';
-import { PlayerRow } from '@/cards';
-import { HeaderButton, LoadFailed, Loading, Message, Problem, Refresh, Rows } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { useAction } from '@/use-action';
-import { useLoad } from '@/use-load';
+import { PlayerRow } from '@/parts/cards';
+import { useApp } from '@/state/app-state';
+import { useAction } from '@/state/use-action';
+import { useLoad } from '@/state/use-load';
+import {
+  HeaderButton,
+  LoadFailed,
+  Loading,
+  Message,
+  Page,
+  Problem,
+  Refresh,
+  Rows,
+  useUi,
+} from '@/ui';
 
 export default function Connections() {
   const { t } = useApp();
@@ -70,12 +79,7 @@ export default function Connections() {
   ] as const;
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={styles.page}
-      refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}
-    >
+    <Page refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}>
       <Problem error={action.error} />
       {data.length ? (
         groups.map(([title, list]) =>
@@ -93,6 +97,6 @@ export default function Connections() {
           action={{ title: t('players.title'), onPress: () => router.push('/players') }}
         />
       )}
-    </ScrollView>
+    </Page>
   );
 }

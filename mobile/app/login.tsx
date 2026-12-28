@@ -1,28 +1,22 @@
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
 import { router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useRef, useState } from 'react';
-import { ScrollView, Text, type TextInput, View } from 'react-native';
+import { Text, type TextInput, View } from 'react-native';
 import { DEFAULT_CITY_ID } from '#lib/cities.js';
 import { ApiFailure, api, ask, fieldError } from '@/api';
-import { useApp } from '@/app-state';
-import { BallMark } from '@/cards';
-import { Select } from '@/menu';
-import { useOptions } from '@/options';
-import { Button, Field, FormPage, Problem } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { useAction } from '@/use-action';
+import { useApp } from '@/state/app-state';
+import { useOptions } from '@/state/options';
+import { useAction } from '@/state/use-action';
+import { Button, Field, FormPage, Logo, Page, Problem, Segments, Select, useUi } from '@/ui';
 
-const MODES = ['login', 'register'] as const;
+type Mode = 'login' | 'register';
 const ROLES = ['player', 'owner'] as const;
 
 export default function Login() {
   const { mode: first } = useLocalSearchParams<{ mode?: string }>();
   const { t, locale, signIn } = useApp();
-  const { colors, styles, brand, isDark } = useUi();
+  const { styles } = useUi();
   const { cities } = useOptions();
-  const [mode, setMode] = useState<(typeof MODES)[number]>(
-    first === 'register' ? 'register' : 'login',
-  );
+  const [mode, setMode] = useState<Mode>(first === 'register' ? 'register' : 'login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -54,30 +48,21 @@ export default function Login() {
 
   return (
     <FormPage>
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={styles.page}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={[styles.row, { gap: 14 }]}>
-          <View
-            style={{ backgroundColor: brand.tile, borderRadius: 14, borderCurve: 'continuous' }}
-          >
-            <BallMark size={56} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text accessibilityRole="header" style={styles.h1}>
-              {t(`auth.${mode}.title`)}
-            </Text>
-            <Text style={styles.muted}>{t(`auth.${mode}.subtitle`)}</Text>
-          </View>
+      <Page keyboardShouldPersistTaps="handled">
+        <Logo height={44} />
+        <View>
+          <Text accessibilityRole="header" style={styles.h1}>
+            {t(`auth.${mode}.title`)}
+          </Text>
+          <Text style={styles.muted}>{t(`auth.${mode}.subtitle`)}</Text>
         </View>
-        <SegmentedControl
-          values={[t('nav.login'), t('nav.register')]}
-          selectedIndex={MODES.indexOf(mode)}
-          appearance={isDark ? 'dark' : 'light'}
-          tintColor={process.env.EXPO_OS === 'android' ? colors.pitchFill : undefined}
-          onChange={(e) => setMode(MODES[e.nativeEvent.selectedSegmentIndex] ?? 'login')}
+        <Segments
+          options={[
+            { value: 'login', label: t('nav.login') },
+            { value: 'register', label: t('nav.register') },
+          ]}
+          value={mode}
+          onChange={setMode}
         />
         {joining ? (
           <Field
@@ -132,12 +117,10 @@ export default function Login() {
             />
             <View>
               <Text style={styles.label}>{t('auth.iWantTo')}</Text>
-              <SegmentedControl
-                values={ROLES.map((r) => t(`auth.role.${r}`))}
-                selectedIndex={ROLES.indexOf(role)}
-                appearance={isDark ? 'dark' : 'light'}
-                tintColor={process.env.EXPO_OS === 'android' ? colors.pitchFill : undefined}
-                onChange={(e) => setRole(ROLES[e.nativeEvent.selectedSegmentIndex] ?? 'player')}
+              <Segments
+                options={ROLES.map((value) => ({ value, label: t(`auth.role.${value}`) }))}
+                value={role}
+                onChange={setRole}
               />
               <Text style={[styles.muted, { marginTop: 6 }]}>{t(`auth.role.${role}.hint`)}</Text>
             </View>
@@ -157,7 +140,7 @@ export default function Login() {
             onPress={() => router.push({ pathname: '/forgot', params: { email: email.trim() } })}
           />
         )}
-      </ScrollView>
+      </Page>
     </FormPage>
   );
 }

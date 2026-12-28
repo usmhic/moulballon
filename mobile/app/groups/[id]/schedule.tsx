@@ -1,20 +1,29 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { Text } from 'react-native';
 import type { Format } from '#lib/api/types.js';
 import { DEFAULT_CITY_ID, cityCentre } from '#lib/cities.js';
 import { weekdayName } from '#lib/format.js';
 import { api, ask, fieldError } from '@/api';
-import { useApp } from '@/app-state';
-import { type GameSkillLevel, playersFor } from '@/game-draft';
-import { Select } from '@/menu';
-import { MINUTES, useOptions } from '@/options';
-import { Stepper } from '@/stepper';
-import { Button, Field, FormPage, LoadFailed, Loading, Problem, Section } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { useAction } from '@/use-action';
-import { useLoad } from '@/use-load';
-import { WhenField } from '@/when-field';
+import { type GameSkillLevel, playersFor } from '@/domain/game-draft';
+import { useApp } from '@/state/app-state';
+import { MINUTES, useOptions } from '@/state/options';
+import { useAction } from '@/state/use-action';
+import { useLoad } from '@/state/use-load';
+import {
+  Button,
+  Field,
+  FormPage,
+  LoadFailed,
+  Loading,
+  Page,
+  Problem,
+  Section,
+  Select,
+  Stepper,
+  useUi,
+  WhenField,
+} from '@/ui';
 
 const SOURCES = ['venue', 'free'] as const;
 
@@ -68,11 +77,7 @@ export default function NewSchedule() {
 
   return (
     <FormPage>
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={styles.page}
-        keyboardShouldPersistTaps="handled"
-      >
+      <Page keyboardShouldPersistTaps="handled">
         <Text style={styles.body}>{t('groups.schedulesHint')}</Text>
         <Section>
           <Field
@@ -172,7 +177,7 @@ export default function NewSchedule() {
           disabled={title.trim().length < 3 || (source === 'venue' ? !venueId : !place.trim())}
           onPress={save}
         />
-      </ScrollView>
+      </Page>
     </FormPage>
   );
 }

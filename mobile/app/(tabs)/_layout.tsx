@@ -1,6 +1,6 @@
 import { NativeTabs } from 'expo-router/native-tabs';
-import { useApp } from '@/app-state';
-import { useUi } from '@/ui-theme';
+import { useApp } from '@/state/app-state';
+import { useUi } from '@/ui';
 
 /** The system's own tab bar: Liquid Glass on iOS 26, Material on Android. */
 export default function TabsLayout() {

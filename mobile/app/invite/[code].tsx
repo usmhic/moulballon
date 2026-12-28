@@ -1,13 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { Text } from 'react-native';
 import type { Group } from '#lib/api/types.js';
 import { api, ask } from '@/api';
-import { useApp } from '@/app-state';
-import { Button, LoadFailed, Loading, Message, Problem, Section } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { useAction } from '@/use-action';
-import { useLoad } from '@/use-load';
+import { useApp } from '@/state/app-state';
+import { useAction } from '@/state/use-action';
+import { useLoad } from '@/state/use-load';
+import { Button, LoadFailed, Loading, Message, Page, Problem, Section, useUi } from '@/ui';
 
 /** Where the link of a group leads. */
 export default function Invite() {
@@ -34,11 +33,7 @@ function Invitation({ code }: { code: string }) {
   const action = useAction();
   if (!group) return error ? <LoadFailed error={error} onRetry={reload} /> : <Loading />;
   return (
-    <ScrollView
-      style={styles.screen}
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={styles.page}
-    >
+    <Page>
       <Section>
         <Text style={styles.muted}>{t('invite.youAreInvited')}</Text>
         <Text accessibilityRole="header" style={styles.h1}>
@@ -59,6 +54,6 @@ function Invitation({ code }: { code: string }) {
           }
         />
       </Section>
-    </ScrollView>
+    </Page>
   );
 }

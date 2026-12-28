@@ -1,24 +1,19 @@
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import {
-  ActivityIndicator,
-  Linking,
-  ScrollView,
-  Text,
-  View,
-  useWindowDimensions,
-} from 'react-native';
-import type { Booking } from '#lib/api/types.js';
-import { addDays, localDate, longDate, money, time, weekdayName } from '#lib/format.js';
-import { api, ask, isOffline } from '@/api';
-import { useApp } from '@/app-state';
-import { PitchPicture } from '@/cards';
-import { haptics } from '@/haptics';
-import { sharePage } from '@/links';
-import { pay } from '@/payment';
-import { openDirections } from '@/place';
-import { freeInARow, priceOf } from '@/slots';
+import { ActivityIndicator, Linking, Text, View } from 'react-native';
+import type {} from '#lib/api/types.js';
+import { localDate, money, weekdayName } from '#lib/format.js';
+import { api, ask } from '@/api';
+import { sharePage } from '@/device/links';
+import { openDirections } from '@/device/place';
+import { freeInARow, priceOf } from '@/domain/slots';
+import { Photos } from '@/parts/photos';
+import { DayStrip, SlotGrid } from '@/parts/slot-picker';
+import { useApp } from '@/state/app-state';
+import { bookPitch } from '@/state/book';
+import { pay } from '@/state/payment';
+import { useAction } from '@/state/use-action';
+import { useLoad } from '@/state/use-load';
 import {
   BottomBar,
   Button,
@@ -29,25 +24,23 @@ import {
   LoadFailed,
   Loading,
   Notice,
+  Page,
   Problem,
   Refresh,
   Row,
   Rows,
   Section,
+  Segments,
   Tag,
-  Touch,
+  useUi,
 } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { useAction } from '@/use-action';
-import { useLoad } from '@/use-load';
 
 const METHODS = ['cash', 'online'] as const;
 
 export default function VenuePage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, locale, meta, user, withAccount } = useApp();
-  const { colors, styles, brand, isDark } = useUi();
-  const { width } = useWindowDimensions();
+  const { colors, styles } = useUi();
   const today = localDate();
   const [pitchId, setPitchId] = useState<string>();
   const [date, setDate] = useState(today);
@@ -100,25 +93,13 @@ export default function VenuePage() {
   const book = () => {
     if (!pitch || !start || !withAccount()) return;
     const booked = action.run(async () => {
-      const wanted = { pitchId: pitch.id, startsAt: start };
-      let booking: Booking;
-      try {
-        booking = await ask(
-          api.POST('/v1/bookings', {
-            body: {
-              ...wanted,
-              durationMinutes: lasting * pitch.slotMinutes,
-              paymentMethod: online ? 'online' : 'cash',
-              notes: notes.trim(),
-            },
-          }),
-        );
-      } catch (e) {
-        // The answer can get lost after the pitch was booked: look before saying it failed.
-        const made = isOffline(e) ? await findBooking(wanted) : undefined;
-        if (!made) throw e;
-        booking = made;
-      }
+      const booking = await bookPitch({
+        pitchId: pitch.id,
+        startsAt: start,
+        durationMinutes: lasting * pitch.slotMinutes,
+        paymentMethod: online ? 'online' : 'cash',
+        notes: notes.trim(),
+      });
       choose(null);
       setNotes('');
       const outcome = booking.status === 'pending_payment' ? await pay(booking.id) : 'created';
@@ -127,13 +108,6 @@ export default function VenuePage() {
     // Someone may have been faster: show what is left.
     void booked.then((ok) => (ok ? undefined : free.reload()));
   };
-
-  const day = (value: string) =>
-    value === today
-      ? t('common.today')
-      : value === addDays(today, 1)
-        ? t('common.tomorrow')
-        : weekdayName(new Date(`${value}T12:00:00Z`).getUTCDay(), locale, 'short');
 
   return (
     <FormPage>
@@ -148,9 +122,7 @@ export default function VenuePage() {
           ),
         }}
       />
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={styles.page}
+      <Page
         keyboardShouldPersistTaps="handled"
         refreshControl={
           <Refresh
@@ -163,20 +135,7 @@ export default function VenuePage() {
         }
       >
         <View style={styles.card}>
-          {venue.photos.length > 1 ? (
-            <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
-              {venue.photos.map((photo, i) => (
-                <View key={photo.id} accessible accessibilityLabel={t('venue.photo', { n: i + 1 })}>
-                  <PitchPicture url={photo.url} style={{ width: width - 32, height: 200 }} />
-                </View>
-              ))}
-            </ScrollView>
-          ) : (
-            <PitchPicture
-              url={venue.photos[0]?.url}
-              style={{ height: venue.photos.length ? 200 : 120 }}
-            />
-          )}
+          <Photos photos={venue.photos} />
           <View style={{ padding: 16, gap: 10 }}>
             <Text accessibilityRole="header" style={styles.h1}>
               {venue.name}
@@ -220,45 +179,13 @@ export default function VenuePage() {
                   .filter(Boolean)
                   .join(' · ')}
               </Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
-                style={{ marginHorizontal: -16, flexGrow: 0 }}
-              >
-                {Array.from({ length: 14 }, (_, i) => addDays(today, i)).map((value, i) => {
-                  const selected = value === date;
-                  const color = selected ? brand.white : colors.ink;
-                  return (
-                    <Touch
-                      key={value}
-                      testID={`day-${i}`}
-                      accessibilityLabel={longDate(`${value}T12:00:00Z`, locale)}
-                      accessibilityState={{ selected }}
-                      onPress={() => {
-                        haptics.select();
-                        setDate(value);
-                        choose(null);
-                      }}
-                      style={{
-                        minWidth: 62,
-                        alignItems: 'center',
-                        borderRadius: 14,
-                        borderCurve: 'continuous',
-                        overflow: 'hidden',
-                        paddingHorizontal: 10,
-                        paddingVertical: 8,
-                        backgroundColor: selected ? colors.pitchFill : colors.soft,
-                      }}
-                    >
-                      <Text style={{ color, fontSize: 13 }}>{day(value)}</Text>
-                      <Text style={[styles.number, { color, fontSize: 19, lineHeight: 26 }]}>
-                        {Number(value.slice(8))}
-                      </Text>
-                    </Touch>
-                  );
-                })}
-              </ScrollView>
+              <DayStrip
+                value={date}
+                onChange={(day) => {
+                  setDate(day);
+                  choose(null);
+                }}
+              />
               {slots === null ? (
                 free.error ? (
                   <Problem error={free.error} />
@@ -268,83 +195,30 @@ export default function VenuePage() {
               ) : slots.length === 0 ? (
                 <Notice tone="warning" icon="info" text={t('venue.closedThatDay')} />
               ) : (
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {slots.map((slot) => {
-                    const selected = slot.startsAt === start;
-                    return (
-                      <Touch
-                        key={slot.startsAt}
-                        accessibilityState={{ selected, disabled: !slot.available }}
-                        disabled={!slot.available}
-                        onPress={() => {
-                          haptics.select();
-                          choose(slot.startsAt);
-                        }}
-                        style={{
-                          flexBasis: '22%',
-                          flexGrow: 1,
-                          minHeight: 46,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          borderRadius: 12,
-                          borderCurve: 'continuous',
-                          overflow: 'hidden',
-                          borderWidth: 1,
-                          borderColor: selected ? colors.pitchFill : colors.line,
-                          backgroundColor: selected ? colors.pitchFill : colors.surface,
-                        }}
-                      >
-                        <Text
-                          style={{
-                            color: selected
-                              ? brand.white
-                              : slot.available
-                                ? colors.ink
-                                : colors.muted,
-                            fontSize: 16,
-                            fontWeight: '600',
-                            fontVariant: ['tabular-nums'],
-                            textDecorationLine: slot.available ? 'none' : 'line-through',
-                          }}
-                        >
-                          {time(slot.startsAt, locale)}
-                        </Text>
-                      </Touch>
-                    );
-                  })}
-                  {/* Keeps the last line as wide as the others. */}
-                  {[1, 2, 3].map((n) => (
-                    <View key={n} style={{ flexBasis: '22%', flexGrow: 1 }} />
-                  ))}
-                </View>
+                <SlotGrid slots={slots} value={start} onChange={choose} />
               )}
               {start ? (
                 <View style={{ gap: 14 }}>
                   {row > 1 ? (
                     <View>
                       <Text style={styles.label}>{t('game.duration')}</Text>
-                      <SegmentedControl
-                        values={Array.from({ length: row }, (_, i) =>
-                          t('common.minutes', { n: (i + 1) * pitch.slotMinutes }),
-                        )}
-                        selectedIndex={lasting - 1}
-                        appearance={isDark ? 'dark' : 'light'}
-                        tintColor={process.env.EXPO_OS === 'android' ? colors.pitchFill : undefined}
-                        onChange={(e) => setCount(e.nativeEvent.selectedSegmentIndex + 1)}
+                      <Segments
+                        options={Array.from({ length: row }, (_, i) => ({
+                          value: i + 1,
+                          label: t('common.minutes', { n: (i + 1) * pitch.slotMinutes }),
+                        }))}
+                        value={lasting}
+                        onChange={setCount}
                       />
                     </View>
                   ) : null}
                   {meta?.onlinePayments ? (
                     <View>
                       <Text style={styles.label}>{t('venue.payment')}</Text>
-                      <SegmentedControl
-                        values={METHODS.map((m) => t(`payment.${m}`))}
-                        selectedIndex={METHODS.indexOf(method)}
-                        appearance={isDark ? 'dark' : 'light'}
-                        tintColor={process.env.EXPO_OS === 'android' ? colors.pitchFill : undefined}
-                        onChange={(e) =>
-                          setMethod(METHODS[e.nativeEvent.selectedSegmentIndex] ?? 'cash')
-                        }
+                      <Segments
+                        options={METHODS.map((value) => ({ value, label: t(`payment.${value}`) }))}
+                        value={method}
+                        onChange={setMethod}
                       />
                     </View>
                   ) : null}
@@ -400,7 +274,7 @@ export default function VenuePage() {
             );
           })}
         </Section>
-      </ScrollView>
+      </Page>
       {pitch && start ? (
         <BottomBar>
           <View>
@@ -423,18 +297,4 @@ export default function VenuePage() {
       ) : null}
     </FormPage>
   );
-}
-
-async function findBooking(wanted: { pitchId: string; startsAt: string }) {
-  try {
-    const mine = await ask(api.GET('/v1/me/bookings', { params: { query: { limit: 50 } } }));
-    return mine.items.find(
-      (b) =>
-        b.pitchId === wanted.pitchId &&
-        Date.parse(b.startsAt) === Date.parse(wanted.startsAt) &&
-        (b.status === 'confirmed' || b.status === 'pending_payment'),
-    );
-  } catch {
-    return undefined;
-  }
 }

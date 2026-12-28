@@ -19,7 +19,10 @@ First public release.
 
 - An iPhone and Android app for players (`mobile/`): find and join games, organise
   one, book a pitch and pay for it, groups, players, notifications and profile, in
-  four languages, light and dark, with the phone's own controls.
+  four languages, light and dark, with the phone's own controls. It fits small phones,
+  tablets and phones on their side, and only talks to an API over HTTPS.
+- `docker compose --profile https up` puts the website and the API behind HTTPS, with
+  certificates that renew by themselves.
 - `POST /v1/bookings/{id}/checkout?app=true` brings players back to the phone app
   after paying, through `moulballon://`.
 

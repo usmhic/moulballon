@@ -6,9 +6,9 @@ import { DarkTheme, DefaultTheme, LocaleProvider, Stack, ThemeProvider } from 'e
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { AppProvider, useApp } from '@/app-state';
-import { useScreenOptions } from '@/screen-options';
-import { useUi } from '@/ui-theme';
+import { AppProvider, useApp } from '@/state/app-state';
+import { useUi } from '@/ui';
+import { useScreenOptions } from '@/ui/screen-options';
 
 void SplashScreen.preventAutoHideAsync();
 

@@ -1,21 +1,18 @@
 import { Stack } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { FlatList, ScrollView } from 'react-native';
 import type { Format } from '#lib/api/types.js';
 import { api, ask } from '@/api';
-import { useApp } from '@/app-state';
-import { VenueCard } from '@/cards';
-import { MenuChip } from '@/menu';
-import { NearMe } from '@/near-me';
-import { useOptions } from '@/options';
-import type { Position } from '@/place';
-import { ListEnd, LoadFailed, Message, Refresh } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { usePages } from '@/use-load';
+import type { Position } from '@/device/place';
+import { VenueCard } from '@/parts/cards';
+import { NearMe } from '@/parts/near-me';
+import { useApp } from '@/state/app-state';
+import { useOptions } from '@/state/options';
+import { usePages } from '@/state/use-load';
+import { CardList, ListEnd, LoadFailed, MenuChip, Message, Refresh, Strip, useUi } from '@/ui';
 
 export default function Venues() {
   const { t, user } = useApp();
-  const { colors, styles } = useUi();
+  const { colors } = useUi();
   const options = useOptions();
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
@@ -69,22 +66,13 @@ export default function Venues() {
       {error && !items ? (
         <LoadFailed error={error} onRetry={reload} />
       ) : (
-        <FlatList
-          style={styles.screen}
-          contentInsetAdjustmentBehavior="automatic"
+        <CardList
           keyboardDismissMode="on-drag"
           data={items ?? []}
-          keyExtractor={(venue) => venue.id}
-          contentContainerStyle={styles.page}
           refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}
           onEndReached={more}
           ListHeaderComponent={
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
-              style={{ marginHorizontal: -16, flexGrow: 0 }}
-            >
+            <Strip>
               <NearMe position={position} onChange={setPosition} />
               {position ? null : (
                 <MenuChip
@@ -100,7 +88,7 @@ export default function Venues() {
                 value={format}
                 onChange={setFormat}
               />
-            </ScrollView>
+            </Strip>
           }
           ListEmptyComponent={
             items ? (
@@ -110,7 +98,7 @@ export default function Venues() {
             )
           }
           ListFooterComponent={<ListEnd loading={items !== null && hasMore} />}
-          renderItem={({ item }) => <VenueCard venue={item} />}
+          renderItem={(item) => <VenueCard venue={item} />}
         />
       )}
     </>

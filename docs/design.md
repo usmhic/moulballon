@@ -197,8 +197,18 @@ logo's ball), `PitchArt` (drawn in place of a missing photo), `Icon` (one inline
 ## Phone app
 
 The [phone app](../mobile/README.md) keeps the brand and leaves the rest to the phone: its tab bar,
-headers, menus, date pickers and icons are the system's. `mobile/src/theme.ts` holds the same palette
+headers, menus, date pickers and icons are the system's. `mobile/src/ui/theme.ts` holds the same palette
 for light and dark, titles use Archivo or Cairo like the website, and text uses the system font.
+
+- **System controls** take the brand's green too: menus, segments and date pickers on Android would
+  otherwise use the colours of the wallpaper.
+- **Icons.** The iPhone has a light, a dark and a tinted icon; Android has one that fits any shape and
+  a single-colour one for themed home screens. The opening screen is the tile's green, or the night
+  green when the phone is dark. `pnpm --dir mobile icons` draws them all from `brand/`.
+- **Logo.** The full name is used where the app introduces itself, in Latin or Arabic letters, light or
+  dark. The ball alone is for icons.
+- **Sizes.** Pages are at most 640 points wide and centred; lists show one, two or three cards side by
+  side. Everything turns with the phone, clear of the notch.
 
 ## Screenshots
 
@@ -222,7 +232,7 @@ Taken from the demo data with `pnpm --dir web screenshots` (see
 ## Changing the design
 
 1. Change the tokens or classes in `web/src/app.css`. Keep the names; pages
-   depend on them. Colours have a twin in `mobile/src/theme.ts`.
+   depend on them. Colours have a twin in `mobile/src/ui/theme.ts`.
 2. Check contrast for any new text colour (for example with the
    [WebAIM contrast checker](https://webaim.org/resources/contrastchecker/))
    and update the tables above.

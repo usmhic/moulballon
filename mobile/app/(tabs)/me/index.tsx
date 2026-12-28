@@ -1,17 +1,27 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import type { User } from '#lib/api/types.js';
 import { type Locale, localeNames, locales } from '#lib/i18n/translate.js';
 import { api, ask } from '@/api';
-import { useApp } from '@/app-state';
-import { Avatar, BallMark, BookingCard, GameCard } from '@/cards';
-import { webUrl } from '@/links';
-import { Select } from '@/menu';
-import { Button, LoadFailed, Refresh, Row, Rows, Section, Stats } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { useLoad } from '@/use-load';
+import { webUrl } from '@/device/links';
+import { Avatar, BookingCard, GameCard } from '@/parts/cards';
+import { useApp } from '@/state/app-state';
+import { useLoad } from '@/state/use-load';
+import {
+  Button,
+  LoadFailed,
+  Logo,
+  Page,
+  Refresh,
+  Row,
+  Rows,
+  Section,
+  Select,
+  Stats,
+  useUi,
+} from '@/ui';
 
 export default function Me() {
   const { user } = useApp();
@@ -36,18 +46,14 @@ function Visitor() {
   const { t, app } = useApp();
   const { styles, brand } = useUi();
   return (
-    <ScrollView
-      style={styles.screen}
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={styles.page}
-    >
+    <Page>
       <View
         style={[
           styles.card,
           { backgroundColor: brand.tile, padding: 22, gap: 12, alignItems: 'flex-start' },
         ]}
       >
-        <BallMark size={64} />
+        <Logo height={52} onDark />
         <Text accessibilityRole="header" style={[styles.h1, { color: brand.white }]}>
           {t('home.hero.title')}
         </Text>
@@ -60,7 +66,7 @@ function Visitor() {
         onPress={() => router.push({ pathname: '/login', params: { mode: 'register' } })}
       />
       <Language />
-    </ScrollView>
+    </Page>
   );
 }
 
@@ -90,12 +96,7 @@ function Player({ user }: { user: User }) {
     ]);
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={styles.page}
-      refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}
-    >
+    <Page refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}>
       <Section>
         <View style={[styles.row, { gap: 14 }]}>
           <Avatar name={user.displayName} url={user.avatarUrl} size={64} />
@@ -193,6 +194,6 @@ function Player({ user }: { user: User }) {
           onPress={confirmSignOut}
         />
       </Rows>
-    </ScrollView>
+    </Page>
   );
 }

@@ -1,12 +1,14 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import { longDate, money, time } from '#lib/format.js';
 import { api, ask } from '@/api';
-import { useApp } from '@/app-state';
-import { Avatar, PlayerRow, SpotsBar } from '@/cards';
-import { sharePage } from '@/links';
-import { openDirections } from '@/place';
+import { sharePage } from '@/device/links';
+import { openDirections } from '@/device/place';
+import { Avatar, PlayerRow, SpotsBar } from '@/parts/cards';
+import { useApp } from '@/state/app-state';
+import { useAction } from '@/state/use-action';
+import { useLoad } from '@/state/use-load';
 import {
   BottomBar,
   Button,
@@ -14,16 +16,15 @@ import {
   LoadFailed,
   Loading,
   Notice,
+  Page,
   Problem,
   Refresh,
   Row,
   Rows,
   Section,
   Tag,
+  useUi,
 } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { useAction } from '@/use-action';
-import { useLoad } from '@/use-load';
 
 export default function GamePage() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -93,11 +94,7 @@ export default function GamePage() {
           ),
         }}
       />
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={styles.page}
-        refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}
-      >
+      <Page refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}>
         <Section>
           <View style={styles.wrap}>
             <Tag tone="pitch" text={game.format} />
@@ -220,7 +217,7 @@ export default function GamePage() {
         {open && (organiser || user?.role === 'admin') ? (
           <Button variant="danger" title={t('game.cancel')} busy={action.busy} onPress={cancel} />
         ) : null}
-      </ScrollView>
+      </Page>
       {open && !isIn ? (
         <BottomBar>
           <Button

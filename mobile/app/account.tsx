@@ -1,11 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { Text } from 'react-native';
 import { api, ask, fieldError } from '@/api';
-import { useApp } from '@/app-state';
-import { Button, Field, FormPage, Notice, Problem, Section, SignInFirst } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { useAction } from '@/use-action';
+import { useApp } from '@/state/app-state';
+import { useAction } from '@/state/use-action';
+import { Button, Field, FormPage, Notice, Page, Problem, Section, SignInFirst, useUi } from '@/ui';
 
 /** The password, and leaving for good: the stores want both to be possible from the app. */
 export default function AccountPage() {
@@ -24,11 +23,7 @@ function Account() {
 
   return (
     <FormPage>
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={styles.page}
-        keyboardShouldPersistTaps="handled"
-      >
+      <Page keyboardShouldPersistTaps="handled">
         <Section title={t('settings.password')}>
           <Field
             label={t('settings.currentPassword')}
@@ -94,7 +89,7 @@ function Account() {
             }
           />
         </Section>
-      </ScrollView>
+      </Page>
     </FormPage>
   );
 }

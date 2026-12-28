@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { api, ask } from '@/api';
-import { useApp } from '@/app-state';
-import { GroupForm } from '@/group-form';
+import { GroupForm } from '@/parts/group-form';
+import { useApp } from '@/state/app-state';
 
 export default function NewGroup() {
   const { t } = useApp();

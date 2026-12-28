@@ -5,12 +5,21 @@ import type { Notification } from '#lib/api/types.js';
 import { dateTime } from '#lib/format.js';
 import { notificationHref, notificationParams } from '#lib/notifications.js';
 import { api, ask } from '@/api';
-import { useApp } from '@/app-state';
-import { Icon, type IconName } from '@/icon';
-import { HeaderButton, ListEnd, LoadFailed, Message, Refresh, Touch } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { useAction } from '@/use-action';
-import { usePages } from '@/use-load';
+import { useApp } from '@/state/app-state';
+import { useAction } from '@/state/use-action';
+import { usePages } from '@/state/use-load';
+import {
+  HeaderButton,
+  Icon,
+  type IconName,
+  ListEnd,
+  LoadFailed,
+  Message,
+  Refresh,
+  Touch,
+  useLayout,
+  useUi,
+} from '@/ui';
 
 const icon = (kind: string): IconName =>
   kind.startsWith('booking')
@@ -26,6 +35,7 @@ const icon = (kind: string): IconName =>
 export default function Notifications() {
   const { t, locale, user, refreshUnread } = useApp();
   const { colors, styles, brand } = useUi();
+  const { page } = useLayout();
   const load = useCallback(
     (offset: number) =>
       ask(api.GET('/v1/notifications', { params: { query: { limit: 30, offset } } })),
@@ -76,7 +86,11 @@ export default function Notifications() {
         contentInsetAdjustmentBehavior="automatic"
         data={items ?? []}
         keyExtractor={(n) => n.id}
-        contentContainerStyle={{ flexGrow: 1 }}
+        contentContainerStyle={[
+          styles.page,
+          page,
+          { gap: 0, paddingVertical: 0, paddingHorizontal: 0 },
+        ]}
         refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}
         onEndReached={more}
         ItemSeparatorComponent={() => (
@@ -92,7 +106,8 @@ export default function Notifications() {
             style={{
               flexDirection: 'row',
               gap: 14,
-              padding: 16,
+              paddingVertical: 16,
+              paddingHorizontal: page.paddingHorizontal,
               backgroundColor: n.readAt ? colors.ground : colors.surface,
             }}
           >

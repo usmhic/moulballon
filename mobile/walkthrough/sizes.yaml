@@ -1,0 +1,46 @@
+# The main screens on whatever size the simulator has now. NAME says which, in the names of the pictures.
+appId: ma.moulballon.app
+name: Every size
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- runFlow:
+    when:
+      true: ${ORIENTATION == 'landscape'}
+    commands:
+      - setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible: '.*Match du soir à Malabata.*'
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${NAME}-1-games
+- tapOn: 'Me'
+- extendedWaitUntil:
+    visible: 'Sign in'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${NAME}-2-me
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${NAME}-3-sign-in
+- launchApp
+- extendedWaitUntil:
+    visible: 'Pitches'
+    timeout: 60000
+- tapOn: 'Pitches'
+- scrollUntilVisible:
+    element: '.*Corniche Five Arena.*'
+    centerElement: true
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${NAME}-4-pitches
+- tapOn: '.*Corniche Five Arena.*'
+- extendedWaitUntil:
+    visible: 'Book a slot'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${NAME}-5-pitch

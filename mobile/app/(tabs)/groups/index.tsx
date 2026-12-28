@@ -1,23 +1,24 @@
 import { Stack, router } from 'expo-router';
 import { useCallback } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { api, ask } from '@/api';
-import { useApp } from '@/app-state';
+import { useApp } from '@/state/app-state';
+import { useAction } from '@/state/use-action';
+import { useLoad } from '@/state/use-load';
 import {
   Button,
   HeaderButton,
   LoadFailed,
   Loading,
   Message,
+  Page,
   Problem,
   Refresh,
   Row,
   Rows,
   Section,
+  useUi,
 } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { useAction } from '@/use-action';
-import { useLoad } from '@/use-load';
 
 export default function Groups() {
   const { t, app, user } = useApp();
@@ -70,12 +71,7 @@ function MyGroups() {
   return (
     <>
       {header}
-      <ScrollView
-        style={styles.screen}
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={styles.page}
-        refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}
-      >
+      <Page refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}>
         <Problem error={action.error} />
         {data.invitations.map((invitation) => (
           <Section key={invitation.id}>
@@ -122,7 +118,7 @@ function MyGroups() {
             action={{ title: t('groups.create'), onPress: create }}
           />
         )}
-      </ScrollView>
+      </Page>
     </>
   );
 }

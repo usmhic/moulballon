@@ -1,19 +1,18 @@
 import { Stack, router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import type { Position, SkillLevel } from '#lib/api/types.js';
 import { api, ask } from '@/api';
-import { useApp } from '@/app-state';
-import { PlayerRow } from '@/cards';
-import { MenuChip } from '@/menu';
-import { POSITIONS, useOptions } from '@/options';
-import { ListEnd, LoadFailed, Message, Refresh } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { usePages } from '@/use-load';
+import { PlayerRow } from '@/parts/cards';
+import { useApp } from '@/state/app-state';
+import { POSITIONS, useOptions } from '@/state/options';
+import { usePages } from '@/state/use-load';
+import { ListEnd, LoadFailed, MenuChip, Message, Refresh, Strip, useLayout, useUi } from '@/ui';
 
 export default function Players() {
   const { t, user } = useApp();
   const { colors, styles } = useUi();
+  const { page } = useLayout();
   const options = useOptions();
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
@@ -70,38 +69,35 @@ export default function Players() {
           keyboardDismissMode="on-drag"
           data={items ?? []}
           keyExtractor={(player) => player.id}
-          contentContainerStyle={[styles.page, { gap: 0 }]}
+          contentContainerStyle={[styles.page, page, { gap: 0 }]}
           refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}
           onEndReached={more}
           ListHeaderComponent={
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 14 }}
-              style={{ marginHorizontal: -16, flexGrow: 0 }}
-            >
-              <MenuChip
-                label={t('auth.city')}
-                options={[{ value: 'all', label: t('common.allCities') }, ...options.cities]}
-                value={city}
-                onChange={setCity}
-              />
-              <MenuChip
-                label={t('profile.positions')}
-                options={[
-                  { value: 'any', label: t('players.anyPosition') },
-                  ...POSITIONS.map((value) => ({ value, label: t(`position.${value}`) })),
-                ]}
-                value={position}
-                onChange={setPosition}
-              />
-              <MenuChip
-                label={t('game.level')}
-                options={[{ value: 'any', label: t('games.filter.anyLevel') }, ...options.levels]}
-                value={level}
-                onChange={setLevel}
-              />
-            </ScrollView>
+            <View style={{ paddingBottom: 14 }}>
+              <Strip>
+                <MenuChip
+                  label={t('auth.city')}
+                  options={[{ value: 'all', label: t('common.allCities') }, ...options.cities]}
+                  value={city}
+                  onChange={setCity}
+                />
+                <MenuChip
+                  label={t('profile.positions')}
+                  options={[
+                    { value: 'any', label: t('players.anyPosition') },
+                    ...POSITIONS.map((value) => ({ value, label: t(`position.${value}`) })),
+                  ]}
+                  value={position}
+                  onChange={setPosition}
+                />
+                <MenuChip
+                  label={t('game.level')}
+                  options={[{ value: 'any', label: t('games.filter.anyLevel') }, ...options.levels]}
+                  value={level}
+                  onChange={setLevel}
+                />
+              </Strip>
+            </View>
           }
           ListEmptyComponent={
             items ? <Message icon="people" title={t('players.empty')} /> : <ListEnd loading />

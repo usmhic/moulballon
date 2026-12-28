@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 import { api, ask } from '@/api';
-import { useApp } from '@/app-state';
-import { type Invitee, InviteList } from '@/invite-list';
+import { type Invitee, InviteList } from '@/parts/invite-list';
+import { useApp } from '@/state/app-state';
+import { useLoad } from '@/state/use-load';
 import { LoadFailed, Loading } from '@/ui';
-import { useLoad } from '@/use-load';
 
 export default function InviteToGame() {
   const { id } = useLocalSearchParams<{ id: string }>();

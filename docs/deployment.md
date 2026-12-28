@@ -58,11 +58,46 @@ stack and a good starting point for a single server.
    docker compose up -d db api web
    ```
 
+4. Give it HTTPS, as the next section shows.
+
 Leave out the `seed` service in production: it loads demo accounts with a
 public password, and refuses to run when `APP_ENV=production` anyway.
 
 The database port is not published. Only `docker-compose.dev.yml` publishes
 it, on `127.0.0.1`, for local development.
+
+## HTTPS
+
+The phone app sends passwords and tokens to the API, so an app built for players
+refuses any address that does not start with `https://`. The `https` profile
+puts [Caddy](https://caddyserver.com) in front of the website and the API; it
+gets the certificates and renews them by itself.
+
+1. Point two DNS names at the server, one for the site and one for the API, and
+   open ports 80 and 443.
+2. In `.env`, set the two addresses, keep the services themselves private, and
+   tell the web app where Caddy writes the visitor's address:
+
+   ```sh
+   WEB_URL=https://example.com
+   PUBLIC_URL=https://api.example.com
+   WEB_PORT=127.0.0.1:3000
+   API_PORT=127.0.0.1:8080
+   ADDRESS_HEADER=X-Forwarded-For
+   ```
+
+   Without the two ports lines, the API would also answer unencrypted on port
+   8080, and visitors there could get around the sign-in limit.
+
+3. Start everything:
+
+   ```sh
+   docker compose --profile https up -d db api web proxy
+   ```
+
+`https://api.example.com/healthz` answers from a phone's browser when it works.
+To use a proxy of your own, see
+[behind a reverse proxy](#behind-a-reverse-proxy).
 
 ## Database and migrations
 
@@ -183,8 +218,9 @@ Managed PostgreSQL services make their own backups; see
 
 The app in [`mobile/`](../mobile/README.md) is built for the stores separately:
 
-1. Set `EXPO_PUBLIC_API_URL` (the API's public `https://` address) and
-   `EXPO_PUBLIC_WEB_URL` (the website's). They are fixed at build time.
+1. Set `EXPO_PUBLIC_API_URL` (the API's public address) and
+   `EXPO_PUBLIC_WEB_URL` (the website's). They are fixed at build time. The app
+   closes at once when the API's address is not `https://`: see [HTTPS](#https).
 2. Change `ios.bundleIdentifier`, `android.package` and the name in
    `mobile/app.json` if you publish your own version.
 3. Build and submit with [EAS](https://docs.expo.dev/build/introduction/)

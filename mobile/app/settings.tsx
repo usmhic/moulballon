@@ -1,19 +1,28 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import type { SkillLevel, User } from '#lib/api/types.js';
 import { DEFAULT_CITY_ID } from '#lib/cities.js';
 import { api, ask, fieldError, session } from '@/api';
-import { useApp } from '@/app-state';
-import { Avatar } from '@/cards';
-import { haptics } from '@/haptics';
-import { Select } from '@/menu';
-import { FEET, POSITIONS, useOptions } from '@/options';
-import { choosePhoto } from '@/photo';
-import { Stepper } from '@/stepper';
-import { Button, Field, FormPage, Problem, Section, SignInFirst, Touch } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { useAction } from '@/use-action';
+import { haptics } from '@/device/haptics';
+import { choosePhoto } from '@/device/photo';
+import { Avatar } from '@/parts/cards';
+import { useApp } from '@/state/app-state';
+import { FEET, POSITIONS, useOptions } from '@/state/options';
+import { useAction } from '@/state/use-action';
+import {
+  Button,
+  Field,
+  FormPage,
+  Page,
+  Problem,
+  Section,
+  Select,
+  SignInFirst,
+  Stepper,
+  Touch,
+  useUi,
+} from '@/ui';
 
 export default function Settings() {
   const { user } = useApp();
@@ -70,11 +79,7 @@ function Profile({ user }: { user: User }) {
 
   return (
     <FormPage>
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={styles.page}
-        keyboardShouldPersistTaps="handled"
-      >
+      <Page keyboardShouldPersistTaps="handled">
         <Section>
           <View style={[styles.row, { gap: 16 }]}>
             <Avatar name={user.displayName} url={user.avatarUrl} size={72} />
@@ -183,7 +188,7 @@ function Profile({ user }: { user: User }) {
         </Section>
         <Problem error={saving.error} />
         <Button title={t('common.save')} busy={saving.busy} onPress={save} />
-      </ScrollView>
+      </Page>
     </FormPage>
   );
 }

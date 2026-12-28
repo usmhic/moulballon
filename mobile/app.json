@@ -4,11 +4,16 @@
     "slug": "moulballon",
     "scheme": "moulballon",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
     "ios": {
       "supportsTablet": true,
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
+      },
       "bundleIdentifier": "ma.moulballon.app",
       "config": { "usesNonExemptEncryption": false }
     },
@@ -38,7 +43,12 @@
       "expo-image",
       [
         "expo-splash-screen",
-        { "image": "./assets/mark.png", "imageWidth": 140, "backgroundColor": "#095c39" }
+        {
+          "image": "./assets/mark.png",
+          "imageWidth": 140,
+          "backgroundColor": "#095c39",
+          "dark": { "image": "./assets/mark.png", "backgroundColor": "#022c1c" }
+        }
       ],
       [
         "expo-location",

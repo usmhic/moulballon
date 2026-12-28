@@ -2,11 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 import { Alert, View } from 'react-native';
 import { api, ask } from '@/api';
-import { useApp } from '@/app-state';
-import { GroupForm } from '@/group-form';
+import { GroupForm } from '@/parts/group-form';
+import { useApp } from '@/state/app-state';
+import { useAction } from '@/state/use-action';
+import { useLoad } from '@/state/use-load';
 import { Button, LoadFailed, Loading, Problem } from '@/ui';
-import { useAction } from '@/use-action';
-import { useLoad } from '@/use-load';
 
 export default function EditGroup() {
   const { id } = useLocalSearchParams<{ id: string }>();

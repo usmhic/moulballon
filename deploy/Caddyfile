@@ -1,0 +1,22 @@
+# HTTPS for the website and the API, for `docker compose --profile https up`. Caddy gets the certificates
+# and renews them by itself. The addresses are WEB_URL and PUBLIC_URL of .env. See docs/deployment.md.
+(common) {
+	encode zstd gzip
+	# Browsers that came once never try without encryption again.
+	header Strict-Transport-Security "max-age=31536000"
+	# Venue photos and avatars are up to 5 MB.
+	request_body {
+		max_size 10MB
+	}
+}
+
+# Caddy writes X-Forwarded-For itself, so visitors cannot pick the address that the sign-in limit counts.
+{$WEB_URL} {
+	import common
+	reverse_proxy web:3000
+}
+
+{$PUBLIC_URL} {
+	import common
+	reverse_proxy api:8080
+}

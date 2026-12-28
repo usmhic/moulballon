@@ -1,11 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { Text } from 'react-native';
 import { api, ask, fieldError } from '@/api';
-import { useApp } from '@/app-state';
-import { Button, Field, FormPage, Notice, Problem } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { useAction } from '@/use-action';
+import { useApp } from '@/state/app-state';
+import { useAction } from '@/state/use-action';
+import { Button, Field, FormPage, Notice, Page, Problem, useUi } from '@/ui';
 
 /** The link in the e-mail opens the website, where the new password is chosen. */
 export default function Forgot() {
@@ -22,11 +21,7 @@ export default function Forgot() {
     });
   return (
     <FormPage>
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={styles.page}
-        keyboardShouldPersistTaps="handled"
-      >
+      <Page keyboardShouldPersistTaps="handled">
         {sent ? (
           <>
             <Notice icon="done" text={t('auth.forgot.sent')} />
@@ -56,7 +51,7 @@ export default function Forgot() {
             />
           </>
         )}
-      </ScrollView>
+      </Page>
     </FormPage>
   );
 }

@@ -2,11 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 import { DEFAULT_CITY_ID } from '#lib/cities.js';
 import { api, ask } from '@/api';
-import { useApp } from '@/app-state';
-import { type GameDraft, defaultKickOff } from '@/game-draft';
-import { GameForm } from '@/game-form';
+import { type GameDraft, defaultKickOff } from '@/domain/game-draft';
+import { GameForm } from '@/parts/game-form';
+import { useApp } from '@/state/app-state';
+import { useLoad } from '@/state/use-load';
 import { LoadFailed, Loading } from '@/ui';
-import { useLoad } from '@/use-load';
 
 export default function NewGame() {
   const { user } = useApp();

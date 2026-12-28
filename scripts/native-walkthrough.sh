@@ -17,7 +17,7 @@ fi
 
 walk() { # name, file, extra options of maestro
   [ "$(uname)" = Linux ] && adb shell am force-stop com.google.android.apps.nexuslauncher
-  "$RUNNER_TEMP/maestro/bin/maestro" test --debug-output "$PWD/debug-$1" --flatten-debug-output \
+  "$RUNNER_TEMP/maestro/bin/maestro" ${DEVICE:+--device "$DEVICE"} test --debug-output "$PWD/debug-$1" --flatten-debug-output \
     "${@:3}" "$2" && return
   tail -n 30 "$PWD/debug-$1/maestro.log" | cut -c 1-400
   return 1
@@ -33,6 +33,23 @@ failed=0
 for name in play arabic; do
   walk "$name" "../mobile/walkthrough/$name.yaml" || failed=1
 done
+# The same screens on other sizes: a small phone, and a tablet both ways up, in the dark.
+if [ "$(uname)" = Linux ]; then
+  size() { # name, pixels, density, night
+    adb shell wm size "$2" && adb shell wm density "$3" && adb shell cmd uimode night "$4" && sleep 5
+    walk "$1" ../mobile/walkthrough/sizes.yaml --env NAME="$1" --env ORIENTATION= || failed=1
+  }
+  size small 720x1280 320 no
+  size tablet 1600x2560 320 yes
+  size wide 2560x1600 320 yes
+  adb shell wm size reset && adb shell wm density reset && adb shell cmd uimode night no && sleep 5
+elif [ -n "${TABLET:-}" ]; then
+  xcrun simctl ui "$TABLET" appearance dark
+  for way in portrait landscape; do
+    DEVICE=$TABLET walk "ipad-$way" ../mobile/walkthrough/sizes.yaml \
+      --env NAME="ipad-$way" --env ORIENTATION="$way" || failed=1
+  done
+fi
 # The website's pictures, on Android only: site/<language>/phone-*.png in the artifact.
 if [ "$(uname)" = Linux ]; then
   mkdir -p site/{en,fr,es,ar} && cd site

@@ -113,17 +113,18 @@ can go in it. It passes the API variables above through, except
 `SOURCE_URL` and `ADDRESS_HEADER` to the web app, sets the web app's `ORIGIN` to
 `WEB_URL`, and adds these:
 
-| Variable                 | Default                                        | Meaning                                                     |
-| ------------------------ | ---------------------------------------------- | ----------------------------------------------------------- |
-| `POSTGRES_PASSWORD`      | `local-dev-password`                           | Password of the bundled database.                           |
-| `WEB_PORT`               | `3000`                                         | Port of the web app on this machine.                        |
-| `API_PORT`               | `8080`                                         | Port of the API on this machine.                            |
-| `POSTGRES_PORT`          | `5432`                                         | Port of the database, only with `docker-compose.dev.yml`.   |
-| `API_IMAGE`, `WEB_IMAGE` | `moulballon-api:local`, `moulballon-web:local` | Images to build or run, e.g. a published `ghcr.io` image.   |
-| `MOULBALLON_VERSION`     | `local`                                        | Version printed by `moulballon version` in the built image. |
-| `STORAGE_PORT`           | `8333`                                         | Port of the `storage` profile's S3 endpoint.                |
-| `MAILPIT_PORT`           | `8025`                                         | Port of the `mail` profile's web inbox, on 127.0.0.1.       |
-| `BACKUP_KEEP_DAYS`       | `7`                                            | Days of daily dumps the `backup` profile keeps.             |
+| Variable                 | Default                                        | Meaning                                                                 |
+| ------------------------ | ---------------------------------------------- | ----------------------------------------------------------------------- |
+| `POSTGRES_PASSWORD`      | `local-dev-password`                           | Password of the bundled database.                                       |
+| `WEB_PORT`               | `3000`                                         | Port of the web app on this machine; `127.0.0.1:3000` keeps it private. |
+| `API_PORT`               | `8080`                                         | Port of the API on this machine; `127.0.0.1:8080` keeps it private.     |
+| `POSTGRES_PORT`          | `5432`                                         | Port of the database, only with `docker-compose.dev.yml`.               |
+| `API_IMAGE`, `WEB_IMAGE` | `moulballon-api:local`, `moulballon-web:local` | Images to build or run, e.g. a published `ghcr.io` image.               |
+| `MOULBALLON_VERSION`     | `local`                                        | Version printed by `moulballon version` in the built image.             |
+| `STORAGE_PORT`           | `8333`                                         | Port of the `storage` profile's S3 endpoint.                            |
+| `MAILPIT_PORT`           | `8025`                                         | Port of the `mail` profile's web inbox, on 127.0.0.1.                   |
+| `BACKUP_KEEP_DAYS`       | `7`                                            | Days of daily dumps the `backup` profile keeps.                         |
 
 The optional profiles (`storage`, `mail`, `backup`) are described in
-[scaling](scaling.md#supporting-services).
+[scaling](scaling.md#supporting-services), and `https` in
+[deployment](deployment.md#https).

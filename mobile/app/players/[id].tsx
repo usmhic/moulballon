@@ -1,16 +1,19 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import type { components } from '#lib/api/schema.js';
 import { intl } from '#lib/format.js';
 import { api, ask } from '@/api';
-import { useApp } from '@/app-state';
-import { Avatar } from '@/cards';
-import { Icon } from '@/icon';
+import { Avatar } from '@/parts/cards';
+import { useApp } from '@/state/app-state';
+import { useAction } from '@/state/use-action';
+import { useLoad } from '@/state/use-load';
 import {
   Button,
+  Icon,
   LoadFailed,
   Loading,
+  Page,
   Problem,
   Refresh,
   Rows,
@@ -18,10 +21,8 @@ import {
   Stats,
   Tag,
   Touch,
+  useUi,
 } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { useAction } from '@/use-action';
-import { useLoad } from '@/use-load';
 
 type Skill = components['schemas']['EndorsementSkill'];
 
@@ -55,12 +56,7 @@ export default function PlayerPage() {
   const connection = link ? { params: { path: { id: link.id } } } : null;
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={styles.page}
-      refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}
-    >
+    <Page refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}>
       <Section>
         <View style={{ alignItems: 'center', gap: 8 }}>
           <Avatar name={player.displayName} url={player.avatarUrl} size={92} />
@@ -173,6 +169,6 @@ export default function PlayerPage() {
           );
         })}
       </Rows>
-    </ScrollView>
+    </Page>
   );
 }

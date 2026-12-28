@@ -107,6 +107,24 @@ services:
   # Turn the matching settings on in .env so the API uses it.
   # docs/scaling.md explains when each is worth running.
 
+  # HTTPS in front of the website and the API, with certificates that renew by themselves: phones only
+  # talk to an https address. Needs WEB_URL and PUBLIC_URL; see docs/deployment.md.
+  proxy:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    environment:
+      WEB_URL: ${WEB_URL:-http://localhost:3000}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - proxy-data:/data
+    depends_on: [web, api]
+
   # S3-compatible photo storage (SeaweedFS), so several API replicas can share
   # photos. Needs STORAGE_DRIVER=s3 and the S3_* settings from docs/scaling.md.
   storage:
@@ -177,5 +195,6 @@ services:
 volumes:
   db-data:
   media:
+  proxy-data:
   storage-data:
   backups:

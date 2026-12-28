@@ -1,21 +1,22 @@
-"""Prints every screenshot below a folder as one small JPEG in base64, eight to a row."""
+"""Prints every screenshot below a folder as one JPEG in base64: phones small, tablets twice as wide."""
 import base64, io, pathlib, sys
 from PIL import Image
 
-WIDTH = 270
+PHONE, GAP, SHEET = 270, 8, 8 * (270 + 8)
 files = sorted(pathlib.Path(sys.argv[1]).rglob("*.png"), key=lambda file: file.name)
-shots = []
-for file in files:
+placed, x, y, tallest = [], 0, 0, 0
+for number, file in enumerate(files, 1):
+    print("shot", number, file.relative_to(sys.argv[1]))
     shot = Image.open(file).convert("RGB")
-    shots.append(shot.resize((WIDTH, shot.height * WIDTH // shot.width)))
-    print("shot", len(shots), file.relative_to(sys.argv[1]))
-rows = [shots[i : i + 8] for i in range(0, len(shots), 8)]
-sheet = Image.new("RGB", (8 * (WIDTH + 8), sum(max(s.height for s in row) + 8 for row in rows)), "#888")
-y = 0
-for row in rows:
-    for x, shot in enumerate(row):
-        sheet.paste(shot, (x * (WIDTH + 8), y))
-    y += max(s.height for s in row) + 8
+    width = PHONE if shot.width < 0.6 * shot.height else 2 * PHONE + GAP
+    shot = shot.resize((width, shot.height * width // shot.width))
+    if x + width > SHEET:
+        x, y, tallest = 0, y + tallest + GAP, 0
+    placed.append((shot, (x, y)))
+    x, tallest = x + width + GAP, max(tallest, shot.height)
+sheet = Image.new("RGB", (SHEET, y + tallest), "#888")
+for shot, place in placed:
+    sheet.paste(shot, place)
 out = io.BytesIO()
 sheet.save(out, "JPEG", quality=70)
 text = base64.b64encode(out.getvalue()).decode()

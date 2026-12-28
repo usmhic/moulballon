@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 import { api, ask } from '@/api';
-import { fromGame, toChanges } from '@/game-draft';
-import { GameForm } from '@/game-form';
+import { fromGame, toChanges } from '@/domain/game-draft';
+import { GameForm } from '@/parts/game-form';
+import { useLoad } from '@/state/use-load';
 import { LoadFailed, Loading } from '@/ui';
-import { useLoad } from '@/use-load';
 
 export default function EditGame() {
   const { id } = useLocalSearchParams<{ id: string }>();

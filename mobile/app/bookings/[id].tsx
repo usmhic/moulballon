@@ -1,15 +1,26 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Linking, ScrollView, Text, View } from 'react-native';
+import { Alert, Linking, Text, View } from 'react-native';
 import { dateTime, longDate, money, time } from '#lib/format.js';
 import { api, ask } from '@/api';
-import { useApp } from '@/app-state';
-import { BookingTag } from '@/cards';
-import { type PaymentOutcome, pay } from '@/payment';
-import { Button, LoadFailed, Loading, Notice, Problem, Refresh, Row, Rows, Section } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { useAction } from '@/use-action';
-import { useLoad } from '@/use-load';
+import { BookingTag } from '@/parts/cards';
+import { useApp } from '@/state/app-state';
+import { type PaymentOutcome, pay } from '@/state/payment';
+import { useAction } from '@/state/use-action';
+import { useLoad } from '@/state/use-load';
+import {
+  Button,
+  LoadFailed,
+  Loading,
+  Notice,
+  Page,
+  Problem,
+  Refresh,
+  Row,
+  Rows,
+  Section,
+  useUi,
+} from '@/ui';
 
 /** How long a booking waits for its payment, and until when players can cancel. */
 const PAYMENT_WINDOW = 15 * 60_000;
@@ -64,12 +75,7 @@ export default function BookingPage() {
     ]);
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={styles.page}
-      refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}
-    >
+    <Page refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}>
       {b.status === 'confirmed' && (outcome === 'success' || outcome === 'later') ? (
         <Notice icon="done" text={t('booking.paid')} />
       ) : b.status === 'confirmed' && outcome === 'created' ? (
@@ -161,6 +167,6 @@ export default function BookingPage() {
           <Text style={[styles.muted, { textAlign: 'center' }]}>{t('booking.cancelPolicy')}</Text>
         </>
       ) : null}
-    </ScrollView>
+    </Page>
   );
 }

@@ -1,28 +1,29 @@
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import type { Group, GroupMember, Schedule } from '#lib/api/types.js';
 import { weekdayName } from '#lib/format.js';
 import { api, ask } from '@/api';
-import { useApp } from '@/app-state';
-import { GameCard, PlayerRow } from '@/cards';
-import { sharePage } from '@/links';
+import { sharePage } from '@/device/links';
+import { GameCard, PlayerRow } from '@/parts/cards';
+import { useApp } from '@/state/app-state';
+import { useAction } from '@/state/use-action';
+import { useLoad } from '@/state/use-load';
 import {
   Button,
   HeaderButton,
   LoadFailed,
   Loading,
   Message,
+  Page,
   Problem,
   Refresh,
   Row,
   Rows,
   Section,
+  Segments,
+  useUi,
 } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { useAction } from '@/use-action';
-import { useLoad } from '@/use-load';
 
 const TABS = ['games', 'members', 'schedules'] as const;
 type Tab = (typeof TABS)[number];
@@ -30,7 +31,7 @@ type Tab = (typeof TABS)[number];
 export default function GroupPage() {
   const { id, tab: first } = useLocalSearchParams<{ id: string; tab?: string }>();
   const { t, locale } = useApp();
-  const { colors, styles, isDark } = useUi();
+  const { styles } = useUi();
   const [tab, setTab] = useState<Tab>(TABS.find((x) => x === first) ?? 'games');
   const load = useCallback(async () => {
     const path = { params: { path: { id } } };
@@ -82,12 +83,7 @@ export default function GroupPage() {
             : undefined,
         }}
       />
-      <ScrollView
-        style={styles.screen}
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={styles.page}
-        refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}
-      >
+      <Page refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}>
         <View style={{ gap: 6 }}>
           <Text accessibilityRole="header" style={styles.h1}>
             {group.name}
@@ -95,12 +91,10 @@ export default function GroupPage() {
           <Text style={styles.muted}>{t('groups.members', { n: group.membersCount })}</Text>
           {group.description ? <Text style={styles.body}>{group.description}</Text> : null}
         </View>
-        <SegmentedControl
-          values={TABS.map((x) => t(`groups.tab.${x}`))}
-          selectedIndex={TABS.indexOf(tab)}
-          appearance={isDark ? 'dark' : 'light'}
-          tintColor={process.env.EXPO_OS === 'android' ? colors.pitchFill : undefined}
-          onChange={(e) => setTab(TABS[e.nativeEvent.selectedSegmentIndex] ?? 'games')}
+        <Segments
+          options={TABS.map((value) => ({ value, label: t(`groups.tab.${value}`) }))}
+          value={tab}
+          onChange={setTab}
         />
         {tab === 'games' ? (
           <>
@@ -158,7 +152,7 @@ export default function GroupPage() {
             ) : null}
           </>
         )}
-      </ScrollView>
+      </Page>
     </>
   );
 }

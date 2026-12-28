@@ -114,6 +114,11 @@ calls the API directly, with the same rules and rights as any client.
 - **Session:** the tokens stay in the phone's keystore (Keychain or Keystore).
   Requests that need a new access token share one refresh, because each refresh
   token works once.
+- **HTTPS only:** an app built for players refuses to start with an unencrypted
+  API address. The `https` profile of Docker Compose gives a server one: see
+  [deployment](deployment.md#https).
+- **Layers:** screens use `parts`, `ui`, `state`, `api`, `device` and `domain`,
+  each only the ones after it. ESLint refuses anything else.
 - **Native controls:** tab bar, headers, menus, date pickers and segments are
   the system's own, and light, dark and right to left follow the phone and the
   language.

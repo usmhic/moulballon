@@ -1,18 +1,27 @@
 import { Stack, router } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import type { Format, SkillLevel } from '#lib/api/types.js';
 import { addDays, casablancaToUtc, localDate } from '#lib/format.js';
 import { api, ask } from '@/api';
-import { useApp } from '@/app-state';
-import { GameCard } from '@/cards';
-import { MenuChip } from '@/menu';
-import { NearMe } from '@/near-me';
-import { useOptions } from '@/options';
-import type { Position } from '@/place';
-import { Chips, HeaderButton, ListEnd, LoadFailed, Message, Refresh } from '@/ui';
-import { useUi } from '@/ui-theme';
-import { usePages } from '@/use-load';
+import type { Position } from '@/device/place';
+import { GameCard } from '@/parts/cards';
+import { NearMe } from '@/parts/near-me';
+import { useApp } from '@/state/app-state';
+import { useOptions } from '@/state/options';
+import { usePages } from '@/state/use-load';
+import {
+  CardList,
+  Chips,
+  HeaderButton,
+  ListEnd,
+  LoadFailed,
+  MenuChip,
+  Message,
+  Refresh,
+  Strip,
+  useUi,
+} from '@/ui';
 
 const DAYS = ['any', 'today', 'tomorrow', 'week'] as const;
 type Day = (typeof DAYS)[number];
@@ -88,12 +97,8 @@ export default function Games() {
       {error && !items ? (
         <LoadFailed error={error} onRetry={reload} />
       ) : (
-        <FlatList
-          style={styles.screen}
-          contentInsetAdjustmentBehavior="automatic"
+        <CardList
           data={items ?? []}
-          keyExtractor={(game) => game.id}
-          contentContainerStyle={styles.page}
           refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}
           onEndReached={more}
           ListHeaderComponent={
@@ -110,12 +115,7 @@ export default function Games() {
                 }
                 onChange={setDay}
               />
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
-                style={{ marginHorizontal: -16, flexGrow: 0 }}
-              >
+              <Strip>
                 <NearMe position={position} onChange={setPosition} />
                 {position ? null : (
                   <MenuChip
@@ -149,7 +149,7 @@ export default function Games() {
                   value={hideFull}
                   onChange={setHideFull}
                 />
-              </ScrollView>
+              </Strip>
             </View>
           }
           ListEmptyComponent={
@@ -165,7 +165,7 @@ export default function Games() {
             )
           }
           ListFooterComponent={<ListEnd loading={items !== null && hasMore} />}
-          renderItem={({ item }) => <GameCard game={item} />}
+          renderItem={(item) => <GameCard game={item} />}
         />
       )}
     </>

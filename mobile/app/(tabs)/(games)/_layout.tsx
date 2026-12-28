@@ -1,5 +1,5 @@
-import { useApp } from '@/app-state';
-import { TabStack } from '@/tab-stack';
+import { useApp } from '@/state/app-state';
+import { TabStack } from '@/ui/tab-stack';
 
 export default function GamesLayout() {
   const { t } = useApp();
