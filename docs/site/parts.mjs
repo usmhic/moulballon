@@ -5,6 +5,11 @@ export const arrow =
 export const phone = (src, alt) =>
   `<span class="phone"><img src="{assets}/shots/${src}.webp" alt="${alt}" width="780" height="1688" loading="lazy" decoding="async"></span>`;
 
+/** The app on a tablet in the dark, and on a phone in the light. */
+export const screens = ({ site, code, c }) =>
+  `<section class="screens"><div class="wrap"><div><h2>${c.screens.title}</h2><p>${c.screens.text}</p>${list(c.screens.points)}</div>
+<div class="devices"><span class="tablet"><img src="{assets}/shots/${code}/tablet-home.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"></span>${phone(`${code}/${site.steps[0]}`, '')}</div></div></section>`;
+
 export const terminal = ({ copy, copied }, highlight, code, lang = 'sh') =>
   `<div class="code terminal${lang === 'text' ? ' prompt' : ''}" dir="ltr"><button type="button" class="copy" data-copied="${copied}">${copy}</button><pre><code>${highlight(code, lang)}</code></pre></div>`;
 

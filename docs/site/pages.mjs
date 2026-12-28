@@ -121,6 +121,7 @@ export function tech(ctx) {
     ['decisions', x.decisions.title],
     ['stack', x.stack.title],
     ['integrations', x.integrations.title],
+    ['app', x.app.title],
     ['api', x.api.title],
     ['quality', x.quality.title],
     ['scale', x.scale.title],
@@ -161,6 +162,10 @@ ${x.flow.flows.map((f, i) => `<ol id="flow-${i}" role="tabpanel" aria-labelledby
 
 <section class="block tint" id="integrations"><div class="wrap"><header class="head"><h2>${x.integrations.title}</h2></header>
 <div class="integrations">${x.integrations.items.map(([name, text]) => `<div class="rise"><h3>${name}</h3><p>${text}</p></div>`).join('')}</div></div></section>
+
+<section class="inside" id="app"><div class="wrap"><header class="head"><h2>${x.app.title}</h2><p>${x.app.text}</p></header>
+<ol class="layers">${x.app.layers.map(([name, text]) => `<li><strong>${name}</strong><span>${text}</span></li>`).join('')}</ol>
+<div class="integrations">${x.app.items.map(([name, text]) => `<div class="rise"><h3>${name}</h3><p>${text}</p></div>`).join('')}</div></div></section>
 
 <section class="wrap block" id="api"><header class="head"><h2>${x.api.title}</h2><p>${x.api.text}</p></header>
 <div class="sample">${terminal(t, highlight, site.sample.request)}<div class="code" dir="ltr"><pre><code>${highlight(site.sample.response, 'json')}</code></pre></div></div>

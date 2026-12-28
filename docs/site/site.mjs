@@ -92,7 +92,7 @@ export default {
   // The system, left to right.
   nodes: [
     { id: 'browser', column: 0, name: 'Browser' },
-    { id: 'client', column: 0, name: 'API client' },
+    { id: 'app', column: 0, name: 'Phone app' },
     { id: 'web', column: 1, name: 'SvelteKit' },
     { id: 'api', column: 1, name: 'Go API' },
     { id: 'worker', column: 1, name: 'Worker' },

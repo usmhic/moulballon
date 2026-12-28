@@ -73,6 +73,15 @@ export default {
       ],
     ],
   },
+  screens: {
+    title: 'Una aplicación, todas las pantallas',
+    text: 'En iPhone, iPad y Android, de día o bajo los focos. Moul Ballon mantiene su verde y su naranja en todas partes.',
+    points: [
+      'Los partidos uno al lado del otro en una tableta, o en un móvil en horizontal',
+      'Claro u oscuro, como tengas el móvil',
+      'Tu sesión se guarda cifrada en tu móvil',
+    ],
+  },
   play: {
     title: 'Completa el equipo',
     text: 'Cada partido de la aplicación tiene esta barra: un tramo por jugador, y el naranja para la próxima plaza libre. Toca el campo y completa los diez.',
@@ -113,7 +122,7 @@ export default {
         'Partidos, listas de espera y grupos semanales',
         'Reserva de pistas, en efectivo o con tarjeta mediante CMI',
         'Un panel para los dueños de pistas',
-        'Una aplicación para iPhone y Android, y una web',
+        'Una aplicación para iPhone, iPad y Android, y una web',
         'Doce ciudades abiertas, en cuatro idiomas',
       ],
     ],

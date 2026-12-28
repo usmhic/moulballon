@@ -447,6 +447,68 @@ a:hover > .arrow {
   object-fit: cover;
   border-radius: clamp(17px, 2.5vw, 30px);
 }
+/* The app on a tablet, with a phone in front of its corner. */
+.screens {
+  background: var(--soft);
+  padding-block: clamp(72px, 10vw, 140px);
+  overflow: clip;
+}
+.screens > .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+}
+.screens p {
+  margin-top: 20px;
+  font-size: 1.15rem;
+}
+.screens ul {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+}
+.screens li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 14px;
+}
+.screens li::before {
+  content: '';
+  height: 20px;
+  margin-top: 4px;
+  background: var(--brand);
+  clip-path: var(--bullet, circle());
+}
+.devices {
+  position: relative;
+  padding-block-end: 9%;
+  padding-inline-end: 7%;
+}
+.tablet {
+  display: block;
+  padding: clamp(7px, 1vw, 14px);
+  border-radius: clamp(16px, 2.2vw, 30px);
+  background: #10130f;
+  box-shadow: 0 30px 60px -18px rgb(0 0 0 / 0.38);
+}
+.tablet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: clamp(9px, 1.3vw, 17px);
+}
+.devices .phone {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  width: 25%;
+  padding: clamp(4px, 0.5vw, 7px);
+  border-radius: clamp(14px, 2vw, 30px);
+}
+.devices .phone img {
+  border-radius: clamp(10px, 1.6vw, 24px);
+}
 /* The interactive demonstration */
 .play {
   background: var(--deep);
@@ -755,6 +817,35 @@ a:hover > .arrow {
 .integrations p {
   margin-top: 8px;
   color: var(--muted);
+}
+/* The layers of the phone app: each one rests on the ones below. */
+.inside {
+  background: var(--deep);
+  color: #fff;
+  padding-block: clamp(72px, 10vw, 140px);
+}
+.inside :is(.head, .integrations) p {
+  color: var(--on-brand-soft);
+}
+.layers {
+  display: grid;
+  gap: 4px;
+  margin-bottom: clamp(48px, 7vw, 88px);
+}
+.layers li {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  gap: 4px 24px;
+  align-items: baseline;
+  padding: 14px clamp(16px, 2vw, 28px);
+  background: color-mix(in srgb, var(--brand), #fff 8%);
+}
+.layers li:first-child {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.layers strong {
+  font-size: 1.12rem;
 }
 .sample {
   display: grid;
@@ -1347,7 +1438,8 @@ td code {
     position: static;
     box-shadow: none;
   }
-  .play > .wrap {
+  .play > .wrap,
+  .screens > .wrap {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -1405,6 +1497,9 @@ td code {
   }
 }
 @media (max-width: 600px) {
+  .layers li {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .actions .button {
     flex: 1 1 100%;
   }

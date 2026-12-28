@@ -73,6 +73,15 @@ export default {
       ],
     ],
   },
+  screens: {
+    title: 'One app, every screen',
+    text: 'On iPhone, iPad and Android, by day or under the floodlights. Moul Ballon keeps its green and orange everywhere.',
+    points: [
+      'Games side by side on a tablet, or on a phone held sideways',
+      'Light or dark, as your phone is set',
+      'Your sign-in stays encrypted on your phone',
+    ],
+  },
   play: {
     title: 'Fill the team',
     text: 'Every game in the app has this bar: one segment per player, and orange for the next free spot. Tap the pitch and complete the ten.',
@@ -110,7 +119,7 @@ export default {
         'Games, waiting lists and weekly groups',
         'Pitch booking, paid in cash or by card through CMI',
         'A dashboard for venues',
-        'An iPhone and Android app, and a website',
+        'An app for iPhone, iPad and Android, and a website',
         'Twelve cities open, in four languages',
       ],
     ],

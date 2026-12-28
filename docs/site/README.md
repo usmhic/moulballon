@@ -52,12 +52,14 @@ npx playwright install chromium
 npm run screenshots
 ```
 
-The phones of the "how it works" section show the Android app itself. Run the **Mobile native**
-workflow, copy `site/` from its Android artifact over `shots/`, then:
+The phones and the tablet show the Android app itself. Run the **Mobile native** workflow with
+**Only take the website's pictures** ticked, download the log of its Android job, then:
 
 ```sh
-npm run app-pictures
+npm run app-pictures -- path/to/the.log
 ```
+
+Or copy `site/` from the Android artifact of any run over `shots/`, and leave out the log.
 
 ## The address
 

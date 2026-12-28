@@ -73,6 +73,15 @@ export default {
       ],
     ],
   },
+  screens: {
+    title: 'Une application, tous les écrans',
+    text: 'Sur iPhone, iPad et Android, de jour comme sous les projecteurs. Moul Ballon garde partout son vert et son orange.',
+    points: [
+      'Les matchs côte à côte sur une tablette, ou sur un téléphone tenu à l’horizontale',
+      'Clair ou sombre, comme votre téléphone',
+      'Votre connexion reste chiffrée sur votre téléphone',
+    ],
+  },
   play: {
     title: 'Complète l’équipe',
     text: 'Chaque match de l’application a cette barre : un segment par joueur, et l’orange pour la prochaine place libre. Touche le terrain et complète les dix.',
@@ -113,7 +122,7 @@ export default {
         'Matchs, listes d’attente et groupes hebdomadaires',
         'Réservation payée en espèces ou par carte, avec CMI',
         'Un tableau de bord pour les terrains',
-        'Une application iPhone et Android, et un site',
+        'Une application pour iPhone, iPad et Android, et un site',
         'Douze villes ouvertes, en quatre langues',
       ],
     ],

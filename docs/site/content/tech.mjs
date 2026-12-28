@@ -21,7 +21,7 @@ export default {
       text: 'Pick a scenario and watch which part of the system does the work.',
       nodes: {
         browser: 'HTML and forms',
-        client: 'Any HTTP client',
+        app: 'iPhone, iPad and Android',
         web: 'Renders pages, keeps the session',
         api: 'Owns data and rules',
         worker: 'Background jobs',
@@ -43,6 +43,7 @@ export default {
         {
           name: 'Pay for a pitch',
           steps: [
+            ['app', 'The player picks a slot in the app, which only talks to the API over HTTPS.'],
             ['api', 'The booking is created and holds the slot for 15 minutes.'],
             ['cmi', 'The player pays on CMI’s own page. No card number reaches Moul Ballon.'],
             ['api', 'CMI calls back with a signed result, and the API verifies the signature.'],
@@ -112,7 +113,7 @@ export default {
         ],
         mobile: [
           'Phone app',
-          'The phone’s own controls on iPhone and Android, with the web app’s texts and types.',
+          'The phone’s own controls on iPhone, iPad and Android, with the web app’s texts and types.',
         ],
         contract: [
           'API contract',
@@ -148,6 +149,45 @@ export default {
         [
           'Your app',
           'The API is public and documented. The phone app uses it, and a script can too.',
+        ],
+      ],
+    },
+    app: {
+      title: 'Inside the phone app',
+      text: 'Screens at the top, plain rules at the bottom. A folder may only use the ones below it, and the linter refuses anything else.',
+      layers: [
+        ['Screens', 'One file per page, with the website’s addresses'],
+        ['parts', 'Football: cards, forms, the slot picker'],
+        ['ui', 'Building blocks, and the brand'],
+        ['state', 'Language, player, loading, booking and paying'],
+        ['api', 'Typed requests, their address, the stored sign-in'],
+        ['device', 'Photos, position, sharing, haptics'],
+        ['domain', 'Times, slots and layout, without React'],
+      ],
+      items: [
+        [
+          'HTTPS, or nothing',
+          'An app built for players refuses any other address. Only a developer’s own computer may do without.',
+        ],
+        [
+          'The sign-in stays put',
+          'The Keychain or the Android Keystore encrypts it, for this phone only. It is in no backup.',
+        ],
+        [
+          'No endless wait',
+          'A request gives up after 20 seconds and says so. Requests that need a new token share a single refresh.',
+        ],
+        [
+          'One function for every screen',
+          'The window’s width alone decides: one card per row on a phone, up to three on a tablet, and room for the notch.',
+        ],
+        [
+          'The brand, down to the alerts',
+          'Icons for light, dark and tinted home screens, and system alerts and text cursors in Moul Ballon’s colours.',
+        ],
+        [
+          'Walked through, not only compiled',
+          'Maestro joins a game and pays for a pitch on an Android emulator and an iPhone simulator, then opens a small phone and an iPad, both ways up.',
         ],
       ],
     },
