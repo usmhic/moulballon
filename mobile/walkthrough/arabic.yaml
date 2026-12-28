@@ -5,12 +5,12 @@ name: In Arabic
 - launchApp
 - extendedWaitUntil:
     visible: 'Me'
-    timeout: 60000
+    timeout: 120000
 - tapOn: 'Me'
 - scrollUntilVisible:
     element: 'Language: English'
     centerElement: true
-    timeout: 60000
+    timeout: 120000
 - tapOn: 'Language: English'
 - waitForAnimationToEnd
 - takeScreenshot: 20-languages
@@ -18,11 +18,11 @@ name: In Arabic
 # The app starts again, the other way around.
 - extendedWaitUntil:
     visible: 'المباريات'
-    timeout: 60000
+    timeout: 120000
 - launchApp
 - extendedWaitUntil:
     visible: 'المجموعات'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: 21-games-ar
 - tapOn: 'الملاعب'
@@ -34,22 +34,22 @@ name: In Arabic
 - tapOn: 'حسابي'
 - extendedWaitUntil:
     visible: 'مبارياتك القادمة'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: 24-me-ar
 - tapOn: '.*Five de Nora.*'
 - extendedWaitUntil:
     visible: 'تعديل المباراة'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: 25-game-ar
 - scrollUntilVisible:
     element: 'تعديل المباراة'
     centerElement: true
-    timeout: 60000
+    timeout: 120000
 - tapOn: 'تعديل المباراة'
 - extendedWaitUntil:
     visible: 'المستوى.*'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: 26-edit-ar

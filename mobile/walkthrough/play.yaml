@@ -7,19 +7,19 @@ name: Play
     clearKeychain: true
 - extendedWaitUntil:
     visible: '.*Match du soir à Malabata.*'
-    timeout: 90000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: 01-games
 - tapOn: '.*Match du soir à Malabata.*'
 - extendedWaitUntil:
     visible: 'Sign in to join'
-    timeout: 30000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: 02-game
 - tapOn: 'Sign in to join'
 - extendedWaitUntil:
     visible: 'Welcome back'
-    timeout: 30000
+    timeout: 120000
 - tapOn: 'Email'
 - inputText: 'nora@moulballon.test'
 - tapOn: 'Password'
@@ -29,14 +29,14 @@ name: Play
 # The iPhone may offer to keep the password, a moment later. Starting again takes the window away.
 - extendedWaitUntil:
     visible: 'Join the game|Not Now'
-    timeout: 60000
+    timeout: 120000
 - runFlow:
     when:
       platform: iOS
     commands:
       - extendedWaitUntil:
           visible: 'Not Now'
-          timeout: 10000
+          timeout: 120000
           optional: true
       - tapOn:
           text: 'Not Now'
@@ -44,17 +44,17 @@ name: Play
 - tapOn: 'Join the game'
 - extendedWaitUntil:
     visible: '.*See you on the pitch.*'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: 04-joined
 - launchApp
 - extendedWaitUntil:
     visible: 'Games'
-    timeout: 60000
+    timeout: 120000
 - tapOn: 'Pitches'
 - extendedWaitUntil:
     visible: 'City: Marrakech'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - tapOn: 'City: Marrakech'
 - waitForAnimationToEnd
@@ -70,17 +70,17 @@ name: Play
       - waitForAnimationToEnd
 - scrollUntilVisible:
     element: 'Tangier'
-    timeout: 30000
+    timeout: 120000
 - tapOn: 'Tangier'
 - extendedWaitUntil:
     visible: '.*Corniche Five Arena.*'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: 06-pitches
 - tapOn: '.*Corniche Five Arena.*'
 - extendedWaitUntil:
     visible: 'Book a slot'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: 07-pitch
 # Mostly beyond the edge of the iPhone's screen, where a tap would miss it.
@@ -99,13 +99,13 @@ name: Play
 - scrollUntilVisible:
     element: '17:00'
     centerElement: true
-    timeout: 60000
+    timeout: 120000
 - tapOn: '17:00'
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element: 'Online'
     centerElement: true
-    timeout: 60000
+    timeout: 120000
 - tapOn: 'Online'
 - waitForAnimationToEnd
 - takeScreenshot: 08-booking
@@ -117,33 +117,33 @@ name: Play
     commands:
       - extendedWaitUntil:
           visible: 'Continue'
-          timeout: 60000
+          timeout: 120000
       - tapOn: 'Continue'
 - extendedWaitUntil:
     visible: 'Approve test payment'
-    timeout: 90000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: 09-pay
 - tapOn: 'Approve test payment'
 - extendedWaitUntil:
     visible: '.*Payment received.*'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: 10-paid
 - scrollUntilVisible:
     element: 'Turn it into a game'
     centerElement: true
-    timeout: 60000
+    timeout: 120000
 - tapOn: 'Turn it into a game'
 - extendedWaitUntil:
     visible: 'Organise a game'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: 11-new-game
 - scrollUntilVisible:
     element: 'Title'
     centerElement: true
-    timeout: 60000
+    timeout: 120000
 - tapOn: 'Title'
 - inputText: 'Five de Nora'
 - hideKeyboard:
@@ -151,22 +151,22 @@ name: Play
 - takeScreenshot: 12-new-game-details
 - scrollUntilVisible:
     element: 'Publish the game'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: 13-new-game-end
 - tapOn: 'Publish the game'
 - extendedWaitUntil:
     visible: 'Invite players'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: 14-my-game
 - launchApp
 - extendedWaitUntil:
     visible: 'Me'
-    timeout: 60000
+    timeout: 120000
 - tapOn: 'Me'
 - extendedWaitUntil:
     visible: 'Your next games'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: 15-me

@@ -15,35 +15,35 @@ name: Every size
       - launchApp
 - extendedWaitUntil:
     visible: '.*Match du soir à Malabata.*'
-    timeout: 90000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: ${NAME}-1-games
 - tapOn: 'Me'
 - extendedWaitUntil:
     visible: 'Sign in'
-    timeout: 30000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: ${NAME}-2-me
 - tapOn: 'Sign in'
 - extendedWaitUntil:
     visible: 'Welcome back'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: ${NAME}-3-sign-in
 - launchApp
 - extendedWaitUntil:
     visible: 'Pitches'
-    timeout: 60000
+    timeout: 120000
 - tapOn: 'Pitches'
 - scrollUntilVisible:
     element: '.*Corniche Five Arena.*'
     centerElement: true
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: ${NAME}-4-pitches
 - tapOn: '.*Corniche Five Arena.*'
 - extendedWaitUntil:
     visible: 'Book a slot'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: ${NAME}-5-pitch

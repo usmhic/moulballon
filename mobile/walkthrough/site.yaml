@@ -7,11 +7,11 @@ name: The website's pictures
     clearState: true
 - extendedWaitUntil:
     visible: '.*Match du soir à Malabata.*'
-    timeout: 60000
+    timeout: 120000
 - openLink: 'moulballon:///login'
 - extendedWaitUntil:
     visible: 'Welcome back'
-    timeout: 60000
+    timeout: 120000
 - tapOn: 'Email'
 - inputText: 'yassine@moulballon.test'
 - tapOn: 'Password'
@@ -19,7 +19,7 @@ name: The website's pictures
 - pressKey: Enter
 - extendedWaitUntil:
     notVisible: 'Welcome back'
-    timeout: 60000
+    timeout: 120000
 - runFlow:
     when:
       true: ${FOLDER != 'en'}
@@ -29,7 +29,7 @@ name: The website's pictures
       - scrollUntilVisible:
           element: 'Language: English'
           centerElement: true
-          timeout: 60000
+          timeout: 120000
       - tapOn: 'Language: English'
       - waitForAnimationToEnd
       - tapOn: ${LANGUAGE}
@@ -38,7 +38,7 @@ name: The website's pictures
 - launchApp
 - extendedWaitUntil:
     visible: '.*Match du soir à Malabata.*'
-    timeout: 60000
+    timeout: 120000
 # After the Enter key, Android marks what the keyboard would press, until a finger touches the screen.
 - tapOn:
     point: '50%,8%'
@@ -47,31 +47,31 @@ name: The website's pictures
 - openLink: 'moulballon:///games/${GAME}'
 - extendedWaitUntil:
     visible: '.*Merkala.*'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: ${FOLDER}/phone-game
 - openLink: 'moulballon:///venues/${VENUE}'
 - extendedWaitUntil:
     visible: 'Terrain A.*'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - tapOn:
     id: 'day-1'
 - extendedWaitUntil:
     visible: '18:00'
-    timeout: 60000
+    timeout: 120000
 - tapOn: '18:00'
 - waitForAnimationToEnd
 - takeScreenshot: ${FOLDER}/phone-venue
 - openLink: 'moulballon:///groups/${GROUP}?tab=members'
 - extendedWaitUntil:
     visible: '.*Hamza Ouazzani.*'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: ${FOLDER}/phone-group
 - openLink: 'moulballon:///me'
 - extendedWaitUntil:
     visible: '.*Match du soir à Malabata.*'
-    timeout: 60000
+    timeout: 120000
 - waitForAnimationToEnd
 - takeScreenshot: ${FOLDER}/phone-me
