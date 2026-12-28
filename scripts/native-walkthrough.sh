@@ -23,8 +23,19 @@ walk() { # name, file, extra options of maestro
   return 1
 }
 
+# A simulator that has just started keeps the Mac busy for minutes, and then no app answers a tap in time.
+settle() {
+  [ "$(uname)" = Linux ] && return
+  for _ in $(seq 20); do
+    load=$(sysctl -n vm.loadavg | awk '{ print int($2) }')
+    [ "$load" -lt 8 ] && break
+    sleep 15
+  done
+  echo "The Mac's load is $load."
+}
 # Maestro can miss its first launch while a phone that just started is still busy, so it warms up first.
 printf 'appId: ma.moulballon.app\n---\n- launchApp\n' > warm-up.yaml
+settle
 for try in 1 2 3; do
   walk "warm-up-$try" warm-up.yaml && break
   sleep 15
@@ -47,6 +58,7 @@ elif [ -n "${TABLET:-}" ]; then
   # One simulator at a time: two make the Mac crawl.
   xcrun simctl shutdown "$DEVICE"
   xcrun simctl boot "$TABLET" && xcrun simctl bootstatus "$TABLET" && xcrun simctl install "$TABLET" "$APP"
+  settle
   xcrun simctl ui "$TABLET" appearance dark
   for way in portrait landscape; do
     DEVICE=$TABLET walk "ipad-$way" ../mobile/walkthrough/sizes.yaml \

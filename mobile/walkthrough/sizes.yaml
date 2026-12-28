@@ -10,6 +10,9 @@ name: Every size
       true: ${ORIENTATION == 'landscape'}
     commands:
       - setOrientation: LANDSCAPE_LEFT
+      # A busy simulator turns late, and taps would then land beside what was there before.
+      - waitForAnimationToEnd
+      - launchApp
 - extendedWaitUntil:
     visible: '.*Match du soir à Malabata.*'
     timeout: 90000
