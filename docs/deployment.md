@@ -99,6 +99,17 @@ gets the certificates and renews them by itself.
 To use a proxy of your own, see
 [behind a reverse proxy](#behind-a-reverse-proxy).
 
+## The first admin
+
+Sign up on the website, then make that account an admin:
+
+```sh
+docker compose exec api moulballon admin you@example.com
+```
+
+The admin panel is at `/admin` on the website; everyone else gets a "not found"
+page there. Admins name other admins from the panel, under **Accounts**.
+
 ## Database and migrations
 
 Migrations are embedded in the API binary. Either set `MIGRATE_ON_START=true`

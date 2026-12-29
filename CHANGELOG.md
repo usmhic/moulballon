@@ -12,11 +12,21 @@ First public release.
 
 ### Fixed
 
+- Owners can add a pitch from the website again: the form sent a setting that the
+  API only takes for an existing pitch, and refused.
 - Times are right on phones and browsers that don't know yet that Morocco moved to
   UTC for good on 20 September 2026: they showed games an hour late.
 
 ### Added
 
+- An admin panel at `/admin`: thirty days of bookings, accounts (suspend, restore,
+  name an admin), venues, bookings, refunds to make, games, groups, cities, and a
+  log of what each admin did. `moulballon admin <email>` makes the first admin.
+- Suspended accounts: signed out at once, told why by e-mail, and hidden from the
+  public lists until they are restored.
+- Venue owners have a space of their own at `/owner`, with a menu, a page for their
+  venues, and first steps from an empty account to a venue players can book.
+  Everyone lands on their own page after signing in.
 - An iPhone and Android app for players (`mobile/`): find and join games, organise
   one, book a pitch and pay for it, groups, players, notifications and profile, in
   four languages, light and dark, with the phone's own controls. It fits small phones,
@@ -37,8 +47,7 @@ First public release.
 - Connections between players and a notification centre.
 - Venue pages with pitches, opening hours, photos and a map, and booking of
   free slots, paid in cash at the venue or online by card through CMI.
-- Owner space to manage venues, pitches, prices, photos and bookings, and an
-  admin space to approve venues.
+- Owner space to manage venues, pitches, prices, photos and bookings.
 - French, English, Arabic and Spanish interface, with right-to-left layout in
   Arabic.
 - All of Morocco: the twelve regions and about forty cities, twelve of them

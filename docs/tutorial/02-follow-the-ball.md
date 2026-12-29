@@ -22,14 +22,14 @@ sequenceDiagram
 
 ## Pass 1: the form, in the browser
 
-`web/src/routes/venues/[id]/+page.svelte` draws the slot buttons and a plain
+`web/src/routes/(site)/venues/[id]/+page.svelte` draws the slot buttons and a plain
 HTML form that posts to the page's `book` action. Because it is a real form,
 booking works even before the page's JavaScript has loaded; when it has, Svelte
 enhances the form so the page does not reload.
 
 ## Pass 2: the form action, on the web server
 
-`web/src/routes/venues/[id]/+page.server.ts`, action `book`:
+`web/src/routes/(site)/venues/[id]/+page.server.ts`, action `book`:
 
 - sends anyone who is signed out to `/login`, remembering where they were;
 - reads the form fields with small helpers from `web/src/lib/server/forms.ts`;

@@ -7,7 +7,7 @@ export function requireUser(locals: App.Locals, url: URL): User {
   return locals.user;
 }
 
-/** Requires a venue owner (or admin) account. */
+/** Requires a venue owner's account; admins may enter too, to help with a venue. */
 export function requireOwner(locals: App.Locals, url: URL): User {
   const u = requireUser(locals, url);
   if (u.role !== 'owner' && u.role !== 'admin') redirect(303, '/owner/start');

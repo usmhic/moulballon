@@ -72,10 +72,22 @@ page.
   Players become owners from their settings, or by signing up with
   `"role": "owner"`. New venues start as drafts and are published by their
   owner.
-- **Admins** can change the status of any venue (for example suspend it) and
-  open cities (`/v1/admin/...`). The API cannot create an admin: promote an
-  account in the database with
-  `UPDATE users SET role = 'admin' WHERE email = '...'`.
+- **Admins** run the platform through `/v1/admin/...`: figures for the last
+  thirty days, every account, venue, booking, game and group, the refunds that
+  are due and the cities. They can also use the routes of an owner or organiser
+  on what isn't theirs. Each change they make this way is written to a log
+  (`GET /v1/admin/activity`) in the same transaction.
+
+The first admin is an account you promote from the command line:
+`docker compose exec api moulballon admin you@example.com`. That admin names the
+others from the panel.
+
+## Suspended accounts
+
+An admin can suspend an account with a reason, which is sent by e-mail. From the
+next request on, its access tokens answer `401` and signing in answers `403`,
+both with the code `account_suspended`. Its venues, games and profile leave the
+public lists until it is restored; bookings already made stay.
 
 ## Health
 

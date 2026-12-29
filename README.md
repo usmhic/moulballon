@@ -11,7 +11,7 @@ Moul Ballon is an open source web and phone app for amateur football across Moro
 from Tangier to Agadir, in French, Arabic, English and Spanish. Players find a
 game or a free pitch near them, organisers fill their teams, and venue owners
 take bookings without a notebook. Cities, regions and languages are data:
-opening a city is a switch on the admin page, and the groundwork for other
+opening a city is a switch in the admin panel, and the groundwork for other
 countries is in place.
 
 **[Visit the project website](https://usmhic.github.io/moulballon/)** for the pitch in four languages.
@@ -28,6 +28,9 @@ guide, and [how to start with an AI coding assistant](https://usmhic.github.io/m
 <p>
   <img src="docs/images/owner.png" alt="Venue owner dashboard with bookings and revenue" width="64%">
   <img src="docs/images/venue-mobile-ar.png" alt="Venue page in Arabic, laid out right to left" width="25%">
+</p>
+<p>
+  <img src="docs/images/admin.png" alt="Admin panel with what waits, the last thirty days and bookings per day" width="64%">
 </p>
 
 The iPhone and Android app, here on Android:
@@ -54,13 +57,17 @@ and a player's profile) are in the [screenshot gallery](docs/design.md#screensho
   and endorsements of each other's skills.
 - **Notifications:** in the app, and as push notifications to phones through a
   gateway you run. Password resets go out by e-mail.
-- **Venue owners:** a dashboard to manage venues, pitches, prices, opening
-  hours, closures, photos and bookings.
+- **Venue owners:** a space of their own with venues, pitches, prices, opening
+  hours, closures, photos and bookings, and first steps that lead a new owner to
+  a venue players can book.
 - **All of Morocco:** the twelve regions and their main cities are built in,
-  with twelve large cities open from the start; an administrator opens more
-  from the admin page. Lists show the player's city first, or the whole
+  with twelve large cities open from the start; an admin opens more from the
+  admin panel. Lists show the player's city first, or the whole
   country to visitors.
-- **Administration:** review and publish venues and open new cities.
+- **Administration:** a panel on the website with the figures of the last thirty
+  days, every account, venue, booking, game and group, refunds to make, cities,
+  and a log of what each admin did. Suspending an account signs it out at once
+  and hides what it published.
 - **Four languages:** French, Arabic (right to left), English and Spanish,
   chosen from the browser and saved per account.
 - **Its own identity:** a logo, a palette of pitch green and training-bib
@@ -84,12 +91,13 @@ Then open <http://localhost:3000>. The stack loads demo data on the first
 start: eight venues and eight games in Tangier, Casablanca, Rabat, Marrakech
 and Agadir. Every demo account uses the password `demo-password`:
 
-| Account                   | Role                                      |
-| ------------------------- | ----------------------------------------- |
-| `yassine@moulballon.test` | Player who organises games                |
-| `salma@moulballon.test`   | Player (also `amine@`, `hamza@`, `nora@`) |
-| `owner@moulballon.test`   | Venue owner                               |
-| `admin@moulballon.test`   | Administrator                             |
+| Account                    | Role                                      |
+| -------------------------- | ----------------------------------------- |
+| `yassine@moulballon.test`  | Player who organises games                |
+| `salma@moulballon.test`    | Player (also `amine@`, `hamza@`, `nora@`) |
+| `owner@moulballon.test`    | Venue owner with eight venues             |
+| `newowner@moulballon.test` | Venue owner who just signed up            |
+| `admin@moulballon.test`    | Administrator                             |
 
 Card payments use a sandbox that simulates the gateway. The API listens on
 <http://localhost:8080>. Stop the stack with `docker compose down`, and add
@@ -125,7 +133,7 @@ covers tests, the browser tests and the API contract.
 
 ```text
 api/                  Go API, background worker and CLI (one binary: moulballon)
-  cmd/moulballon/       entry point: serve, worker, migrate, seed, healthcheck
+  cmd/moulballon/       entry point: serve, worker, migrate, seed, admin...
   internal/api/         HTTP handlers, one file per area
   internal/domain/      business rules without I/O (booking windows, slots...)
   internal/store/       PostgreSQL queries
@@ -135,7 +143,7 @@ api/                  Go API, background worker and CLI (one binary: moulballon)
   openapi/              OpenAPI 3.1 contract, checked against the routes by tests
 brand/                logo files, see docs/design.md
 web/                  SvelteKit web app (server-rendered, Node.js)
-  src/routes/           pages and form actions
+  src/routes/           pages and form actions: (site) for players, (workspace) for owners and admins
   src/lib/components/   shared Svelte components
   src/lib/i18n/         French, English, Arabic and Spanish messages
   src/lib/server/       API client, session cookies, form helpers

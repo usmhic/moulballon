@@ -57,25 +57,26 @@ make mobile           # lint, types, tests and bundle of the phone app
 
 ## Repository map
 
-| Path                                                           | What lives there                                            |
-| -------------------------------------------------------------- | ----------------------------------------------------------- |
-| `api/cmd/moulballon/`                                          | CLI entry point: serve, worker, migrate, seed, healthcheck  |
-| `api/internal/api/`                                            | HTTP handlers; `server.go` `Routes()` lists every route     |
-| `api/internal/domain/`                                         | Types, enums and rules without I/O (slots, deadlines)       |
-| `api/internal/store/`                                          | SQL queries, one method per statement or transaction        |
-| `api/internal/{auth,httpx,payments,push,mail,storage,worker}/` | Cross-cutting pieces                                        |
-| `api/migrations/`                                              | Numbered SQL migrations (goose), embedded in the binary     |
-| `api/openapi/openapi.yaml`                                     | The API contract                                            |
-| `web/src/routes/`                                              | Pages: `+page.server.ts` (load, actions) and `+page.svelte` |
-| `web/src/lib/server/`                                          | API client, session cookies, form helpers, guards           |
-| `web/src/lib/i18n/{fr,en,ar,es}.ts`                            | Messages; French is the reference                           |
-| `brand/`                                                       | Logo files; `pnpm --dir web icons` redraws the icons        |
-| `web/src/app.css`                                              | Colour, type and component tokens; see `docs/design.md`     |
-| `web/src/lib/api/schema.d.ts`                                  | Generated from the contract; never edit by hand             |
-| `mobile/app/`, `mobile/src/`                                   | Screens of the phone app, and what they share               |
-| `mobile/walkthrough/`                                          | Steps run on simulators (`mobile-native.yml`)               |
-| `web/e2e/`                                                     | Playwright tests                                            |
-| `web/scripts/screenshots.mjs`                                  | Takes `docs/images/*.png` from the demo data                |
+| Path                                                           | What lives there                                                  |
+| -------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `api/cmd/moulballon/`                                          | CLI entry point: serve, worker, migrate, seed, admin...           |
+| `api/internal/api/`                                            | HTTP handlers; `server.go` `Routes()` lists every route           |
+| `api/internal/domain/`                                         | Types, enums and rules without I/O (slots, deadlines)             |
+| `api/internal/store/`                                          | SQL queries, one method per statement or transaction              |
+| `api/internal/{auth,httpx,payments,push,mail,storage,worker}/` | Cross-cutting pieces                                              |
+| `api/migrations/`                                              | Numbered SQL migrations (goose), embedded in the binary           |
+| `api/openapi/openapi.yaml`                                     | The API contract                                                  |
+| `web/src/routes/(site)/`                                       | Pages for players and visitors: `+page.server.ts`, `+page.svelte` |
+| `web/src/routes/(workspace)/`                                  | `/owner` and `/admin`, in the frame of `components/workspace/`    |
+| `web/src/lib/server/`                                          | API client, session cookies, form helpers, guards                 |
+| `web/src/lib/i18n/{fr,en,ar,es}.ts`                            | Messages; French is the reference                                 |
+| `brand/`                                                       | Logo files; `pnpm --dir web icons` redraws the icons              |
+| `web/src/app.css`                                              | Colour, type and component tokens; see `docs/design.md`           |
+| `web/src/lib/api/schema.d.ts`                                  | Generated from the contract; never edit by hand                   |
+| `mobile/app/`, `mobile/src/`                                   | Screens of the phone app, and what they share                     |
+| `mobile/walkthrough/`                                          | Steps run on simulators (`mobile-native.yml`)                     |
+| `web/e2e/`                                                     | Playwright tests                                                  |
+| `web/scripts/screenshots.mjs`                                  | Takes `docs/images/*.png` from the demo data                      |
 
 ## How to make common changes
 
@@ -96,7 +97,9 @@ make mobile           # lint, types, tests and bundle of the phone app
 `failed(r)` on API errors. Point forms at actions with
 `actionUrl(page.url, 'name')` from `#lib/actions.js`, never a bare `?/name`, so
 the page keeps its tab and filters. Guard pages with `requireUser`,
-`requireOwner` or `requireAdmin`.
+`requireOwner` or `requireAdmin`. In the admin panel, actions go through
+`adminChange` and buttons that count at once through `ConfirmButton`; the API logs
+the change (`adminDo` in `api/internal/api/admin.go`).
 
 **New text**: add the key to `fr.ts` first, then `en.ts`, `ar.ts` and `es.ts`
 with the same placeholders; `i18n.test.ts` checks all four. Plural messages are objects

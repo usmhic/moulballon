@@ -79,6 +79,9 @@ await shoot(enDesktop, '/venues', 'venues.png');
 const owner = await context(desktop, 'en', 'owner@moulballon.test');
 await shoot(owner, '/owner', 'owner.png');
 
+const admin = await context(desktop, 'en', 'admin@moulballon.test');
+await shoot(admin, '/admin', 'admin.png');
+
 const player = await context(mobile, 'en', 'yassine@moulballon.test');
 await shoot(player, `/games/${gameId}`, 'game-mobile.png');
 await shoot(player, '/me', 'profile-mobile.png');

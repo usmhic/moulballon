@@ -20,7 +20,7 @@ export async function login(page: Page, email: string) {
 export async function expectNoRawKeys(page: Page) {
   const text = await page.locator('body').innerText();
   const leaked = text.match(
-    /\b(?:nav|common|home|games?|venues?|auth|errors?|owner|groups?|booking|me|settings)\.[a-zA-Z_.]+\b/g,
+    /\b(?:nav|common|home|games?|venues?|auth|errors?|owner|groups?|booking|me|settings|admin|workspace|role)\.[a-zA-Z_.]+\b/g,
   );
   expect(leaked ?? []).toEqual([]);
 }

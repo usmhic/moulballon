@@ -114,7 +114,7 @@ Moul Ballon covers all of Morocco today. Growing it is mostly data, with a
 short list of code changes for the first country outside Morocco.
 
 **A new Moroccan city.** The twelve regions and about forty cities are in the
-migrations. An administrator opens one from the admin page; it then shows in
+migrations. An admin opens one from the admin panel; it then shows in
 every city menu, and venues and games can be created there. A city that is not
 in the list is one `INSERT` in a new migration (name in English, French and
 Arabic, latitude and longitude).

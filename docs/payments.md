@@ -67,7 +67,9 @@ sandbox when `APP_ENV=production`.
 
 ## Refunds
 
-Moul Ballon does not refund cards automatically. When a booking that was paid
-online is cancelled, refund it from your CMI merchant back office. Check the
-back office too if a callback failed to reach the API (for example during an
+Moul Ballon does not refund cards automatically. A booking that was paid online
+and then cancelled shows up as a refund due on the first page of the admin
+panel. Refund it from your CMI merchant back office, then mark it as refunded in
+the panel, which takes it off the list and records who did it. Check the back
+office too if a callback failed to reach the API (for example during an
 outage): the player may have paid for a booking that then expired.
