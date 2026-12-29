@@ -24,6 +24,26 @@ updates:
       # Expo chooses the versions that work together: `pnpm --dir mobile exec expo install --fix`.
       mobile:
         patterns: ['*']
+    # Expo chooses these versions: `npx expo install --fix` moves them when the app moves to a new Expo.
+    ignore:
+      - dependency-name: 'react'
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: 'react-native*'
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: '@react-native-async-storage/async-storage'
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      # typescript-eslint does not support TypeScript 7 yet.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: npm
     directory: /docs/site
