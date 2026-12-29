@@ -10,6 +10,17 @@ export const screens = ({ site, code, c }) =>
   `<section class="screens"><div class="wrap"><div><h2>${c.screens.title}</h2><p>${c.screens.text}</p>${list(c.screens.points)}</div>
 <div class="devices"><span class="tablet"><img src="{assets}/shots/${code}/tablet-home.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"></span>${phone(`${code}/${site.steps[0]}`, '')}</div></div></section>`;
 
+/** What each side has to work with: a web page and, when they have one, their version of the app. */
+export const sides = ({ site, code, c }) =>
+  `<section class="sides" id="sides"><div class="wrap"><header class="head"><h2>${c.sides.title}</h2><p>${c.sides.lead}</p></header></div>
+${c.sides.items
+  .map(([title, text, points], i) => {
+    const { page, app } = site.sides[i];
+    return `<article class="wrap"><div><h3>${title}</h3><p>${text}</p>${list(points)}</div>
+<div class="${app ? 'devices' : 'alone'}"><span class="window"><img src="{assets}/shots/${code}/${page}.webp" alt="" width="1920" height="1200" loading="lazy" decoding="async"></span>${app ? phone(`${code}/${app}`, '') : ''}</div></article>`;
+  })
+  .join('')}</section>`;
+
 export const terminal = ({ copy, copied }, highlight, code, lang = 'sh') =>
   `<div class="code terminal${lang === 'text' ? ' prompt' : ''}" dir="ltr"><button type="button" class="copy" data-copied="${copied}">${copy}</button><pre><code>${highlight(code, lang)}</code></pre></div>`;
 

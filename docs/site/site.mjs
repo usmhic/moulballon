@@ -89,6 +89,8 @@ export default {
   ],
   // The walkthrough's screenshots, by name in shots/<language>/.
   steps: ['phone-games', 'phone-game', 'phone-venue', 'phone-group', 'phone-me'],
+  // What each side has: a web page and, when they have one, their version of the app.
+  sides: [{ page: 'owner', app: 'phone-own' }, { page: 'admin' }],
   // The system, left to right.
   nodes: [
     { id: 'browser', column: 0, name: 'Browser' },

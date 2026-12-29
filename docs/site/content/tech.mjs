@@ -94,6 +94,21 @@ export default {
           'Twelve regions and about forty cities ship with the migrations. An administrator opens one with a switch, and a second country needs no new schema.',
           'Names and coordinates have to be maintained as data.',
         ],
+        [
+          'One app, two versions',
+          'The phone app asks what brings you, then shows games to players and bookings to pitch owners. One download, one account, one tap between the two.',
+          'Every change has to be tried from both sides.',
+        ],
+        [
+          'The admin panel is on the web only',
+          'Work that touches everyone deserves a wide screen, and the phone app stays small. The API checks every change and writes down who made it.',
+          'Admins away from a desk use the browser of their phone.',
+        ],
+        [
+          'A suspension counts at once',
+          'The API looks the account up on each request, so a token that is still valid opens nothing once its owner is suspended.',
+          'One more short query per request.',
+        ],
       ],
     },
     stack: {
@@ -157,7 +172,7 @@ export default {
       text: 'Screens at the top, plain rules at the bottom. A folder may only use the ones below it, and the linter refuses anything else.',
       layers: [
         ['Screens', 'One file per page, with the website’s addresses'],
-        ['parts', 'Football: cards, forms, the slot picker'],
+        ['parts', 'Football: cards, forms, the slot picker, the owner’s day'],
         ['ui', 'Building blocks, and the brand'],
         ['state', 'Language, player, loading, booking and paying'],
         ['api', 'Typed requests, their address, the stored sign-in'],
@@ -187,7 +202,7 @@ export default {
         ],
         [
           'Walked through, not only compiled',
-          'Maestro joins a game and pays for a pitch on an Android emulator and an iPhone simulator, then opens a small phone and an iPad, both ways up.',
+          'Maestro joins a game, pays for a pitch and runs a venue on an Android emulator and an iPhone simulator, then opens a small phone and an iPad, both ways up.',
         ],
       ],
     },

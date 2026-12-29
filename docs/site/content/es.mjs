@@ -73,6 +73,30 @@ export default {
       ],
     ],
   },
+  sides: {
+    title: 'Cada uno en su lado del campo',
+    lead: 'Un solo Moul Ballon, tres entradas. Los jugadores ven partidos, los dueños sus pistas y el equipo lo ve todo.',
+    items: [
+      [
+        'El dueño de la pista',
+        'El recinto, una pista y sus horarios: una guía muestra lo que falta antes de la primera reserva.',
+        [
+          'Las reservas del día, pista por pista',
+          'Jugado o ausente, anotado con un toque',
+          'El mismo espacio en la web y en la aplicación',
+        ],
+      ],
+      [
+        'El equipo',
+        'Un panel de administración, solo en la web, para quienes llevan Moul Ballon.',
+        [
+          'Suspender un recinto o una cuenta, y restaurarlos',
+          'Seguir jugadores, partidos, reservas y dinero',
+          'Cada cambio deja rastro: quién, qué y cuándo',
+        ],
+      ],
+    ],
+  },
   screens: {
     title: 'Una aplicación, todas las pantallas',
     text: 'En iPhone, iPad y Android, de día o bajo los focos. Moul Ballon mantiene su verde y su naranja en todas partes.',
@@ -121,7 +145,7 @@ export default {
       [
         'Partidos, listas de espera y grupos semanales',
         'Reserva de pistas, en efectivo o con tarjeta mediante CMI',
-        'Un panel para los dueños de pistas',
+        'Un espacio para cada uno: jugadores, pistas y equipo',
         'Una aplicación para iPhone, iPad y Android, y una web',
         'Doce ciudades abiertas, en cuatro idiomas',
       ],

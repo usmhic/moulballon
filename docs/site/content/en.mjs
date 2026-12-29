@@ -73,6 +73,30 @@ export default {
       ],
     ],
   },
+  sides: {
+    title: 'Everyone gets their own side',
+    lead: 'One Moul Ballon, three ways in. Players see games, owners see pitches, and the team sees it all.',
+    items: [
+      [
+        'The pitch owner',
+        'Add the venue, a pitch and its hours: a guide shows what is left before the first booking.',
+        [
+          'Today’s bookings, pitch by pitch',
+          'Played or no-show, noted in one tap',
+          'The same workspace on the web and in the app',
+        ],
+      ],
+      [
+        'The team behind it',
+        'An admin panel, on the web only, for those who run Moul Ballon.',
+        [
+          'Suspend a venue or an account, and restore it',
+          'Follow players, games, bookings and money',
+          'Every change leaves a trace: who, what, when',
+        ],
+      ],
+    ],
+  },
   screens: {
     title: 'One app, every screen',
     text: 'On iPhone, iPad and Android, by day or under the floodlights. Moul Ballon keeps its green and orange everywhere.',
@@ -118,7 +142,7 @@ export default {
       [
         'Games, waiting lists and weekly groups',
         'Pitch booking, paid in cash or by card through CMI',
-        'A dashboard for venues',
+        'A place for each: players, venues and the team',
         'An app for iPhone, iPad and Android, and a website',
         'Twelve cities open, in four languages',
       ],

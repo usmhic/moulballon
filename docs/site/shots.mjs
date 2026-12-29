@@ -18,5 +18,6 @@ export default {
     { name: 'home', device: 'desktop', path: () => '/' },
     { name: 'games', device: 'desktop', path: () => '/games' },
     { name: 'owner', device: 'desktop', as: 'owner@moulballon.test', path: () => '/owner' },
+    { name: 'admin', device: 'desktop', as: 'admin@moulballon.test', path: () => '/admin' },
   ],
 };

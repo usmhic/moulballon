@@ -463,17 +463,20 @@ a:hover > .arrow {
   margin-top: 20px;
   font-size: 1.15rem;
 }
-.screens ul {
+.screens ul,
+.sides ul {
   display: grid;
   gap: 14px;
   margin-top: 28px;
 }
-.screens li {
+.screens li,
+.sides li {
   display: grid;
   grid-template-columns: 20px 1fr;
   gap: 14px;
 }
-.screens li::before {
+.screens li::before,
+.sides li::before {
   content: '';
   height: 20px;
   margin-top: 4px;
@@ -508,6 +511,51 @@ a:hover > .arrow {
 }
 .devices .phone img {
   border-radius: clamp(10px, 1.6vw, 24px);
+}
+/* Each side's pages, in a browser's window. */
+.sides {
+  padding-block: clamp(72px, 10vw, 140px);
+  overflow: clip;
+}
+.sides > article {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+}
+.sides > article + article {
+  margin-top: clamp(56px, 7vw, 104px);
+}
+.sides > article:nth-of-type(even) {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+}
+.sides > article:nth-of-type(even) > :last-child {
+  order: -1;
+}
+.sides article p {
+  margin-top: 16px;
+}
+.window {
+  display: block;
+  overflow: clip;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: clamp(8px, 1vw, 14px);
+  box-shadow: 0 30px 60px -18px rgb(0 0 0 / 0.28);
+}
+.window::before {
+  content: '';
+  display: block;
+  /* Three dots */
+  --dot: clamp(12px, 1.4vw, 18px);
+  width: calc(3 * var(--dot));
+  height: calc(1.5 * var(--dot));
+  margin-inline-start: calc(0.5 * var(--dot));
+  background: radial-gradient(circle, var(--line) 28%, transparent 32%) 0 0 / var(--dot) 100%
+    repeat-x;
+}
+.window img {
+  width: 100%;
 }
 /* The interactive demonstration */
 .play {
@@ -1439,8 +1487,13 @@ td code {
     box-shadow: none;
   }
   .play > .wrap,
-  .screens > .wrap {
+  .screens > .wrap,
+  .sides > article,
+  .sides > article:nth-of-type(even) {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .sides > article:nth-of-type(even) > :last-child {
+    order: 0;
   }
 }
 @media (max-width: 820px) {

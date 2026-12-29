@@ -73,6 +73,30 @@ export default {
       ],
     ],
   },
+  sides: {
+    title: 'À chacun son côté du terrain',
+    lead: 'Un seul Moul Ballon, trois entrées. Les joueurs voient les matchs, les propriétaires leurs terrains, et l’équipe voit l’ensemble.',
+    items: [
+      [
+        'Le propriétaire de terrain',
+        'Le lieu, un terrain, ses horaires : un guide montre ce qu’il reste à faire avant la première réservation.',
+        [
+          'Les réservations du jour, terrain par terrain',
+          'Joué ou absent, noté d’un geste',
+          'Le même espace sur le web et dans l’application',
+        ],
+      ],
+      [
+        'L’équipe',
+        'Une administration, sur le web uniquement, pour ceux qui font tourner Moul Ballon.',
+        [
+          'Suspendre un terrain ou un compte, et le rétablir',
+          'Suivre joueurs, matchs, réservations et argent',
+          'Chaque changement laisse une trace : qui, quoi, quand',
+        ],
+      ],
+    ],
+  },
   screens: {
     title: 'Une application, tous les écrans',
     text: 'Sur iPhone, iPad et Android, de jour comme sous les projecteurs. Moul Ballon garde partout son vert et son orange.',
@@ -121,7 +145,7 @@ export default {
       [
         'Matchs, listes d’attente et groupes hebdomadaires',
         'Réservation payée en espèces ou par carte, avec CMI',
-        'Un tableau de bord pour les terrains',
+        'Un espace pour chacun : joueurs, terrains et équipe',
         'Une application pour iPhone, iPad et Android, et un site',
         'Douze villes ouvertes, en quatre langues',
       ],
