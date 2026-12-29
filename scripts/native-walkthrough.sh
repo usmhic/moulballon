@@ -22,9 +22,10 @@ walk() { # name, file, extra options of maestro
   "$RUNNER_TEMP/maestro/bin/maestro" ${DEVICE:+--device "$DEVICE"} test --debug-output "$PWD/debug-$1" --flatten-debug-output \
     "${@:3}" "$2" && return
   tail -n 30 "$PWD/debug-$1/maestro.log" | cut -c 1-400
-  # The connection to the emulator broke, which says nothing about the app: once more, from the start.
-  if [ -z "${again:-}" ] && grep -q 'device offline' "$PWD/debug-$1/maestro.log"; then
-    again=1 walk "$@"
+  # The connection to the emulator broke, which says nothing about the app: again from the start, twice at most.
+  if [ "${again:-0}" -lt 2 ] && grep -q 'device offline' "$PWD/debug-$1/maestro.log"; then
+    sleep 5
+    again=$((${again:-0} + 1)) walk "$@"
     return
   fi
   return 1
