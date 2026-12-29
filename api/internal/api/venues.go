@@ -248,7 +248,16 @@ func (s *Server) updateVenue(w http.ResponseWriter, r *http.Request) error {
 	if err := httpx.Validation(p); err != nil {
 		return err
 	}
-	out, err := s.store.UpdateVenue(r.Context(), v.ID, patch)
+	var out domain.Venue
+	update := func(tx *store.Store) (err error) {
+		out, err = tx.UpdateVenue(r.Context(), v.ID, patch)
+		return err
+	}
+	if overrides(r, v.OwnerID) {
+		err = s.adminDo(r, domain.ActionVenueEdited, v.ID.String(), v.Name, "", update)
+	} else {
+		err = update(s.store)
+	}
 	if err != nil {
 		return storeErr(err, "venue")
 	}

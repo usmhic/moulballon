@@ -119,6 +119,9 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) error {
 	if err != nil || !ok {
 		return invalid
 	}
+	if u.Suspended {
+		return errSuspended(403)
+	}
 	sess, err := s.newSession(r.Context(), r, u)
 	if err != nil {
 		return err

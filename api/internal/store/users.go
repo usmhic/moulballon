@@ -13,7 +13,7 @@ import (
 )
 
 const userCols = `id, email, display_name, role, phone, bio, avatar_url, city_id, locale, positions,
-	skill_level, experience_years, preferred_foot, created_at, password_hash`
+	skill_level, experience_years, preferred_foot, created_at, password_hash, suspended_at IS NOT NULL AS suspended`
 
 const playerCols = `u.id, u.display_name, u.avatar_url, u.city_id, u.bio, u.role, u.positions, u.skill_level,
 	u.experience_years, u.preferred_foot, u.created_at`

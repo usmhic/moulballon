@@ -9,19 +9,26 @@ import (
 	"github.com/usmhic/moulballon/api/internal/domain"
 )
 
-func venueSelect(distance string) string {
+// A published venue counts as suspended for as long as its owner's account is.
+const venueStatus = `(CASE WHEN o.suspended_at IS NOT NULL AND v.status = 'published' THEN 'suspended' ELSE v.status END)`
+
+func venueSelect(distance string, more ...string) string {
 	if distance == "" {
 		distance = "NULL::float8"
 	}
+	distance += " AS distance_km"
+	for _, m := range more {
+		distance += ", " + m
+	}
 	return `
 	SELECT v.id, v.owner_id, v.name, v.description, v.address, v.city_id, v.lat, v.lng, v.phone, v.amenities,
-		v.status, v.timezone, v.created_at, v.updated_at,
+		` + venueStatus + ` AS status, v.timezone, v.created_at, v.updated_at,
 		(SELECT p.url FROM venue_photos p WHERE p.venue_id = v.id ORDER BY p.position, p.created_at LIMIT 1) AS cover_photo_url,
 		(SELECT min(pi.price_per_hour_cents) FROM pitches pi WHERE pi.venue_id = v.id AND pi.active) AS min_price_cents,
 		COALESCE((SELECT array_agg(DISTINCT pi.format ORDER BY pi.format) FROM pitches pi
 		          WHERE pi.venue_id = v.id AND pi.active), '{}') AS formats,
-		` + distance + ` AS distance_km
-	FROM venues v`
+		` + distance + `
+	FROM venues v JOIN users o ON o.id = v.owner_id`
 }
 
 // VenueFilter narrows a venue search.
@@ -38,7 +45,7 @@ type VenueFilter struct {
 // SearchVenues lists published venues, nearest first when coordinates are given.
 func (s *Store) SearchVenues(ctx context.Context, f VenueFilter) ([]domain.Venue, error) {
 	a := &args{}
-	where := "v.status = 'published'"
+	where := "v.status = 'published' AND o.suspended_at IS NULL"
 	order := "v.name"
 	dist := ""
 	if f.Lat != nil && f.Lng != nil {
@@ -296,9 +303,9 @@ type PitchInfo struct {
 func (s *Store) PitchInfo(ctx context.Context, id uuid.UUID) (PitchInfo, error) {
 	return one[PitchInfo](ctx, s.db, `
 		SELECT p.id, p.venue_id, p.name, p.format, p.surface, p.covered, p.lit, p.price_per_hour_cents,
-			p.slot_minutes, p.active, p.created_at, v.name AS venue_name, v.status AS venue_status,
+			p.slot_minutes, p.active, p.created_at, v.name AS venue_name, `+venueStatus+` AS venue_status,
 			v.owner_id, v.timezone, v.city_id, v.lat, v.lng
-		FROM pitches p JOIN venues v ON v.id = p.venue_id WHERE p.id = $1`, id)
+		FROM pitches p JOIN venues v ON v.id = p.venue_id JOIN users o ON o.id = v.owner_id WHERE p.id = $1`, id)
 }
 
 // BusyIntervals returns active bookings and closures of a pitch overlapping [from, to).

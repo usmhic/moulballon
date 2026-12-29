@@ -203,6 +203,16 @@ func (s *Server) Routes() []Route {
 		{"GET", "/v1/admin/venues", Admin, s.adminVenues},
 		{"PATCH", "/v1/admin/venues/{id}", Admin, s.adminSetVenueStatus},
 		{"PATCH", "/v1/admin/cities/{id}", Admin, s.adminSetCity},
+		{"GET", "/v1/admin/overview", Admin, s.adminOverview},
+		{"GET", "/v1/admin/users", Admin, s.adminUsers},
+		{"PATCH", "/v1/admin/users/{id}", Admin, s.adminUpdateUser},
+		{"GET", "/v1/admin/bookings", Admin, s.adminBookings},
+		{"POST", "/v1/admin/bookings/{id}/refunded", Admin, s.adminMarkRefunded},
+		{"GET", "/v1/admin/games", Admin, s.adminGames},
+		{"GET", "/v1/admin/groups", Admin, s.adminGroups},
+		{"DELETE", "/v1/admin/groups/{id}", Admin, s.adminDeleteGroup},
+		{"GET", "/v1/admin/cities", Admin, s.adminCities},
+		{"GET", "/v1/admin/activity", Admin, s.adminActivity},
 	}
 }
 
@@ -257,10 +267,23 @@ func (s *Server) guard(level Access, next httpx.HandlerFunc) httpx.HandlerFunc {
 			if !ok {
 				return httpx.Unauthorized()
 			}
+			invalid := &httpx.Error{Status: 401, Code: "invalid_token", Message: "access token is invalid or expired"}
 			p, err := s.tokens.Parse(strings.TrimSpace(token))
 			if err != nil {
-				return &httpx.Error{Status: 401, Code: "invalid_token", Message: "access token is invalid or expired"}
+				return invalid
 			}
+			// The account, not the token, says what the caller may do: a suspension or a new role counts at once.
+			state, err := s.store.AccountState(r.Context(), p.UserID)
+			if errors.Is(err, store.ErrNotFound) {
+				return invalid
+			}
+			if err != nil {
+				return err
+			}
+			if state.Suspended {
+				return errSuspended(401)
+			}
+			p.Role = state.Role
 			r = r.WithContext(auth.WithPrincipal(r.Context(), p))
 		}
 		p, authed := auth.FromContext(r.Context())
@@ -275,6 +298,11 @@ func (s *Server) guard(level Access, next httpx.HandlerFunc) httpx.HandlerFunc {
 		}
 		return next(w, r)
 	}
+}
+
+// errSuspended refuses a suspended account: with 401 a client drops its session.
+func errSuspended(status int) error {
+	return &httpx.Error{Status: status, Code: "account_suspended", Message: "this account is suspended"}
 }
 
 // principal returns the authenticated caller (only call on User+ routes).

@@ -33,6 +33,7 @@ var users = []demoUser{
 	{"amine@moulballon.test", "Amine Tazi", domain.RolePlayer, "intermediate", "tangier", []string{"goalkeeper"}},
 	{"hamza@moulballon.test", "Hamza Ouazzani", domain.RolePlayer, "beginner", "rabat", []string{"defender", "midfielder"}},
 	{"nora@moulballon.test", "Nora Alaoui", domain.RolePlayer, "intermediate", "marrakech", []string{"forward", "midfielder"}},
+	{"newowner@moulballon.test", "Rachid Lahlou", domain.RoleOwner, "beginner", "meknes", nil}, // no venue yet
 }
 
 type demoVenue struct {
@@ -246,6 +247,10 @@ func Run(ctx context.Context, st *store.Store, log *slog.Logger) error {
 		}
 	}
 
+	if err := pastBookings(ctx, st, pitches, ids[2:7], at); err != nil {
+		return err
+	}
+
 	group, err := st.CreateGroup(ctx, ids[2], "Les Lions de Tanger", "Le match de la semaine entre amis, depuis 2019.", &city)
 	if err != nil {
 		return err
@@ -282,4 +287,52 @@ func Run(ctx context.Context, st *store.Store, log *slog.Logger) error {
 
 	log.Info("demo data loaded", "password", Password, "owner", users[1].email, "player", users[2].email, "admin", users[0].email)
 	return nil
+}
+
+// pastBookings fills the last two months, a little busier in the second one, for the figures and the
+// chart of the admin panel. One of them was paid online and then cancelled: its refund is still due.
+func pastBookings(ctx context.Context, st *store.Store, pitches []domain.Pitch, players []uuid.UUID, at func(days, hour int) time.Time) error {
+	hours := []int{10, 14, 16, 22}
+	for day := -58; day <= -3; day++ {
+		// 1 to 4 bookings a day, the same ones each time the demo data is loaded.
+		n := 1 + (day*day+3*-day)%3
+		if day > -30 && day%2 == 0 {
+			n++
+		}
+		for i := range n {
+			pitch := pitches[(-day*2+i*3)%len(pitches)]
+			start := at(day, hours[i])
+			made := start.Add(-26 * time.Hour)
+			b, err := st.CreateBooking(ctx, store.NewBooking{
+				PitchID: pitch.ID, BookerID: players[(-day+i)%len(players)], StartsAt: start,
+				EndsAt: start.Add(time.Duration(pitch.SlotMinutes) * time.Minute), Status: domain.BookingCompleted,
+				PaymentMethod: "cash", PriceCents: pitch.PricePerHourCents * pitch.SlotMinutes / 60,
+			})
+			if err != nil {
+				return err
+			}
+			if _, err := st.Pool().Exec(ctx, `UPDATE bookings SET created_at = $2, updated_at = $2 WHERE id = $1`, b.ID, made); err != nil {
+				return err
+			}
+		}
+	}
+
+	pitch := pitches[0]
+	start := at(6, 10)
+	b, err := st.CreateBooking(ctx, store.NewBooking{
+		PitchID: pitch.ID, BookerID: players[1], StartsAt: start, EndsAt: start.Add(time.Hour),
+		Status: domain.BookingPendingPayment, PaymentMethod: "online", PriceCents: pitch.PricePerHourCents,
+	})
+	if err != nil {
+		return err
+	}
+	pay, err := st.CreatePayment(ctx, b.ID, "sandbox", "DEMO-REFUND", b.PriceCents)
+	if err != nil {
+		return err
+	}
+	if _, _, err := st.SettlePayment(ctx, pay.ID, true, "demo", nil); err != nil {
+		return err
+	}
+	_, err = st.CancelBooking(ctx, b.ID, players[1], "Trop de blessés cette semaine")
+	return err
 }

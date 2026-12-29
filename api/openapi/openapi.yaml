@@ -1258,6 +1258,7 @@ paths:
       operationId: adminVenues
       summary: List venues for moderation
       parameters:
+        - $ref: '#/components/parameters/q'
         - { name: status, in: query, schema: { $ref: '#/components/schemas/VenueStatus' } }
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/offset'
@@ -1266,7 +1267,7 @@ paths:
           description: Venues for moderation
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/VenuePage' }
+              schema: { $ref: '#/components/schemas/AdminVenuePage' }
         default: { $ref: '#/components/responses/Error' }
   /v1/admin/venues/{id}:
     patch:
@@ -1310,6 +1311,164 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/City' }
         default: { $ref: '#/components/responses/Error' }
+  /v1/admin/overview:
+    get:
+      tags: [admin]
+      operationId: adminOverview
+      summary: Get what waits, the last thirty days and the totals
+      responses:
+        '200':
+          description: Overview
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminOverview' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/admin/users:
+    get:
+      tags: [admin]
+      operationId: adminUsers
+      summary: List accounts
+      description: Newest first. Deleted accounts are left out.
+      parameters:
+        - $ref: '#/components/parameters/q'
+        - { name: role, in: query, schema: { $ref: '#/components/schemas/Role' } }
+        - { name: suspended, in: query, schema: { type: boolean } }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Accounts
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminUserPage' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/admin/users/{id}:
+    patch:
+      tags: [admin]
+      operationId: adminUpdateUser
+      summary: Suspend, restore or change the role of an account
+      description: |
+        Counts at once. A suspended account is signed out everywhere, receives an e-mail with the reason, and
+        what it published is hidden until it is restored. Admins cannot change their own account
+        (`own_account`), and an owner with venues cannot become a player (`owns_venues`).
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role: { $ref: '#/components/schemas/Role' }
+                suspended: { type: boolean }
+                reason: { type: string, maxLength: 200, description: Sent to the person when suspending. }
+      responses:
+        '200':
+          description: Account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminUser' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/admin/bookings:
+    get:
+      tags: [admin]
+      operationId: adminBookings
+      summary: List every booking
+      description: The latest one made first. Cancel one with `POST /v1/bookings/{id}/cancel`.
+      parameters:
+        - $ref: '#/components/parameters/q'
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/BookingStatus' } }
+        - { name: refundDue, in: query, description: Only the ones paid online that will not happen., schema: { type: boolean } }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Bookings
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminBookingPage' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/admin/bookings/{id}/refunded:
+    post:
+      tags: [admin]
+      operationId: adminMarkRefunded
+      summary: Record a refund made at the bank
+      description: Moves no money. It takes the booking off the list of refunds due.
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '204': { description: Recorded }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/admin/games:
+    get:
+      tags: [admin]
+      operationId: adminGames
+      summary: List every game
+      description: The latest one to be played first, private ones included. Cancel one with `POST /v1/games/{id}/cancel`.
+      parameters:
+        - $ref: '#/components/parameters/q'
+        - { name: status, in: query, schema: { type: string, enum: [open, cancelled, completed] } }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Games
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GamePage' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/admin/groups:
+    get:
+      tags: [admin]
+      operationId: adminGroups
+      summary: List private groups
+      parameters:
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: Groups
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminGroupPage' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/admin/groups/{id}:
+    delete:
+      tags: [admin]
+      operationId: adminDeleteGroup
+      summary: Delete a group
+      description: Its games and invitations go with it.
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '204': { description: Deleted }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/admin/cities:
+    get:
+      tags: [admin]
+      operationId: adminCities
+      summary: List every city with its venues and players
+      responses:
+        '200':
+          description: Cities, the open ones first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/AdminCity' } }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/admin/activity:
+    get:
+      tags: [admin]
+      operationId: adminActivity
+      summary: Read what admins did
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: The log, latest first
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminActionPage' }
+        default: { $ref: '#/components/responses/Error' }
 
 components:
   securitySchemes:
@@ -1324,6 +1483,7 @@ components:
     limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
     offset: { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
     past: { name: past, in: query, schema: { type: boolean } }
+    q: { name: q, in: query, description: Words to look for., schema: { type: string } }
     lat: { name: lat, in: query, schema: { type: number, minimum: -90, maximum: 90 } }
     lng: { name: lng, in: query, schema: { type: number, minimum: -180, maximum: 180 } }
     radiusKm: { name: radiusKm, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 15 } }
@@ -1965,6 +2125,115 @@ components:
         readAt: { type: [string, 'null'], format: date-time }
         createdAt: { type: string, format: date-time }
 
+    AdminOverview:
+      type: object
+      required: [refundsDue, newVenues, lastThirtyDays, thirtyBefore, days, totals]
+      properties:
+        refundsDue: { type: integer, description: Bookings paid online that will not happen and are not refunded yet. }
+        newVenues: { type: integer, description: Published venues created in the last seven days. }
+        lastThirtyDays: { $ref: '#/components/schemas/AdminPeriod' }
+        thirtyBefore: { $ref: '#/components/schemas/AdminPeriod' }
+        days:
+          type: array
+          description: The last thirty days in Morocco, oldest first.
+          items:
+            type: object
+            required: [day, bookings, valueCents]
+            properties:
+              day: { type: string, format: date }
+              bookings: { type: integer }
+              valueCents: { type: integer }
+        totals: { $ref: '#/components/schemas/AdminStats' }
+
+    AdminPeriod:
+      type: object
+      description: Bookings that were cancelled or never paid do not count.
+      required: [bookings, valueCents, games, users]
+      properties:
+        bookings: { type: integer }
+        valueCents: { type: integer }
+        games: { type: integer }
+        users: { type: integer }
+
+    AdminUser:
+      type: object
+      required: [id, email, displayName, role, phone, cityId, venues, bookings, games, suspendedAt, suspendedReason,
+        lastActiveAt, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string }
+        displayName: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+        phone: { type: [string, 'null'] }
+        cityId: { type: [string, 'null'] }
+        venues: { type: integer }
+        bookings: { type: integer }
+        games: { type: integer, description: Games it organises. }
+        suspendedAt: { type: [string, 'null'], format: date-time }
+        suspendedReason: { type: [string, 'null'] }
+        lastActiveAt: { type: [string, 'null'], format: date-time }
+        createdAt: { type: string, format: date-time }
+
+    AdminVenue:
+      allOf:
+        - $ref: '#/components/schemas/Venue'
+        - type: object
+          required: [ownerName, ownerEmail, pitches, upcomingBookings]
+          properties:
+            ownerName: { type: string }
+            ownerEmail: { type: string }
+            pitches: { type: integer }
+            upcomingBookings: { type: integer }
+
+    AdminBooking:
+      allOf:
+        - $ref: '#/components/schemas/Booking'
+        - type: object
+          required: [bookerEmail, ownerName, refundDue]
+          properties:
+            bookerEmail: { type: string }
+            ownerName: { type: string }
+            refundDue: { type: boolean }
+
+    AdminGroup:
+      type: object
+      required: [id, name, description, cityId, ownerName, membersCount, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        cityId: { type: [string, 'null'] }
+        ownerName: { type: string }
+        membersCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+
+    AdminCity:
+      allOf:
+        - $ref: '#/components/schemas/City'
+        - type: object
+          required: [regionName, venues, players]
+          properties:
+            regionName: { type: string }
+            venues: { type: integer }
+            players: { type: integer }
+
+    AdminAction:
+      type: object
+      required: [id, adminName, action, targetId, targetName, detail, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        adminName: { type: string }
+        action:
+          type: string
+          enum: [user.suspended, user.restored, user.role, venue.status, venue.edited, booking.cancelled,
+            booking.refunded, game.cancelled, game.edited, group.deleted, city.opened, city.closed]
+        targetId: { type: string }
+        targetName: { type: string }
+        detail:
+          type: string
+          description: The new role or status, or the reason that was given.
+        createdAt: { type: string, format: date-time }
+
     AdminStats:
       type: object
       required: [users, owners, venues, games, bookings, groups]
@@ -1977,6 +2246,36 @@ components:
         groups: { type: integer }
 
     NextOffset: { type: [integer, 'null'] }
+    AdminVenuePage:
+      type: object
+      required: [items, nextOffset]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AdminVenue' } }
+        nextOffset: { $ref: '#/components/schemas/NextOffset' }
+    AdminUserPage:
+      type: object
+      required: [items, nextOffset]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AdminUser' } }
+        nextOffset: { $ref: '#/components/schemas/NextOffset' }
+    AdminBookingPage:
+      type: object
+      required: [items, nextOffset]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AdminBooking' } }
+        nextOffset: { $ref: '#/components/schemas/NextOffset' }
+    AdminGroupPage:
+      type: object
+      required: [items, nextOffset]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AdminGroup' } }
+        nextOffset: { $ref: '#/components/schemas/NextOffset' }
+    AdminActionPage:
+      type: object
+      required: [items, nextOffset]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AdminAction' } }
+        nextOffset: { $ref: '#/components/schemas/NextOffset' }
     PlayerPage:
       type: object
       required: [items, nextOffset]

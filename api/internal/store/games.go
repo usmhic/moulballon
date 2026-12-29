@@ -51,7 +51,7 @@ func (s *Store) SearchGames(ctx context.Context, f GameFilter) ([]domain.Game, e
 		dist, within = distanceExpr(a, *f.Lat, *f.Lng, f.RadiusKm, "g")
 	}
 	sel := gameSelect(a, f.Viewer, dist)
-	where := "g.visibility = 'public' AND g.status = 'open'"
+	where := "g.visibility = 'public' AND g.status = 'open' AND u.suspended_at IS NULL"
 	if within != "" {
 		where += " AND " + within
 	}

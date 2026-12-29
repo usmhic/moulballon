@@ -25,6 +25,7 @@ var (
 	SlotLengths      = []int{60, 90, 120}
 	Locales          = []string{"en", "fr", "ar", "es"}
 	GameVisibilities = []string{"public", "group", "private"}
+	GameStatuses     = []string{"open", "cancelled", "completed"}
 	PaymentMethods   = []string{"cash", "online"}
 	VenueStatuses    = []string{"draft", "published", "suspended"}
 	DevicePlatforms  = []string{"ios", "android", "web"}

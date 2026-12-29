@@ -1299,6 +1299,196 @@ export interface paths {
         patch: operations["adminSetCity"];
         trace?: never;
     };
+    "/v1/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get what waits, the last thirty days and the totals */
+        get: operations["adminOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List accounts
+         * @description Newest first. Deleted accounts are left out.
+         */
+        get: operations["adminUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Suspend, restore or change the role of an account
+         * @description Counts at once. A suspended account is signed out everywhere, receives an e-mail with the reason, and
+         *     what it published is hidden until it is restored. Admins cannot change their own account
+         *     (`own_account`), and an owner with venues cannot become a player (`owns_venues`).
+         */
+        patch: operations["adminUpdateUser"];
+        trace?: never;
+    };
+    "/v1/admin/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List every booking
+         * @description The latest one made first. Cancel one with `POST /v1/bookings/{id}/cancel`.
+         */
+        get: operations["adminBookings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/bookings/{id}/refunded": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a refund made at the bank
+         * @description Moves no money. It takes the booking off the list of refunds due.
+         */
+        post: operations["adminMarkRefunded"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List every game
+         * @description The latest one to be played first, private ones included. Cancel one with `POST /v1/games/{id}/cancel`.
+         */
+        get: operations["adminGames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List private groups */
+        get: operations["adminGroups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/groups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a group
+         * @description Its games and invitations go with it.
+         */
+        delete: operations["adminDeleteGroup"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List every city with its venues and players */
+        get: operations["adminCities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read what admins did */
+        get: operations["adminActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1813,6 +2003,89 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        AdminOverview: {
+            /** @description Bookings paid online that will not happen and are not refunded yet. */
+            refundsDue: number;
+            /** @description Published venues created in the last seven days. */
+            newVenues: number;
+            lastThirtyDays: components["schemas"]["AdminPeriod"];
+            thirtyBefore: components["schemas"]["AdminPeriod"];
+            /** @description The last thirty days in Morocco, oldest first. */
+            days: {
+                /** Format: date */
+                day: string;
+                bookings: number;
+                valueCents: number;
+            }[];
+            totals: components["schemas"]["AdminStats"];
+        };
+        /** @description Bookings that were cancelled or never paid do not count. */
+        AdminPeriod: {
+            bookings: number;
+            valueCents: number;
+            games: number;
+            users: number;
+        };
+        AdminUser: {
+            /** Format: uuid */
+            id: string;
+            email: string;
+            displayName: string;
+            role: components["schemas"]["Role"];
+            phone: string | null;
+            cityId: string | null;
+            venues: number;
+            bookings: number;
+            /** @description Games it organises. */
+            games: number;
+            /** Format: date-time */
+            suspendedAt: string | null;
+            suspendedReason: string | null;
+            /** Format: date-time */
+            lastActiveAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AdminVenue: components["schemas"]["Venue"] & {
+            ownerName: string;
+            ownerEmail: string;
+            pitches: number;
+            upcomingBookings: number;
+        };
+        AdminBooking: components["schemas"]["Booking"] & {
+            bookerEmail: string;
+            ownerName: string;
+            refundDue: boolean;
+        };
+        AdminGroup: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description: string;
+            cityId: string | null;
+            ownerName: string;
+            membersCount: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AdminCity: components["schemas"]["City"] & {
+            regionName: string;
+            venues: number;
+            players: number;
+        };
+        AdminAction: {
+            /** Format: uuid */
+            id: string;
+            adminName: string;
+            /** @enum {string} */
+            action: "user.suspended" | "user.restored" | "user.role" | "venue.status" | "venue.edited" | "booking.cancelled" | "booking.refunded" | "game.cancelled" | "game.edited" | "group.deleted" | "city.opened" | "city.closed";
+            targetId: string;
+            targetName: string;
+            /** @description The new role or status, or the reason that was given. */
+            detail: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         AdminStats: {
             users: number;
             owners: number;
@@ -1822,6 +2095,26 @@ export interface components {
             groups: number;
         };
         NextOffset: number | null;
+        AdminVenuePage: {
+            items: components["schemas"]["AdminVenue"][];
+            nextOffset: components["schemas"]["NextOffset"];
+        };
+        AdminUserPage: {
+            items: components["schemas"]["AdminUser"][];
+            nextOffset: components["schemas"]["NextOffset"];
+        };
+        AdminBookingPage: {
+            items: components["schemas"]["AdminBooking"][];
+            nextOffset: components["schemas"]["NextOffset"];
+        };
+        AdminGroupPage: {
+            items: components["schemas"]["AdminGroup"][];
+            nextOffset: components["schemas"]["NextOffset"];
+        };
+        AdminActionPage: {
+            items: components["schemas"]["AdminAction"][];
+            nextOffset: components["schemas"]["NextOffset"];
+        };
         PlayerPage: {
             items: components["schemas"]["Player"][];
             nextOffset: components["schemas"]["NextOffset"];
@@ -1941,6 +2234,8 @@ export interface components {
         limit: number;
         offset: number;
         past: boolean;
+        /** @description Words to look for. */
+        q: string;
         lat: number;
         lng: number;
         radiusKm: number;
@@ -3898,6 +4193,8 @@ export interface operations {
     adminVenues: {
         parameters: {
             query?: {
+                /** @description Words to look for. */
+                q?: components["parameters"]["q"];
                 status?: components["schemas"]["VenueStatus"];
                 limit?: components["parameters"]["limit"];
                 offset?: components["parameters"]["offset"];
@@ -3914,7 +4211,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VenuePage"];
+                    "application/json": components["schemas"]["AdminVenuePage"];
                 };
             };
             default: components["responses"]["Error"];
@@ -3965,6 +4262,256 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["City"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    adminOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Overview */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOverview"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    adminUsers: {
+        parameters: {
+            query?: {
+                /** @description Words to look for. */
+                q?: components["parameters"]["q"];
+                role?: components["schemas"]["Role"];
+                suspended?: boolean;
+                limit?: components["parameters"]["limit"];
+                offset?: components["parameters"]["offset"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accounts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserPage"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    adminUpdateUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    role?: components["schemas"]["Role"];
+                    suspended?: boolean;
+                    /** @description Sent to the person when suspending. */
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Account */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUser"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    adminBookings: {
+        parameters: {
+            query?: {
+                /** @description Words to look for. */
+                q?: components["parameters"]["q"];
+                status?: components["schemas"]["BookingStatus"];
+                /** @description Only the ones paid online that will not happen. */
+                refundDue?: boolean;
+                limit?: components["parameters"]["limit"];
+                offset?: components["parameters"]["offset"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bookings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBookingPage"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    adminMarkRefunded: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Recorded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    adminGames: {
+        parameters: {
+            query?: {
+                /** @description Words to look for. */
+                q?: components["parameters"]["q"];
+                status?: "open" | "cancelled" | "completed";
+                limit?: components["parameters"]["limit"];
+                offset?: components["parameters"]["offset"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Games */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GamePage"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    adminGroups: {
+        parameters: {
+            query?: {
+                /** @description Words to look for. */
+                q?: components["parameters"]["q"];
+                limit?: components["parameters"]["limit"];
+                offset?: components["parameters"]["offset"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Groups */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminGroupPage"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    adminDeleteGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    adminCities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cities, the open ones first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCity"][];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    adminActivity: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["limit"];
+                offset?: components["parameters"]["offset"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The log, latest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminActionPage"];
                 };
             };
             default: components["responses"]["Error"];

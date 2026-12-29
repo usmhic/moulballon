@@ -8,7 +8,6 @@ import (
 	"github.com/usmhic/moulballon/api/internal/auth"
 	"github.com/usmhic/moulballon/api/internal/domain"
 	"github.com/usmhic/moulballon/api/internal/httpx"
-	"github.com/usmhic/moulballon/api/internal/store"
 )
 
 func (s *Server) listNotifications(w http.ResponseWriter, r *http.Request) error {
@@ -53,77 +52,6 @@ func (s *Server) markRead(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	httpx.NoContent(w)
-	return nil
-}
-
-// ---------------------------------------------------------------------------
-// Administration
-// ---------------------------------------------------------------------------
-
-func (s *Server) adminStats(w http.ResponseWriter, r *http.Request) error {
-	st, err := s.store.Stats(r.Context())
-	if err != nil {
-		return err
-	}
-	httpx.JSON(w, 200, st)
-	return nil
-}
-
-func (s *Server) adminVenues(w http.ResponseWriter, r *http.Request) error {
-	q := httpx.NewQuery(r)
-	limit, offset := q.Page()
-	status := q.OneOf("status", domain.VenueStatuses...)
-	if err := q.Err(); err != nil {
-		return err
-	}
-	rows, err := s.store.AdminVenues(r.Context(), status, limit, offset)
-	if err != nil {
-		return err
-	}
-	httpx.JSON(w, 200, domain.NewPage(rows, limit, offset))
-	return nil
-}
-
-type venueStatusReq struct {
-	Status string `json:"status"`
-}
-
-func (s *Server) adminSetVenueStatus(w http.ResponseWriter, r *http.Request) error {
-	id, err := httpx.PathUUID(r, "id")
-	if err != nil {
-		return err
-	}
-	var in venueStatusReq
-	if err := httpx.Decode(r, &in); err != nil {
-		return err
-	}
-	if !domain.In(in.Status, domain.VenueStatuses) {
-		return httpx.Validation(map[string]string{"status": domain.MsgInvalid})
-	}
-	patch := &store.Patch{}
-	patch.Set("status", in.Status)
-	v, err := s.store.UpdateVenue(r.Context(), id, patch)
-	if err != nil {
-		return storeErr(err, "venue")
-	}
-	httpx.JSON(w, 200, v)
-	return nil
-}
-
-type citySetReq struct {
-	Active bool `json:"active"`
-}
-
-func (s *Server) adminSetCity(w http.ResponseWriter, r *http.Request) error {
-	var in citySetReq
-	if err := httpx.Decode(r, &in); err != nil {
-		return err
-	}
-	c, err := s.store.SetCityActive(r.Context(), r.PathValue("id"), in.Active)
-	if err != nil {
-		return storeErr(err, "city")
-	}
-	httpx.JSON(w, 200, c)
 	return nil
 }
 

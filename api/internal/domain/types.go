@@ -38,6 +38,7 @@ type User struct {
 	PreferredFoot   *string   `json:"preferredFoot" db:"preferred_foot"`
 	CreatedAt       time.Time `json:"createdAt" db:"created_at"`
 	PasswordHash    string    `json:"-" db:"password_hash"`
+	Suspended       bool      `json:"-" db:"suspended"`
 }
 
 // Player is the public view of a user.

@@ -4,6 +4,7 @@
 //	moulballon worker         run only the background worker
 //	moulballon migrate [cmd]  apply database migrations: up (default), down, status, version
 //	moulballon seed           load demo data (development only)
+//	moulballon admin <email>  make an existing account an admin
 //	moulballon healthcheck    exit 0 when the local API answers /healthz (container probes)
 //	moulballon version        print the build version
 package main
@@ -29,6 +30,7 @@ import (
 
 	"github.com/usmhic/moulballon/api/internal/api"
 	"github.com/usmhic/moulballon/api/internal/config"
+	"github.com/usmhic/moulballon/api/internal/domain"
 	"github.com/usmhic/moulballon/api/internal/mail"
 	"github.com/usmhic/moulballon/api/internal/payments"
 	"github.com/usmhic/moulballon/api/internal/push"
@@ -105,6 +107,16 @@ func run(args []string) error {
 		}
 		defer pool.Close()
 		return seed.Run(ctx, store.New(pool), log)
+	case "admin":
+		if len(args) != 1 {
+			return errors.New("usage: moulballon admin <email>")
+		}
+		pool, err := connect(ctx, cfg)
+		if err != nil {
+			return err
+		}
+		defer pool.Close()
+		return makeAdmin(ctx, store.New(pool), args[0])
 	}
 	return fmt.Errorf("unknown command %q\n\n%s", cmd, strings.TrimSpace(usage))
 }
@@ -117,9 +129,26 @@ commands:
   worker       run only the background worker (add --once to run each job once)
   migrate      apply migrations: up (default), down, status, version
   seed         load demo data (not allowed in production)
+  admin        make the account with this e-mail an admin
   healthcheck  probe the local API's /healthz
   version      print the version
 `
+
+// makeAdmin gives an existing account the admin panel.
+func makeAdmin(ctx context.Context, st *store.Store, email string) error {
+	u, err := st.UserByEmail(ctx, strings.TrimSpace(email))
+	if errors.Is(err, store.ErrNotFound) {
+		return errors.New("no account uses this e-mail; sign up on the website first")
+	}
+	if err != nil {
+		return err
+	}
+	if err := st.SetRole(ctx, u.ID, domain.RoleAdmin); err != nil {
+		return err
+	}
+	fmt.Println(u.Email, "is now an admin")
+	return nil
+}
 
 func newLogger(cfg config.Config) *slog.Logger {
 	var level slog.Level

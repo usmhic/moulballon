@@ -165,7 +165,17 @@ func (s *Server) cancelBooking(w http.ResponseWriter, r *http.Request) error {
 	if !domain.CanCancelBooking(b.Status, b.StartsAt, s.now(), asBooker) {
 		return httpx.Conflict("cannot_cancel", "this booking can no longer be cancelled online; contact the venue")
 	}
-	out, err := s.store.CancelBooking(r.Context(), b.ID, me.UserID, in.Reason)
+	var out domain.Booking
+	cancel := func(tx *store.Store) (err error) {
+		out, err = tx.CancelBooking(r.Context(), b.ID, me.UserID, in.Reason)
+		return err
+	}
+	byAdmin := overrides(r, b.BookerID, b.VenueOwnerID)
+	if byAdmin {
+		err = s.adminDo(r, domain.ActionBookingCancelled, b.ID.String(), bookingLabel(b), in.Reason, cancel)
+	} else {
+		err = cancel(s.store)
+	}
 	if err != nil {
 		return storeErr(err, "booking")
 	}
@@ -177,6 +187,9 @@ func (s *Server) cancelBooking(w http.ResponseWriter, r *http.Request) error {
 		}
 	} else {
 		s.notify(r.Context(), domain.NotifyBookingCancelled, data, b.BookerID)
+		if byAdmin && b.VenueOwnerID != b.BookerID {
+			s.notify(r.Context(), domain.NotifyBookingCancelled, data, b.VenueOwnerID)
+		}
 	}
 	httpx.JSON(w, 200, out)
 	return nil

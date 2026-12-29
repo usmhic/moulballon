@@ -332,7 +332,13 @@ func (s *Server) updateGame(w http.ResponseWriter, r *http.Request) error {
 	if in.StartsAt != nil {
 		patch.Set("reminder_sent_at", nil) // remind again for the new time
 	}
-	if err := s.store.UpdateGame(r.Context(), g.ID, patch); err != nil {
+	update := func(tx *store.Store) error { return tx.UpdateGame(r.Context(), g.ID, patch) }
+	if overrides(r, g.OrganizerID) {
+		err = s.adminDo(r, domain.ActionGameEdited, g.ID.String(), g.Title, "", update)
+	} else {
+		err = update(s.store)
+	}
+	if err != nil {
 		return storeErr(err, "game")
 	}
 	me := principal(r)
@@ -348,7 +354,16 @@ func (s *Server) cancelGame(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	ids, err := s.store.CancelGame(r.Context(), g.ID)
+	var ids []uuid.UUID
+	cancel := func(tx *store.Store) (err error) {
+		ids, err = tx.CancelGame(r.Context(), g.ID)
+		return err
+	}
+	if overrides(r, g.OrganizerID) {
+		err = s.adminDo(r, domain.ActionGameCancelled, g.ID.String(), g.Title, "", cancel)
+	} else {
+		err = cancel(s.store)
+	}
 	if err != nil {
 		return storeErr(err, "game")
 	}

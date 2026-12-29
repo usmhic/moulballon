@@ -11,15 +11,18 @@ import (
 	"github.com/usmhic/moulballon/api/internal/domain"
 )
 
-const bookingSelect = `
-	SELECT b.id, b.pitch_id, p.name AS pitch_name, p.format AS pitch_format, v.id AS venue_id, v.name AS venue_name,
+const bookingCols = `b.id, b.pitch_id, p.name AS pitch_name, p.format AS pitch_format, v.id AS venue_id, v.name AS venue_name,
 		v.address AS venue_address, v.owner_id AS venue_owner_id, b.booker_id, u.display_name AS booker_name,
 		u.phone AS booker_phone, b.starts_at, b.ends_at, b.status, b.payment_method, b.price_cents, b.currency,
-		b.notes, b.cancelled_at, b.cancel_reason, b.created_at
+		b.notes, b.cancelled_at, b.cancel_reason, b.created_at`
+
+const bookingFrom = `
 	FROM bookings b
 	JOIN pitches p ON p.id = b.pitch_id
 	JOIN venues v ON v.id = p.venue_id
 	JOIN users u ON u.id = b.booker_id`
+
+const bookingSelect = "SELECT " + bookingCols + bookingFrom
 
 // BookingRow is a booking (it carries the venue owner for authorisation).
 type BookingRow = domain.Booking
@@ -257,7 +260,7 @@ func (s *Store) SettlePayment(ctx context.Context, paymentID uuid.UUID, succeede
 }
 
 // ---------------------------------------------------------------------------
-// Owner dashboard & admin
+// Owner dashboard
 // ---------------------------------------------------------------------------
 
 // OwnerSummary aggregates an owner's activity.
@@ -275,31 +278,4 @@ func (s *Store) OwnerSummary(ctx context.Context, ownerID uuid.UUID, monthStart 
 			  WHERE v.owner_id = $1 AND b.status IN ('confirmed', 'completed') AND b.starts_at >= $2)::int`,
 		ownerID, monthStart).Scan(&o.Venues, &o.Pitches, &o.UpcomingBookings, &o.BookingsThisMonth, &o.RevenueThisMonthCent)
 	return o, err
-}
-
-// AdminVenues lists venues by status for moderation.
-func (s *Store) AdminVenues(ctx context.Context, status string, limit, offset int) ([]domain.Venue, error) {
-	return many[domain.Venue](ctx, s.db, venueSelect("")+` WHERE ($1 = '' OR v.status = $1)
-		ORDER BY v.created_at DESC LIMIT $2 OFFSET $3`, status, limit+1, offset)
-}
-
-// AdminStats are platform-wide counters.
-type AdminStats struct {
-	Users    int `json:"users"`
-	Owners   int `json:"owners"`
-	Venues   int `json:"venues"`
-	Games    int `json:"games"`
-	Bookings int `json:"bookings"`
-	Groups   int `json:"groups"`
-}
-
-// Stats returns platform-wide counters.
-func (s *Store) Stats(ctx context.Context) (AdminStats, error) {
-	var st AdminStats
-	err := s.db.QueryRow(ctx, `SELECT
-		(SELECT count(*) FROM users)::int, (SELECT count(*) FROM users WHERE role = 'owner')::int,
-		(SELECT count(*) FROM venues)::int, (SELECT count(*) FROM games)::int,
-		(SELECT count(*) FROM bookings)::int, (SELECT count(*) FROM groups)::int`).
-		Scan(&st.Users, &st.Owners, &st.Venues, &st.Games, &st.Bookings, &st.Groups)
-	return st, err
 }

@@ -23,7 +23,7 @@ type PlayerFilter struct {
 // SearchPlayers finds players by name, city, position and level.
 func (s *Store) SearchPlayers(ctx context.Context, f PlayerFilter) ([]domain.Player, error) {
 	a := &args{}
-	where := "true"
+	where := "u.suspended_at IS NULL"
 	order := "u.created_at DESC"
 	if f.Q != "" {
 		q := a.add(f.Q)
@@ -52,7 +52,7 @@ func (s *Store) PlayerProfile(ctx context.Context, id uuid.UUID, viewer *uuid.UU
 			  WHERE gp.user_id = u.id AND gp.status = 'joined' AND g.status <> 'cancelled' AND g.starts_at < now())::int AS games_played,
 			(SELECT count(*) FROM connections c
 			  WHERE c.status = 'accepted' AND (c.requester_id = u.id OR c.addressee_id = u.id))::int AS connections_count
-		FROM users u WHERE u.id = $1`, id)
+		FROM users u WHERE u.id = $1 AND u.suspended_at IS NULL`, id)
 	if err != nil {
 		return p, err
 	}
