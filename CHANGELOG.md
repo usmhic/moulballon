@@ -15,6 +15,7 @@ First public release.
 - Owners can add a pitch from the website again: the form sent a setting that the
   API only takes for an existing pitch, and refused.
 - Owners see their latest past bookings first, not the oldest ones.
+- The phone app sends the profile picture people choose; before, it always failed.
 - Times are right on phones and browsers that don't know yet that Morocco moved to
   UTC for good on 20 September 2026: they showed games an hour late.
 

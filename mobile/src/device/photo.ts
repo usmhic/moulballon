@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 
 /**
@@ -14,11 +15,7 @@ export async function choosePhoto({ square = false } = {}): Promise<FormData | u
   const photo = picked.canceled ? undefined : picked.assets[0];
   if (!photo) return undefined;
   const body = new FormData();
-  // React Native sends the file itself from an object like this one.
-  body.append('file', {
-    uri: photo.uri,
-    name: photo.fileName ?? 'photo.jpg',
-    type: photo.mimeType ?? 'image/jpeg',
-  } as unknown as Blob);
+  // The file itself: Expo's fetch does not read React Native's `{ uri, name, type }`.
+  body.append('file', new File(photo.uri));
   return body;
 }
