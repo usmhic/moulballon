@@ -14,10 +14,10 @@
     "app-pictures": "node app-pictures.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^5.3.1",
-    "@fontsource-variable/big-shoulders": "^5.3.1",
-    "@fontsource-variable/cairo": "^5.3.1",
-    "@fontsource/lalezar": "^5.3.1",
+    "@fontsource-variable/archivo": "^6.0.0",
+    "@fontsource-variable/big-shoulders": "^6.0.0",
+    "@fontsource-variable/cairo": "^6.0.0",
+    "@fontsource/lalezar": "^6.0.0",
     "highlight.js": "^11.13.0",
     "marked": "^18.4.4",
     "mermaid": "^13.0.0",
