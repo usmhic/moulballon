@@ -427,6 +427,21 @@ func TestVenueAndBooking(t *testing.T) {
 	}
 	h.expect(h.do("DELETE", "/v1/pitches/"+pitchID, owner.Token, nil), 409)
 
+	// What is coming starts with the soonest, the past with the latest.
+	later := start.Add(time.Hour)
+	h.expect(h.do("POST", "/v1/bookings", other.Token, map[string]any{"pitchId": pitchID, "startsAt": later}), 201)
+	first := func(query string) string {
+		t.Helper()
+		page := h.expect(h.do("GET", "/v1/owner/bookings?"+query, owner.Token, nil), 200)
+		return page.items()[0].(map[string]any)["startsAt"].(string)
+	}
+	if got := first("from=" + start.Format(time.RFC3339)); got != start.Format(time.RFC3339) {
+		t.Errorf("the soonest booking should come first, not %s", got)
+	}
+	if got := first("to=" + later.Add(time.Hour).Format(time.RFC3339)); got != later.Format(time.RFC3339) {
+		t.Errorf("the latest past booking should come first, not %s", got)
+	}
+
 	mine := h.expect(h.do("GET", "/v1/me/bookings", player.Token, nil), 200)
 	if len(mine.items()) != 1 {
 		t.Errorf("my bookings: %s", mine.Raw)

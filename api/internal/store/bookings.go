@@ -93,7 +93,8 @@ type OwnerBookingFilter struct {
 	Offset  int
 }
 
-// OwnerBookings lists bookings across an owner's venues.
+// OwnerBookings lists bookings across an owner's venues: soonest first, or latest first when only
+// `To` is given, which asks for the past.
 func (s *Store) OwnerBookings(ctx context.Context, ownerID uuid.UUID, f OwnerBookingFilter) ([]domain.Booking, error) {
 	a := &args{}
 	where := "v.owner_id = " + a.add(ownerID)
@@ -109,7 +110,11 @@ func (s *Store) OwnerBookings(ctx context.Context, ownerID uuid.UUID, f OwnerBoo
 	if f.Status != "" {
 		where += " AND b.status = " + a.add(f.Status)
 	}
-	sql := bookingSelect + " WHERE " + where + " ORDER BY b.starts_at LIMIT " + a.add(f.Limit+1) + " OFFSET " + a.add(f.Offset)
+	order := "b.starts_at"
+	if f.From == nil && f.To != nil {
+		order = "b.starts_at DESC"
+	}
+	sql := bookingSelect + " WHERE " + where + " ORDER BY " + order + " LIMIT " + a.add(f.Limit+1) + " OFFSET " + a.add(f.Offset)
 	return many[domain.Booking](ctx, s.db, sql, a.vals...)
 }
 

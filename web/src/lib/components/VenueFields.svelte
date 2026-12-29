@@ -43,7 +43,7 @@
     name="name"
     required
     minlength="3"
-    maxlength="100"
+    maxlength="80"
     value={val('name', venue?.name ?? '')}
   />
   <FieldError {form} name="name" />

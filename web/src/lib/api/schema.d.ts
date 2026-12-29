@@ -787,7 +787,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Owner bookings */
+        /**
+         * Owner bookings
+         * @description Soonest first; with only `to`, which asks for the past, latest first.
+         */
         get: operations["ownerBookings"];
         put?: never;
         post?: never;

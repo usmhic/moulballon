@@ -815,6 +815,7 @@ paths:
       tags: [owner]
       operationId: ownerBookings
       summary: Owner bookings
+      description: Soonest first; with only `to`, which asks for the past, latest first.
       parameters:
         - { name: venueId, in: query, schema: { type: string, format: uuid } }
         - { name: from, in: query, schema: { type: string, format: date-time } }

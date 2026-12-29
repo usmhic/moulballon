@@ -14,6 +14,7 @@ First public release.
 
 - Owners can add a pitch from the website again: the form sent a setting that the
   API only takes for an existing pitch, and refused.
+- Owners see their latest past bookings first, not the oldest ones.
 - Times are right on phones and browsers that don't know yet that Morocco moved to
   UTC for good on 20 September 2026: they showed games an hour late.
 
@@ -31,6 +32,9 @@ First public release.
   one, book a pitch and pay for it, groups, players, notifications and profile, in
   four languages, light and dark, with the phone's own controls. It fits small phones,
   tablets and phones on their side, and only talks to an API over HTTPS.
+- The phone app for venue owners: it asks what brings you there, then shows owners their
+  day, their bookings (with who came and who didn't) and their venues, where they set up
+  details, pitches, hours, photos and closures. One tap goes from owning to playing.
 - `docker compose --profile https up` puts the website and the API behind HTTPS, with
   certificates that renew by themselves.
 - `POST /v1/bookings/{id}/checkout?app=true` brings players back to the phone app
