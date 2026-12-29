@@ -38,18 +38,39 @@ async function firstId(path) {
   return (body.items ?? body)[0].id;
 }
 
-async function context(device, locale, email) {
-  const ctx = await browser.newContext({ ...device, baseURL: base, colorScheme: 'light' });
-  await ctx.addCookies([{ name: 'mb_locale', value: locale, url: base }]);
-  if (email) {
-    const page = await ctx.newPage();
+/** Signs someone in. The API takes 10 tries a minute from one address, and the browser tests use some. */
+async function signIn(email) {
+  const ctx = await browser.newContext({ baseURL: base });
+  const page = await ctx.newPage();
+  for (let attempt = 1; ; attempt++) {
     await page.goto('/login');
     await page.locator('input[name=email]').fill(email);
     await page.locator('input[name=password]').fill('demo-password');
     await page.locator('main form button.btn-primary').click();
-    await page.waitForURL((url) => !url.pathname.startsWith('/login'));
-    await page.close();
+    try {
+      await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 15_000 });
+      break;
+    } catch (error) {
+      if (attempt === 2) throw error;
+      await page.waitForTimeout(60_000);
+    }
   }
+  const session = await ctx.storageState();
+  await ctx.close();
+  return session;
+}
+
+const sessions = new Map();
+
+async function context(device, locale, email) {
+  if (email && !sessions.has(email)) sessions.set(email, await signIn(email));
+  const ctx = await browser.newContext({
+    ...device,
+    baseURL: base,
+    colorScheme: 'light',
+    storageState: sessions.get(email),
+  });
+  await ctx.addCookies([{ name: 'mb_locale', value: locale, url: base }]);
   return ctx;
 }
 
