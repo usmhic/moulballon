@@ -73,9 +73,11 @@ and a player's profile) are in the [screenshot gallery](docs/design.md#screensho
 - **Its own identity:** a logo, a palette of pitch green and training-bib
   orange, and self-hosted typefaces (Archivo and Cairo), with text contrast
   that meets WCAG AA. See [design](docs/design.md).
-- **An iPhone and Android app** for players, with the phone's own controls, in
-  light and dark: see [`mobile/`](mobile/README.md). The website works on phones
-  too, from 360px wide, and can be added to the home screen.
+- **An iPhone and Android app** for players and for venue owners, with the
+  phone's own controls, in light and dark: see [`mobile/`](mobile/README.md). The
+  first question is what brings you here, and an owner goes from one side to the
+  other in a tap. The website works on phones too, from 360px wide, and can be
+  added to the home screen.
 
 ## Quick start with Docker
 
@@ -149,7 +151,7 @@ web/                  SvelteKit web app (server-rendered, Node.js)
   src/lib/server/       API client, session cookies, form helpers
   e2e/                  Playwright browser tests
   scripts/              screenshots for the docs (pnpm screenshots)
-mobile/               iPhone and Android app for players (Expo), shares web/src/lib
+mobile/               iPhone and Android app for players and owners (Expo), shares web/src/lib
   app/                  screens, one file per route
   src/                  session, texts, colours and shared controls
   walkthrough/          steps run on simulators in CI

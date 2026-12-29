@@ -1,0 +1,21 @@
+# After signing in: says no to the iPhone's offer to keep the password, which comes before the next page
+# on some days and after it on others. NEXT is a text of that page.
+appId: ma.moulballon.app
+---
+- extendedWaitUntil:
+    visible: '${NEXT}|Not Now'
+    timeout: 120000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: 'Not Now'
+          timeout: 15000
+          optional: true
+      - tapOn:
+          text: 'Not Now'
+          optional: true
+- extendedWaitUntil:
+    visible: ${NEXT}
+    timeout: 120000

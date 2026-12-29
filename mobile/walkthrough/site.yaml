@@ -6,6 +6,10 @@ name: The website's pictures
 - launchApp:
     clearState: true
 - extendedWaitUntil:
+    visible: 'What brings you here.*'
+    timeout: 120000
+- tapOn: 'Play'
+- extendedWaitUntil:
     visible: '.*Match du soir à Malabata.*'
     timeout: 120000
 - openLink: 'moulballon:///login'

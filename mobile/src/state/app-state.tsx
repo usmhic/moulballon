@@ -17,6 +17,7 @@ import type { City, Meta, Session as Tokens, User } from '#lib/api/types.js';
 import { type Locale, type Translate, isLocale, translator } from '#lib/i18n/translate.js';
 import { api, ask, session } from '@/api';
 import { type AppMessages, appMessages } from '@/domain/messages';
+import { type Home, type Mode, homeFor, modeFor } from '@/domain/mode';
 
 interface App {
   ready: boolean;
@@ -27,8 +28,15 @@ interface App {
   /** A text only the app has. */
   app: AppMessages;
   user: User | null;
-  signIn: (tokens: Tokens) => Promise<void>;
+  /**
+   * Answers with where the app is at home now: the pages that go with the account, unless `stay` says
+   * they came to finish something here.
+   */
+  signIn: (tokens: Tokens, options?: { stay?: boolean }) => Promise<Home>;
   signOut: () => Promise<void>;
+  /** Which pages the app opens on, and the way to the others. */
+  home: Home;
+  setMode: (mode: Mode) => void;
   /** True when signed in; otherwise opens the sign-in page and answers false. */
   withAccount: () => boolean;
   cities: City[];
@@ -39,6 +47,7 @@ interface App {
 
 const AppContext = createContext<App | null>(null);
 const LOCALE_KEY = 'moulballon_locale';
+const MODE_KEY = 'moulballon_mode';
 const REFERENCE_KEY = 'moulballon_reference';
 
 const isRtl = (locale: Locale) => locale === 'ar';
@@ -56,18 +65,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
     meta: null,
   });
   const [unread, setUnread] = useState(0);
+  /** Nothing until the first screen has asked. */
+  const [mode, setModeState] = useState<Mode | null>(null);
   const user = useSyncExternalStore(session.subscribe, session.getUser);
   const userId = user?.id;
 
   useEffect(() => {
     (async () => {
       try {
-        const [saved, known] = await Promise.all([
+        const [saved, savedMode, known] = await Promise.all([
           AsyncStorage.getItem(LOCALE_KEY),
+          AsyncStorage.getItem(MODE_KEY),
           AsyncStorage.getItem(REFERENCE_KEY),
           session.restore(),
         ]);
         if (isLocale(saved)) setLocaleState(saved);
+        if (savedMode === 'play' || savedMode === 'own') setModeState(savedMode);
+        // They had an account before the app asked what brings them here.
+        else if (session.user) setModeState(modeFor(session.user.role));
         if (known) setReference(JSON.parse(known) as { cities: City[]; meta: Meta });
       } finally {
         setReady(true);
@@ -123,6 +138,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const setMode = useCallback((next: Mode | null) => {
+    setModeState(next);
+    void (next ? AsyncStorage.setItem(MODE_KEY, next) : AsyncStorage.removeItem(MODE_KEY)).catch(
+      () => undefined,
+    );
+  }, []);
+  const home = homeFor(mode, user?.role);
+
   const value = useMemo<App>(
     () => ({
       ready,
@@ -131,18 +154,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
       t: translator(locale),
       app: appMessages[locale],
       user,
-      signIn: (tokens) => session.start(tokens),
-      signOut: () => session.end(),
+      signIn: async (tokens, { stay = false } = {}) => {
+        await session.start(tokens);
+        const { role } = tokens.user;
+        const next = stay ? mode : modeFor(role);
+        setMode(next);
+        return homeFor(next, role);
+      },
+      signOut: async () => {
+        await session.end();
+        // A player keeps browsing. The pages of a venue need its owner, so the app asks again.
+        if (home === 'owner/(tabs)') setMode(null);
+      },
+      home,
+      setMode,
       withAccount: () => {
         if (session.user) return true;
-        router.push('/login');
+        router.push('/login?stay=1');
         return false;
       },
       ...reference,
       unread: user ? unread : 0,
       refreshUnread,
     }),
-    [ready, locale, setLocale, user, reference, unread, refreshUnread],
+    [ready, locale, setLocale, user, mode, home, setMode, reference, unread, refreshUnread],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

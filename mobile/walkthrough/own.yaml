@@ -1,0 +1,157 @@
+# A venue owner signs in, opens a booking, sets the opening hours, adds a photo, looks at the closures, and
+# goes to play and back. Ends in the owner's pages.
+appId: ma.moulballon.app
+name: Run a venue
+---
+- addMedia:
+    - '../assets/icon.png'
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: 'I already have an account'
+    timeout: 120000
+- tapOn: 'I already have an account'
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 120000
+- waitForAnimationToEnd
+- tapOn: 'Email'
+- inputText: 'owner@moulballon.test'
+- tapOn: 'Password'
+- inputText: 'demo-password'
+- pressKey: Enter
+- runFlow:
+    file: signed-in.yaml
+    env:
+      NEXT: 'Next bookings'
+- waitForAnimationToEnd
+- takeScreenshot: 30-overview
+- tapOn: 'Bookings'
+- extendedWaitUntil:
+    visible: '.*(Nora Alaoui|Salma Idrissi).*'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 31-bookings
+- tapOn:
+    text: '.*(Nora Alaoui|Salma Idrissi).*'
+    index: 0
+- extendedWaitUntil:
+    visible: '.*Booked by.*'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 32-booking
+- launchApp
+- extendedWaitUntil:
+    visible: 'Venues'
+    timeout: 120000
+- tapOn: 'Venues'
+- scrollUntilVisible:
+    element: '.*Corniche Five Arena.*'
+    centerElement: true
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 33-venues
+- tapOn: '.*Corniche Five Arena.*'
+- extendedWaitUntil:
+    visible: 'Terrain A.*'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 34-venue
+- scrollUntilVisible:
+    element: 'Hours'
+    centerElement: true
+    timeout: 120000
+- tapOn: 'Hours'
+- extendedWaitUntil:
+    visible: 'Monday.*'
+    timeout: 120000
+- tapOn: 'Monday.*'
+- extendedWaitUntil:
+    visible: 'Use these hours every day'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 35-hours
+- tapOn: 'Use these hours every day'
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: 'Save'
+    timeout: 120000
+- tapOn: 'Save'
+- scrollUntilVisible:
+    element: 'Photos.*'
+    centerElement: true
+    timeout: 120000
+- waitForAnimationToEnd
+- tapOn: 'Photos.*'
+- extendedWaitUntil:
+    visible: 'Add a photo'
+    timeout: 120000
+- waitForAnimationToEnd
+- tapOn: 'Add a photo'
+# The phone's own picker, in its own words.
+- extendedWaitUntil:
+    visible: 'Photo taken.*|Photo, .*'
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 36-picker
+- tapOn:
+    text: 'Photo taken.*|Photo, .*'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Delete, Photo 1'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 37-photo
+- launchApp
+- extendedWaitUntil:
+    visible: 'Venues'
+    timeout: 120000
+- tapOn: 'Venues'
+- scrollUntilVisible:
+    element: '.*Corniche Five Arena.*'
+    centerElement: true
+    timeout: 120000
+- waitForAnimationToEnd
+- tapOn: '.*Corniche Five Arena.*'
+- scrollUntilVisible:
+    element: 'Closures'
+    centerElement: true
+    timeout: 120000
+- waitForAnimationToEnd
+- tapOn: 'Closures'
+- extendedWaitUntil:
+    visible: 'Block a pitch.*'
+    timeout: 120000
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: 'Add a closure'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 38-closures
+- launchApp
+- extendedWaitUntil:
+    visible: 'Me'
+    timeout: 120000
+- tapOn: 'Me'
+- extendedWaitUntil:
+    visible: 'Switch to playing'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 39-me
+- tapOn: 'Switch to playing'
+- extendedWaitUntil:
+    visible: 'Games'
+    timeout: 120000
+- waitForAnimationToEnd
+- tapOn: 'Me'
+- scrollUntilVisible:
+    element: 'Switch to my venues'
+    centerElement: true
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 40-playing
+- tapOn: 'Switch to my venues'
+- extendedWaitUntil:
+    visible: 'Next bookings'
+    timeout: 120000

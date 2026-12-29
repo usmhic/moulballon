@@ -6,7 +6,7 @@ walks through the code with a real request.
 
 Moul Ballon has four parts: a PostgreSQL database, a Go API that owns all data
 and rules, a SvelteKit web app that renders pages on the server and talks
-to the API, and a phone app for players that talks to the same API.
+to the API, and a phone app for players and venue owners that talks to the same API.
 
 ```text
  Browser ──HTML/forms──▶ Web app (SvelteKit, Node.js) ──REST + JSON──▶ API (Go) ──▶ PostgreSQL 18
@@ -118,8 +118,8 @@ forms when it does.
 
 ## Phone app (`mobile/`)
 
-An [Expo](https://docs.expo.dev) app for iPhone and Android, for players. It
-calls the API directly, with the same rules and rights as any client.
+An [Expo](https://docs.expo.dev) app for iPhone and Android, for players and
+venue owners. It calls the API directly, with the same rules and rights as any client.
 
 - **Shared with the web app:** texts, date and money formats, cities and the
   generated API types come from `web/src/lib`, so both say the same thing.
@@ -134,7 +134,11 @@ calls the API directly, with the same rules and rights as any client.
 - **Native controls:** tab bar, headers, menus, date pickers and segments are
   the system's own, and light, dark and right to left follow the phone and the
   language.
-- **Not in the app:** the owner and admin spaces, which it opens on the website.
+- **Two sides:** the app opens on its first question, on the player's pages or on
+  the owner's (`home` in `state/app-state.tsx`, from the rule in
+  `domain/mode.ts`). The navigation only knows the pages of the open side, and
+  the choice stays on the phone.
+- **Not in the app:** the admin panel, which is on the website only.
 
 ## Payments
 

@@ -61,7 +61,7 @@ export function LoadFailed({ error, onRetry }: { error: unknown; onRetry: () => 
         text={offline ? t('offline.text') : undefined}
         action={
           stranger
-            ? { title: t('nav.login'), onPress: () => router.push('/login') }
+            ? { title: t('nav.login'), onPress: () => router.push('/login?stay=1') }
             : { title: t('common.retry'), onPress: onRetry }
         }
       />

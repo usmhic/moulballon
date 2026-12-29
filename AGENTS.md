@@ -14,7 +14,7 @@ Moul Ballon is a pickup football and pitch booking app for Morocco, in French
 - `web/`: SvelteKit 3 (Svelte 5 runes), Tailwind CSS 4, Node adapter. Server
   rendered; every change is a form action. Talks only to the API, through a
   client typed from the OpenAPI contract.
-- `mobile/`: Expo (React Native) app for players on iPhone and Android, its own
+- `mobile/`: Expo (React Native) app for players and venue owners on iPhone and Android, its own
   pnpm package. It shares texts, formats and API types with the web app by
   importing `web/src/lib` as `#lib/*`. Read `mobile/README.md` first.
 - `examples/`: an API client script and a push gateway, both tested in CI.
@@ -106,7 +106,7 @@ with the same placeholders; `i18n.test.ts` checks all four. Plural messages are 
 keyed by CLDR category (`one`, `few`, `many`, `other`…) and read `n`.
 
 **Shared code**: files of `web/src/lib` that `mobile/` imports (`api/`, `format.ts`,
-`cities.ts`, `notifications.ts`, `i18n/translate.ts` and the messages) must not use
+`cities.ts`, `notifications.ts`, `bookings.ts`, `venue-steps.ts`, `i18n/translate.ts` and the messages) must not use
 Svelte, `$app` or Node. Run `make mobile` after changing them.
 
 **Database change**: add the next numbered file in `api/migrations/` with

@@ -24,15 +24,24 @@ export function useLoad<T>(load: () => Promise<T>) {
     }
   }, [load]);
 
+  const again = useRef<(() => Promise<void>) | null>(null);
+  useEffect(() => {
+    void reload().then(() => {
+      again.current = reload;
+    });
+    // Whatever is still on its way no longer matters once this screen or `load` is gone.
+    const requests = latest;
+    return () => {
+      requests.current++;
+      again.current = null;
+    };
+  }, [reload]);
+  // Only once there is a first answer: a screen that has just opened is on its way already, and one
+  // that opens with the other side of the app never hears that it came to the front.
   useFocusEffect(
     useCallback(() => {
-      void reload();
-      // Whatever is still on its way no longer matters once this screen or `load` is gone.
-      const requests = latest;
-      return () => {
-        requests.current++;
-      };
-    }, [reload]),
+      void again.current?.();
+    }, []),
   );
 
   const refresh = useCallback(async () => {

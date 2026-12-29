@@ -14,6 +14,12 @@ name: Every size
       - waitForAnimationToEnd
       - launchApp
 - extendedWaitUntil:
+    visible: 'What brings you here.*'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: ${NAME}-0-welcome
+- tapOn: 'Play'
+- extendedWaitUntil:
     visible: '.*Match du soir à Malabata.*'
     timeout: 120000
 - waitForAnimationToEnd

@@ -54,6 +54,48 @@ if [ "${WEBSITE_ONLY:-}" != true ]; then
     walk "$name" "../mobile/walkthrough/$name.yaml" || failed=1
   done
 fi
+# The website's pictures, on Android only: site/<language>/*.png in the artifact.
+# Before the venue owner and the other sizes, which start the app afresh and so sign the player out.
+if [ "$(uname)" = Linux ]; then
+  mkdir -p site/{en,fr,es,ar} && cd site
+  # The tablet's screen on the same emulator, in the dark, and back.
+  tablet() { # language
+    adb shell wm size 2560x1600 && adb shell wm density 320 && adb shell cmd uimode night yes && sleep 5
+    walk "tablet-$1" ../../mobile/walkthrough/site-tablet.yaml --env FOLDER="$1" || failed=1
+    adb shell wm size reset && adb shell wm density reset && adb shell cmd uimode night no && sleep 5
+  }
+  api=http://localhost:8080/v1
+  first() { python3 -c 'import json, sys; d = json.load(sys.stdin); print((d if isinstance(d, list) else d["items"])[0]["id"])'; }
+  venue=$(curl --silent --fail "$api/venues?q=Five%20Arena&cityId=tangier" | first)
+  # One that the player of these pictures has not joined, so they show the button.
+  game=$(curl --silent --fail "$api/games?cityId=tangier" |
+    python3 -c 'import json, sys; print(next(g["id"] for g in json.load(sys.stdin)["items"] if "Merkala" in g["title"]))')
+  token=$(curl --silent --fail "$api/auth/login" --json \
+    '{"email":"yassine@moulballon.test","password":"demo-password"}' |
+    python3 -c 'import json, sys; print(json.load(sys.stdin)["accessToken"])')
+  group=$(curl --silent --fail "$api/me/groups" --header "Authorization: Bearer $token" | first)
+  languages='en:English fr:Français es:Español ar:العربية'
+  for language in $languages; do
+    walk "site-${language%%:*}" ../../mobile/walkthrough/site.yaml --env GAME="$game" \
+      --env VENUE="$venue" --env GROUP="$group" --env FOLDER="${language%%:*}" \
+      --env LANGUAGE="${language#*:}" || failed=1
+    tablet "${language%%:*}"
+    # Maestro keeps them deep inside its debug folder.
+    find "debug-site-${language%%:*}" "debug-tablet-${language%%:*}" \( -name 'phone-*.png' -o -name 'tablet-*.png' \) \
+      -exec mv {} "${language%%:*}/" \;
+  done
+  cd ..
+fi
+walk own ../mobile/walkthrough/own.yaml || failed=1
+if [ "$(uname)" = Linux ]; then
+  cd site
+  for language in $languages; do
+    walk "own-${language%%:*}" ../../mobile/walkthrough/site-own.yaml \
+      --env FOLDER="${language%%:*}" --env LANGUAGE="${language#*:}" || failed=1
+    find "debug-own-${language%%:*}" -name 'phone-*.png' -exec mv {} "${language%%:*}/" \;
+  done
+  cd ..
+fi
 # The same screens on other sizes: a small phone, and a tablet both ways up, in the dark.
 if [ "${WEBSITE_ONLY:-}" = true ]; then
   echo "Only the website's pictures."
@@ -76,36 +118,6 @@ elif [ -n "${TABLET:-}" ]; then
     DEVICE=$TABLET walk "ipad-$way" ../mobile/walkthrough/sizes.yaml \
       --env NAME="ipad-$way" --env ORIENTATION="$way" || failed=1
   done
-fi
-# The website's pictures, on Android only: site/<language>/*.png in the artifact.
-if [ "$(uname)" = Linux ]; then
-  mkdir -p site/{en,fr,es,ar} && cd site
-  # The tablet's screen on the same emulator, in the dark, and back.
-  tablet() { # language
-    adb shell wm size 2560x1600 && adb shell wm density 320 && adb shell cmd uimode night yes && sleep 5
-    walk "tablet-$1" ../../mobile/walkthrough/site-tablet.yaml --env FOLDER="$1" || failed=1
-    adb shell wm size reset && adb shell wm density reset && adb shell cmd uimode night no && sleep 5
-  }
-  api=http://localhost:8080/v1
-  first() { python3 -c 'import json, sys; d = json.load(sys.stdin); print((d if isinstance(d, list) else d["items"])[0]["id"])'; }
-  venue=$(curl --silent --fail "$api/venues?q=Five%20Arena&cityId=tangier" | first)
-  # One that the player of these pictures has not joined, so they show the button.
-  game=$(curl --silent --fail "$api/games?cityId=tangier" |
-    python3 -c 'import json, sys; print(next(g["id"] for g in json.load(sys.stdin)["items"] if "Merkala" in g["title"]))')
-  token=$(curl --silent --fail "$api/auth/login" --json \
-    '{"email":"yassine@moulballon.test","password":"demo-password"}' |
-    python3 -c 'import json, sys; print(json.load(sys.stdin)["accessToken"])')
-  group=$(curl --silent --fail "$api/me/groups" --header "Authorization: Bearer $token" | first)
-  for language in en:English fr:Français es:Español ar:العربية; do
-    walk "site-${language%%:*}" ../../mobile/walkthrough/site.yaml --env GAME="$game" \
-      --env VENUE="$venue" --env GROUP="$group" --env FOLDER="${language%%:*}" \
-      --env LANGUAGE="${language#*:}" || failed=1
-    tablet "${language%%:*}"
-    # Maestro keeps them deep inside its debug folder.
-    find "debug-site-${language%%:*}" "debug-tablet-${language%%:*}" \( -name 'phone-*.png' -o -name 'tablet-*.png' \) \
-      -exec mv {} "${language%%:*}/" \;
-  done
-  cd ..
 fi
 # Why the app closed, if it did.
 if [ "$(uname)" = Linux ]; then

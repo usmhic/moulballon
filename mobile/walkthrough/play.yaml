@@ -6,6 +6,12 @@ name: Play
     clearState: true
     clearKeychain: true
 - extendedWaitUntil:
+    visible: 'What brings you here.*'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 00-welcome
+- tapOn: 'Play'
+- extendedWaitUntil:
     visible: '.*Match du soir à Malabata.*'
     timeout: 120000
 - waitForAnimationToEnd
@@ -26,21 +32,10 @@ name: Play
 - inputText: 'demo-password'
 - takeScreenshot: 03-sign-in
 - pressKey: Enter
-# The iPhone may offer to keep the password, a moment later. Starting again takes the window away.
-- extendedWaitUntil:
-    visible: 'Join the game|Not Now'
-    timeout: 120000
 - runFlow:
-    when:
-      platform: iOS
-    commands:
-      - extendedWaitUntil:
-          visible: 'Not Now'
-          timeout: 20000
-          optional: true
-      - tapOn:
-          text: 'Not Now'
-          optional: true
+    file: signed-in.yaml
+    env:
+      NEXT: 'Join the game'
 - tapOn: 'Join the game'
 - extendedWaitUntil:
     visible: '.*See you on the pitch.*'

@@ -3,7 +3,14 @@ import type { Locale } from '#lib/i18n/translate.js';
 /** What only the app says. Everything else comes from the web app's texts (web/src/lib/i18n). */
 const fr = {
   account: 'Mon compte',
-  ownerSite: 'Gérer mes complexes sur le site',
+  whatBrings: 'Qu’est-ce qui t’amène ?',
+  changeLater: 'Tu pourras changer à tout moment dans ton compte.',
+  haveAccount: 'J’ai déjà un compte',
+  toPlaying: 'Passer côté joueur',
+  toOwning: 'Passer à mes complexes',
+  adminOnWeb: 'Sur le site web, depuis un navigateur.',
+  sameEveryDay: 'Mettre ces horaires tous les jours',
+  didTheyCome: 'Sont-ils venus jouer ?',
   locationDenied:
     'Moul Ballon n’a pas accès à ta position. Tu peux l’autoriser dans les réglages du téléphone.',
   locationFailed: 'Ta position est introuvable pour le moment.',
@@ -24,7 +31,14 @@ export type AppMessages = typeof fr;
 
 const en: AppMessages = {
   account: 'My account',
-  ownerSite: 'Manage my venues on the website',
+  whatBrings: 'What brings you here?',
+  changeLater: 'You can change this at any time in your account.',
+  haveAccount: 'I already have an account',
+  toPlaying: 'Switch to playing',
+  toOwning: 'Switch to my venues',
+  adminOnWeb: 'On the website, in a browser.',
+  sameEveryDay: 'Use these hours every day',
+  didTheyCome: 'Did they come to play?',
   locationDenied: 'Moul Ballon cannot see where you are. You can allow it in the phone’s settings.',
   locationFailed: 'Your position could not be found right now.',
   openSettings: 'Open settings',
@@ -42,7 +56,14 @@ const en: AppMessages = {
 
 const es: AppMessages = {
   account: 'Mi cuenta',
-  ownerSite: 'Gestionar mis complejos en la web',
+  whatBrings: '¿Qué te trae por aquí?',
+  changeLater: 'Puedes cambiarlo cuando quieras en tu cuenta.',
+  haveAccount: 'Ya tengo una cuenta',
+  toPlaying: 'Cambiar a jugar',
+  toOwning: 'Cambiar a mis complejos',
+  adminOnWeb: 'En la web, desde un navegador.',
+  sameEveryDay: 'Usar este horario todos los días',
+  didTheyCome: '¿Vinieron a jugar?',
   locationDenied:
     'Moul Ballon no puede ver dónde estás. Puedes permitirlo en los ajustes del teléfono.',
   locationFailed: 'Ahora mismo no se puede encontrar tu posición.',
@@ -61,7 +82,14 @@ const es: AppMessages = {
 
 const ar: AppMessages = {
   account: 'حسابي',
-  ownerSite: 'إدارة ملاعبي على الموقع',
+  whatBrings: 'ما الذي أتى بك إلى هنا؟',
+  changeLater: 'يمكنك تغيير ذلك في أي وقت من حسابك.',
+  haveAccount: 'لدي حساب بالفعل',
+  toPlaying: 'الانتقال إلى اللعب',
+  toOwning: 'الانتقال إلى ملاعبي',
+  adminOnWeb: 'على الموقع، من المتصفح.',
+  sameEveryDay: 'اعتماد هذه المواعيد كل يوم',
+  didTheyCome: 'هل حضروا للعب؟',
   locationDenied: 'لا يستطيع مول البالون معرفة موقعك. يمكنك السماح بذلك في إعدادات الهاتف.',
   locationFailed: 'تعذّر تحديد موقعك الآن.',
   openSettings: 'فتح الإعدادات',

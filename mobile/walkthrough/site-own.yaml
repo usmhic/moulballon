@@ -1,0 +1,26 @@
+# The website's phone of a venue owner, once per language. Runs after own.yaml, which leaves one signed
+# in. LANGUAGE and FOLDER as in site.yaml.
+appId: ma.moulballon.app
+name: The website's pictures of a venue
+---
+- launchApp
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      true: ${FOLDER != 'en'}
+    commands:
+      - openLink: 'moulballon:///owner/account'
+      - scrollUntilVisible:
+          element: '.*: (English|Français|Español|العربية)'
+          centerElement: true
+          timeout: 120000
+      - tapOn: '.*: (English|Français|Español|العربية)'
+      - waitForAnimationToEnd
+      - tapOn: ${LANGUAGE}
+      - waitForAnimationToEnd
+- launchApp
+- extendedWaitUntil:
+    visible: '.*(Salma Idrissi|Nora Alaoui).*'
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: ${FOLDER}/phone-own

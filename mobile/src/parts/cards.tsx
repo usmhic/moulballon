@@ -275,7 +275,8 @@ export function DayTile({ iso }: { iso: string }) {
   );
 }
 
-export function BookingCard({ booking }: { booking: Booking }) {
+/** `asOwner` says who comes, where the player reads where to go. */
+export function BookingCard({ booking, asOwner }: { booking: Booking; asOwner?: boolean }) {
   const { locale } = useApp();
   const { styles } = useUi();
   return (
@@ -286,14 +287,21 @@ export function BookingCard({ booking }: { booking: Booking }) {
       <DayTile iso={booking.startsAt} />
       <View style={{ flex: 1, gap: 4 }}>
         <Text style={styles.h3} numberOfLines={1}>
-          {booking.venueName}
+          {asOwner ? booking.bookerName : booking.venueName}
         </Text>
         <Text style={styles.muted}>
           {weekdayOf(booking.startsAt, locale)} · {time(booking.startsAt, locale)} –{' '}
           {time(booking.endsAt, locale)}
         </Text>
         <Text style={styles.muted}>
-          {booking.pitchName} · {booking.pitchFormat} · {money(booking.priceCents, locale)}
+          {[
+            asOwner && booking.venueName,
+            booking.pitchName,
+            !asOwner && booking.pitchFormat,
+            money(booking.priceCents, locale),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </Text>
         <View style={{ flexDirection: 'row', marginTop: 4 }}>
           <BookingTag status={booking.status} />

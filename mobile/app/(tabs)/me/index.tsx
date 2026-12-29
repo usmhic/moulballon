@@ -1,45 +1,17 @@
 import { router } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
-import { useCallback } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { type ComponentProps, useCallback } from 'react';
+import { Text, View } from 'react-native';
 import type { User } from '#lib/api/types.js';
-import { type Locale, localeNames, locales } from '#lib/i18n/translate.js';
 import { api, ask } from '@/api';
-import { webUrl } from '@/device/links';
+import { AccountRows, Language } from '@/parts/account-rows';
 import { Avatar, BookingCard, GameCard } from '@/parts/cards';
 import { useApp } from '@/state/app-state';
 import { useLoad } from '@/state/use-load';
-import {
-  Button,
-  LoadFailed,
-  Logo,
-  Page,
-  Refresh,
-  Row,
-  Rows,
-  Section,
-  Select,
-  Stats,
-  useUi,
-} from '@/ui';
+import { Button, LoadFailed, Logo, Page, Refresh, Row, Rows, Section, Stats, useUi } from '@/ui';
 
 export default function Me() {
   const { user } = useApp();
   return user ? <Player key={user.id} user={user} /> : <Visitor />;
-}
-
-function Language() {
-  const { t, locale, setLocale } = useApp();
-  return (
-    <Section>
-      <Select<Locale>
-        label={t('nav.language')}
-        options={locales.map((value) => ({ value, label: localeNames[value] }))}
-        value={locale}
-        onChange={setLocale}
-      />
-    </Section>
-  );
 }
 
 function Visitor() {
@@ -65,13 +37,20 @@ function Visitor() {
         title={t('nav.register')}
         onPress={() => router.push({ pathname: '/login', params: { mode: 'register' } })}
       />
+      <Rows>
+        <Row
+          icon="pitch"
+          title={t('home.owners.cta')}
+          onPress={() => router.push('/owner/start')}
+        />
+      </Rows>
       <Language />
     </Page>
   );
 }
 
 function Player({ user }: { user: User }) {
-  const { t, app, unread, signOut } = useApp();
+  const { t, app, unread, setMode } = useApp();
   const { styles } = useUi();
   const load = useCallback(async () => {
     const [profile, games, bookings, connections] = await Promise.all([
@@ -88,12 +67,16 @@ function Player({ user }: { user: User }) {
     };
   }, [user.id]);
   const { data, error, refreshing, refresh, reload } = useLoad(load);
-
-  const confirmSignOut = () =>
-    Alert.alert(t('nav.logout'), user.email, [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('nav.logout'), style: 'destructive', onPress: () => void signOut() },
-    ]);
+  /** What else the account is for. */
+  const others: Record<User['role'], ComponentProps<typeof AccountRows>['change']> = {
+    player: {
+      icon: 'pitch',
+      title: t('home.owners.cta'),
+      onPress: () => router.push('/owner/start'),
+    },
+    owner: { icon: 'swap', title: app.toOwning, onPress: () => setMode('own') },
+    admin: { icon: 'info', title: t('admin.title'), note: app.adminOnWeb },
+  };
 
   return (
     <Page refreshControl={<Refresh refreshing={refreshing} onRefresh={refresh} />}>
@@ -164,36 +147,15 @@ function Player({ user }: { user: User }) {
         />
         <Row icon="search" title={t('players.title')} onPress={() => router.push('/players')} />
       </Rows>
-      <Rows>
-        <Row
-          icon="person"
-          title={t('player.editProfile')}
-          note={
-            user.positions.length === 0 || !user.bio || !user.avatarUrl
-              ? t('me.completeProfile')
-              : undefined
-          }
-          onPress={() => router.push('/settings')}
-        />
-        <Row icon="lock" title={app.account} onPress={() => router.push('/account')} />
-        {user.role === 'player' ? null : (
-          <Row
-            icon="venue"
-            title={app.ownerSite}
-            onPress={() => void WebBrowser.openBrowserAsync(webUrl('/owner'))}
-          />
-        )}
-      </Rows>
-      <Language />
-      <Rows>
-        <Row
-          icon="signOut"
-          danger
-          title={t('nav.logout')}
-          note={user.email}
-          onPress={confirmSignOut}
-        />
-      </Rows>
+      <AccountRows
+        user={user}
+        profileNote={
+          user.positions.length === 0 || !user.bio || !user.avatarUrl
+            ? t('me.completeProfile')
+            : undefined
+        }
+        change={others[user.role]}
+      />
     </Page>
   );
 }

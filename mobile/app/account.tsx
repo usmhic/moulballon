@@ -12,7 +12,7 @@ export default function AccountPage() {
 }
 
 function Account() {
-  const { t, signOut } = useApp();
+  const { t, home, signOut } = useApp();
   const { styles } = useUi();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -84,7 +84,9 @@ function Account() {
               void removal.run(async () => {
                 await ask(api.DELETE('/v1/me', { body: { password } }));
                 await signOut();
-                router.dismissAll();
+                // The pages of an owner are gone with the account.
+                if (home === '(tabs)') router.dismissAll();
+                else router.dismissTo('/');
               })
             }
           />

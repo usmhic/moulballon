@@ -11,17 +11,23 @@ import { Button, Field, FormPage, Logo, Page, Problem, Segments, Select, useUi }
 type Mode = 'login' | 'register';
 const ROLES = ['player', 'owner'] as const;
 
+/**
+ * `mode=register` starts with a new account, and `role=owner` with one for a venue. `stay=1` comes
+ * back to where they were, instead of opening the pages that go with the account.
+ */
 export default function Login() {
-  const { mode: first } = useLocalSearchParams<{ mode?: string }>();
-  const { t, locale, signIn } = useApp();
+  const params = useLocalSearchParams<{ mode?: string; role?: string; stay?: string }>();
+  const { t, locale, signIn, home } = useApp();
   const { styles } = useUi();
   const { cities } = useOptions();
-  const [mode, setMode] = useState<Mode>(first === 'register' ? 'register' : 'login');
+  const [mode, setMode] = useState<Mode>(params.mode === 'register' ? 'register' : 'login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [cityId, setCityId] = useState(DEFAULT_CITY_ID);
-  const [role, setRole] = useState<(typeof ROLES)[number]>('player');
+  const [role, setRole] = useState<(typeof ROLES)[number]>(
+    params.role === 'owner' ? 'owner' : 'player',
+  );
   const emailField = useRef<ComponentRef<typeof TextInput>>(null);
   const passwordField = useRef<ComponentRef<typeof TextInput>>(null);
   const { busy, error, run } = useAction();
@@ -41,8 +47,10 @@ export default function Login() {
             })
           : api.POST('/v1/auth/login', { body: who }),
       );
-      await signIn(tokens);
-      router.back();
+      const next = await signIn(tokens, { stay: Boolean(params.stay) });
+      // Another kind of account has other pages, so there is nothing to go back to.
+      if (next === home) router.back();
+      else router.dismissTo('/');
     });
   };
 

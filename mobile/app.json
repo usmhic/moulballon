@@ -54,7 +54,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Moul Ballon shows the games and pitches near you, and the place of a game you organise.",
+          "locationWhenInUsePermission": "Moul Ballon shows the games and pitches near you, and the place of a game you organise or of your venue.",
           "locationAlwaysPermission": false,
           "locationAlwaysAndWhenInUsePermission": false
         }
@@ -62,7 +62,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Moul Ballon opens your photos so you can choose a profile picture.",
+          "photosPermission": "Moul Ballon opens your photos so you can choose a profile picture, or photos of your venue.",
           "cameraPermission": false,
           "microphonePermission": false
         }

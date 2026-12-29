@@ -208,6 +208,8 @@ for light and dark, titles use Archivo or Cairo like the website, and text uses 
   green when the phone is dark. `pnpm --dir mobile icons` draws them all from `brand/`.
 - **Logo.** The full name is used where the app introduces itself, in Latin or Arabic letters, light or
   dark. The ball alone is for icons.
+- **First question.** The app opens on two large cards: play, or manage a venue. A new owner then sees
+  five numbered steps up to a published venue; the orange one is next, green ones are done.
 - **Sizes.** Pages are at most 640 points wide and centred; lists show one, two or three cards side by
   side. Everything turns with the phone, clear of the notch.
 

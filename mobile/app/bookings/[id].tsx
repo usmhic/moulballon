@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Linking, Text, View } from 'react-native';
+import { cancellableByVenue } from '#lib/bookings.js';
 import { dateTime, longDate, money, time } from '#lib/format.js';
 import { api, ask } from '@/api';
 import { BookingTag } from '@/parts/cards';
@@ -28,7 +29,7 @@ const CANCEL_BEFORE = 2 * 3_600_000;
 
 export default function BookingPage() {
   const { id, payment } = useLocalSearchParams<{ id: string; payment?: string }>();
-  const { t, locale, user, meta } = useApp();
+  const { t, app, locale, user, meta } = useApp();
   const { styles } = useUi();
   const [latest, setLatest] = useState<PaymentOutcome>();
   const outcome = latest ?? (payment as PaymentOutcome | 'created' | undefined);
@@ -43,9 +44,10 @@ export default function BookingPage() {
   const mine = user?.id === b.bookerId;
   const now = Date.now();
   const upcoming = Date.parse(b.startsAt) > now;
-  const active = b.status === 'confirmed' || b.status === 'pending_payment';
   const cancellable =
-    active && (mine ? Date.parse(b.startsAt) - CANCEL_BEFORE > now : Date.parse(b.endsAt) > now);
+    cancellableByVenue(b) && (!mine || Date.parse(b.startsAt) - CANCEL_BEFORE > now);
+  // The venue says afterwards whether they came.
+  const askable = !mine && b.status === 'confirmed' && !upcoming;
   const payable =
     mine &&
     b.status === 'pending_payment' &&
@@ -56,6 +58,17 @@ export default function BookingPage() {
     void action.run(async () => {
       setLatest(await pay(b.id));
       await reload();
+    });
+  const mark = (status: 'completed' | 'no_show') =>
+    void action.run(async () => {
+      setData(
+        await ask(
+          api.POST('/v1/owner/bookings/{id}/status', {
+            params: { path: { id } },
+            body: { status },
+          }),
+        ),
+      );
     });
   const cancel = () =>
     Alert.alert(t('booking.cancel'), `${b.venueName}\n${dateTime(b.startsAt, locale)}`, [
@@ -149,6 +162,26 @@ export default function BookingPage() {
         ) : null}
       </Rows>
 
+      {askable ? (
+        <Section title={app.didTheyCome}>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Button
+              style={{ flex: 1 }}
+              icon="check"
+              title={t('owner.markCompleted')}
+              busy={action.busy}
+              onPress={() => mark('completed')}
+            />
+            <Button
+              style={{ flex: 1 }}
+              variant="danger"
+              title={t('owner.markNoShow')}
+              busy={action.busy}
+              onPress={() => mark('no_show')}
+            />
+          </View>
+        </Section>
+      ) : null}
       {mine && b.status === 'confirmed' && upcoming ? (
         <Button
           icon="ball"
@@ -164,7 +197,9 @@ export default function BookingPage() {
             busy={action.busy}
             onPress={cancel}
           />
-          <Text style={[styles.muted, { textAlign: 'center' }]}>{t('booking.cancelPolicy')}</Text>
+          {mine ? (
+            <Text style={[styles.muted, { textAlign: 'center' }]}>{t('booking.cancelPolicy')}</Text>
+          ) : null}
         </>
       ) : null}
     </Page>

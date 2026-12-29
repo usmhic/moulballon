@@ -1,13 +1,13 @@
 import * as ImagePicker from 'expo-image-picker';
 
 /**
- * Lets the player choose a square photo and makes it small enough to send. The system's own picker
- * needs no permission. Undefined when they changed their mind.
+ * Lets someone choose a photo, cut to a square for a profile, and makes it small enough to send. The
+ * system's own picker needs no permission. Undefined when they changed their mind.
  */
-export async function choosePhoto(): Promise<FormData | undefined> {
+export async function choosePhoto({ square = false } = {}): Promise<FormData | undefined> {
   const picked = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
-    allowsEditing: true,
+    allowsEditing: square,
     aspect: [1, 1],
     quality: 0.7,
   });

@@ -1,6 +1,7 @@
 import type { components } from '#lib/api/schema.js';
 import type { Format, GameDetail } from '#lib/api/types.js';
 import { addDays, casablancaToUtc, localDate, localInput } from '#lib/format.js';
+import { toCents } from './money';
 
 export type GameInput = components['schemas']['GameInput'];
 export type GameSkillLevel = components['schemas']['GameSkillLevel'];
@@ -32,16 +33,6 @@ export interface GameDraft {
 
 /** Players on the pitch for a format: "5v5" is ten. */
 export const playersFor = (format: Format): number => Number.parseInt(format, 10) * 2;
-
-/** "150" or "150,50" dirhams, also in Arabic digits, as cents; undefined when it is not an amount. */
-export function toCents(typed: string): number | undefined {
-  const text = typed
-    .trim()
-    .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
-    .replace(/[,٫]/, '.');
-  if (text === '') return 0;
-  return /^\d+(\.\d{1,2})?$/.test(text) ? Math.round(Number(text) * 100) : undefined;
-}
 
 /** Tomorrow at 20:00, when most games are. */
 export const defaultKickOff = (now = new Date()): string => `${addDays(localDate(now), 1)}T20:00`;

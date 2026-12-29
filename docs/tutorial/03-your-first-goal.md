@@ -96,8 +96,8 @@ test` also runs `TestOpenAPIContract`, which keeps the routes and the contract
 in step.
 
 Then see it for real: run `make dev-db`, `make dev-api` and `make dev-web`, sign
-in as `owner@moulballon.test`, open a venue under **Mes complexes** and tick
-**Eau potable**. Open the venue's public page: the new chip is there, and in
+in as `owner@moulballon.test`, open a venue under **Complexes** and tick
+**Eau potable** in its details. Open the venue's public page: the new chip is there, and in
 Arabic too.
 
 ## Step 6: send the pass

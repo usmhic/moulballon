@@ -1,8 +1,9 @@
 # Moul Ballon for iPhone and Android
 
-The players' app: [Expo](https://docs.expo.dev) with expo-router, and the phone's own controls. Players
-find a game, join it or organise one, book and pay for a pitch, and keep up with their groups. Venue
-owners and administrators manage their pages on the website, which the app opens for them.
+The app of players and venue owners: [Expo](https://docs.expo.dev) with expo-router, and the phone's own
+controls. Players find a game, join it or organise one, book and pay for a pitch, and keep up with their
+groups. Owners see their day and their bookings, say who came, and set up their venues: details, pitches,
+hours, photos and closures. Administrators work on the website only.
 
 ## Run it
 
@@ -32,13 +33,15 @@ make dev-mobile                      # then open it in a simulator or on a phone
 
 ```text
 app/                  screens, one file per route; the addresses are the website's
-  (tabs)/               games, pitches, groups and me, each with its own native header
+  welcome.tsx           the first question: play, or manage a venue
+  (tabs)/               the player's side: games, pitches, groups and me, each with its own native header
+  owner/                the owner's side: (tabs) with the day, bookings, venues and me, then venues/
   games/, venues/, bookings/, groups/, players/, invite/
   login.tsx, forgot.tsx, settings.tsx, account.tsx, notifications.tsx, connections.tsx
 src/                  each folder only uses the ones below it, which ESLint checks
-  parts/                football: cards, forms, the slot picker
+  parts/                football: cards, forms, the slot picker, a venue's first steps
   ui/                   building blocks and the brand: `Page`, `CardList`, `Button`, `useUi()`, `theme.ts`
-  state/                `useApp()` (language, player, cities), `useLoad()`, `useAction()`, booking and paying
+  state/                `useApp()` (language, account, side, cities), `useLoad()`, `useAction()`, booking and paying
   api/                  typed API client, its address, and the sign-in kept in the phone's keystore
   device/               the phone's own features: photos, position, sharing, haptics
   domain/               plain rules without React: times, slots, form rules, layout, the app's own texts
@@ -52,6 +55,9 @@ reaches both. Only import files there that use neither Svelte nor `$app`.
 
 ## Good to know
 
+- **Two sides:** `home` in `useApp()` says which pages the app opens on: the first question, the player's
+  or the owner's. `app/_layout.tsx` only lets the pages of that side open. `setMode()` changes sides, and
+  after signing in, `router.dismissTo('/')` leads to whichever is right.
 - **Times** are Moroccan everywhere, whatever the phone says. Pickers work with
   `YYYY-MM-DDTHH:MM` text; `casablancaToUtc` turns it into an instant.
 - **Sign-in:** the API's refresh tokens work once, so requests that need a new token share one refresh
@@ -89,6 +95,6 @@ Use what the phone already has before drawing something new:
 
 `.github/workflows/mobile-native.yml` builds the app and uses it on an iPhone simulator and an Android
 emulator, following the steps in `walkthrough/`: join a game, book and pay for a pitch, organise a game
-on it, switch to Arabic, then look around on a small phone and on a tablet, upright and on its side, in the
+on it, switch to Arabic, run a venue as its owner, then look around on a small phone and on a tablet, upright and on its side, in the
 dark. When a screen or a text in them changes, change them too. The pictures are in
 the run's artifacts, and in small at the end of each job's log.

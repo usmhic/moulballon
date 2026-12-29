@@ -1,7 +1,7 @@
 {
   "ios": {
-    "NSLocationWhenInUseUsageDescription": "Moul Ballon shows the games and pitches near you, and the place of a game you organise.",
-    "NSPhotoLibraryUsageDescription": "Moul Ballon opens your photos so you can choose a profile picture.",
+    "NSLocationWhenInUseUsageDescription": "Moul Ballon shows the games and pitches near you, and the place of a game you organise or of your venue.",
+    "NSPhotoLibraryUsageDescription": "Moul Ballon opens your photos so you can choose a profile picture, or photos of your venue.",
     "CFBundleDisplayName": "Moul Ballon"
   },
   "android": {

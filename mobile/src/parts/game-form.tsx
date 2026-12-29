@@ -11,9 +11,9 @@ import {
   type Source,
   type Visibility,
   playersFor,
-  toCents,
   toInput,
 } from '@/domain/game-draft';
+import { toCents } from '@/domain/money';
 import { useApp } from '@/state/app-state';
 import { MINUTES, useOptions } from '@/state/options';
 import { useAction } from '@/state/use-action';

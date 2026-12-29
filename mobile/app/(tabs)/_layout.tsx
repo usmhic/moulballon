@@ -1,27 +1,13 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useApp } from '@/state/app-state';
-import { useUi } from '@/ui';
+import { useTabBar } from '@/ui';
 
-/** The system's own tab bar: Liquid Glass on iOS 26, Material on Android. */
+/** The app of someone who plays. */
 export default function TabsLayout() {
   const { t, unread } = useApp();
-  const { colors, brand, rtl } = useUi();
+  const tabBar = useTabBar();
   return (
-    <NativeTabs
-      tintColor={colors.pitch}
-      badgeBackgroundColor={brand.bib}
-      badgeTextColor={brand.night}
-      minimizeBehavior="onScrollDown"
-      // The iPhone would follow its own language here, not the one chosen in the app.
-      unstable_nativeProps={{ direction: rtl ? 'rtl' : 'ltr' }}
-      {...(process.env.EXPO_OS === 'android' && {
-        labelVisibilityMode: 'labeled',
-        backgroundColor: colors.surface,
-        indicatorColor: colors.soft,
-        iconColor: { default: colors.muted, selected: colors.pitch },
-        labelStyle: { default: { color: colors.muted }, selected: { color: colors.pitch } },
-      })}
-    >
+    <NativeTabs {...tabBar}>
       <NativeTabs.Trigger name="(games)">
         <NativeTabs.Trigger.Label>{t('nav.games')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon

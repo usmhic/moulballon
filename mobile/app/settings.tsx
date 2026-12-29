@@ -3,8 +3,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import type { SkillLevel, User } from '#lib/api/types.js';
 import { DEFAULT_CITY_ID } from '#lib/cities.js';
-import { api, ask, fieldError, session } from '@/api';
-import { haptics } from '@/device/haptics';
+import { api, ask, fieldError, photoBody, session } from '@/api';
 import { choosePhoto } from '@/device/photo';
 import { Avatar } from '@/parts/cards';
 import { useApp } from '@/state/app-state';
@@ -12,6 +11,7 @@ import { FEET, POSITIONS, useOptions } from '@/state/options';
 import { useAction } from '@/state/use-action';
 import {
   Button,
+  Checks,
   Field,
   FormPage,
   Page,
@@ -20,7 +20,6 @@ import {
   Select,
   SignInFirst,
   Stepper,
-  Touch,
   useUi,
 } from '@/ui';
 
@@ -31,7 +30,7 @@ export default function Settings() {
 
 function Profile({ user }: { user: User }) {
   const { t } = useApp();
-  const { colors, styles, brand } = useUi();
+  const { styles } = useUi();
   const options = useOptions();
   const [name, setName] = useState(user.displayName);
   const [phone, setPhone] = useState(user.phone ?? '');
@@ -46,16 +45,9 @@ function Profile({ user }: { user: User }) {
 
   const changePhoto = () =>
     void photo.run(async () => {
-      const body = await choosePhoto();
+      const body = await choosePhoto({ square: true });
       if (!body) return;
-      const me = await ask(
-        api.POST('/v1/me/avatar', {
-          body: body as never,
-          // Already a form: the phone adds the boundary to its content type.
-          bodySerializer: (form: unknown) => form as BodyInit,
-        }),
-      );
-      await session.setUser(me);
+      await session.setUser(await ask(api.POST('/v1/me/avatar', photoBody(body))));
     });
   const save = () =>
     void saving.run(async () => {
@@ -132,37 +124,12 @@ function Profile({ user }: { user: User }) {
           />
         </Section>
         <Section>
-          <View>
-            <Text style={styles.label}>{t('profile.positions')}</Text>
-            <View style={styles.wrap}>
-              {POSITIONS.map((position) => {
-                const selected = positions.includes(position);
-                return (
-                  <Touch
-                    key={position}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: selected }}
-                    onPress={() => {
-                      haptics.select();
-                      setPositions(
-                        selected
-                          ? positions.filter((p) => p !== position)
-                          : [...positions, position],
-                      );
-                    }}
-                    style={[
-                      styles.chip,
-                      { backgroundColor: selected ? colors.pitchFill : colors.soft },
-                    ]}
-                  >
-                    <Text style={{ color: selected ? brand.white : colors.ink, fontSize: 15 }}>
-                      {t(`position.${position}`)}
-                    </Text>
-                  </Touch>
-                );
-              })}
-            </View>
-          </View>
+          <Checks
+            label={t('profile.positions')}
+            options={POSITIONS.map((value) => ({ value, label: t(`position.${value}`) }))}
+            value={positions}
+            onChange={setPositions}
+          />
           <Select
             label={t('profile.skillLevel')}
             options={options.levels}

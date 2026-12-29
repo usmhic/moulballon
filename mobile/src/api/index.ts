@@ -45,6 +45,12 @@ export const api = createClient<paths>({
   fetch: (request) => session.fetch(request as unknown as PlainRequest),
 });
 
+/** The body of a request with a photo: already a form, so the phone adds the boundary to its type. */
+export const photoBody = (form: FormData) => ({
+  body: form as never,
+  bodySerializer: (body: unknown) => body as BodyInit,
+});
+
 /** The API said no, or did not answer at all (`offline`). */
 export class ApiFailure extends Error {
   constructor(

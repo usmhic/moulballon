@@ -13,7 +13,7 @@ import { useScreenOptions } from '@/ui/screen-options';
 void SplashScreen.preventAutoHideAsync();
 
 function Screens() {
-  const { ready, t, app } = useApp();
+  const { ready, t, app, home } = useApp();
   const { colors, isDark, rtl } = useUi();
   const screenOptions = useScreenOptions();
   const [fontsReady, fontsFailed] = useFonts({ Archivo_800ExtraBold, Cairo_800ExtraBold });
@@ -40,7 +40,39 @@ function Screens() {
         }}
       >
         <Stack screenOptions={screenOptions}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('app.name') }} />
+          {/* One of these three is where the app opens. Changing `home` puts the next in its place. */}
+          <Stack.Protected guard={home === '(tabs)'} redirectTo={home}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('app.name') }} />
+          </Stack.Protected>
+          <Stack.Protected guard={home === 'welcome'} redirectTo={home}>
+            <Stack.Screen name="welcome" options={{ headerShown: false }} />
+          </Stack.Protected>
+          <Stack.Protected guard={home === 'owner/(tabs)'} redirectTo={home}>
+            <Stack.Screen
+              name="owner/(tabs)"
+              options={{ headerShown: false, title: t('owner.title') }}
+            />
+            <Stack.Screen name="owner/venues/new" options={{ title: t('owner.addVenue') }} />
+            <Stack.Screen name="owner/venues/[id]/index" options={{ title: '' }} />
+            <Stack.Screen
+              name="owner/venues/[id]/details"
+              options={{ title: t('owner.tab.details') }}
+            />
+            <Stack.Screen name="owner/venues/[id]/pitches/[pitch]" options={{ title: '' }} />
+            <Stack.Screen
+              name="owner/venues/[id]/hours"
+              options={{ title: t('owner.tab.hours') }}
+            />
+            <Stack.Screen
+              name="owner/venues/[id]/photos"
+              options={{ title: t('owner.tab.photos') }}
+            />
+            <Stack.Screen
+              name="owner/venues/[id]/closures"
+              options={{ title: t('owner.tab.closures') }}
+            />
+          </Stack.Protected>
+          <Stack.Screen name="owner/start" options={{ title: t('home.owners.cta') }} />
           <Stack.Screen name="games/[id]/index" options={{ title: '' }} />
           <Stack.Screen name="games/[id]/edit" options={{ title: t('game.edit') }} />
           <Stack.Screen

@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  type GameDraft,
-  defaultKickOff,
-  playersFor,
-  toCents,
-  toChanges,
-  toInput,
-} from './game-draft';
+import { type GameDraft, defaultKickOff, playersFor, toChanges, toInput } from './game-draft';
 
 const centre = { lat: 33.57, lng: -7.59 };
 const draft: GameDraft = {
@@ -25,20 +18,6 @@ const draft: GameDraft = {
   visibility: 'public',
   groupId: 'g1',
 };
-
-describe('toCents', () => {
-  it.each([
-    ['', 0],
-    ['30', 3000],
-    ['30,5', 3050],
-    [' 150.50 ', 15050],
-    ['٣٠٫٥', 3050],
-  ])('reads %j as %i cents', (typed, cents) => expect(toCents(typed)).toBe(cents));
-
-  it.each(['abc', '-5', '1.234', '1,2,3'])('refuses %j', (typed) =>
-    expect(toCents(typed)).toBeUndefined(),
-  );
-});
 
 describe('toInput', () => {
   it('sends the place and the time of a game somewhere else', () => {

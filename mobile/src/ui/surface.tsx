@@ -171,8 +171,8 @@ export function Rows({ title, children }: { title?: string; children: ReactNode 
   );
 }
 
-/** One picture-sized number with what it counts. */
-export function Stats({ items }: { items: { value: number; label: string }[] }) {
+/** Numbers side by side, each with what it counts. */
+export function Stats({ items }: { items: { value: number | string; label: string }[] }) {
   const { colors, styles } = useUi();
   return (
     <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -190,7 +190,9 @@ export function Stats({ items }: { items: { value: number; label: string }[] }) 
             paddingHorizontal: 4,
           }}
         >
-          <Text style={styles.number}>{value}</Text>
+          <Text style={styles.number} numberOfLines={1} adjustsFontSizeToFit>
+            {value}
+          </Text>
           <Text
             numberOfLines={label.includes(' ') ? 2 : 1}
             adjustsFontSizeToFit
