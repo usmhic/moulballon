@@ -1,5 +1,13 @@
 /* Moul Ballon: pitch green, bib orange, Archivo for text. The same values as web/src/app.css.
    Titles are in condensed capitals (Big Shoulders, and Lalezar in Arabic). */
+/* Big Shoulders keeps the shapes of its text size everywhere, not tighter ones as it grows.
+   Important, because every `font` shorthand sets this back to normal. */
+*,
+::before,
+::after {
+  font-variation-settings: 'opsz' 14 !important;
+}
+
 :root {
   --bg: #fff;
   --soft: #eef7f0;

@@ -12,7 +12,7 @@ export default {
     icon: 'brand/icon.svg',
   },
   fonts: [
-    '@fontsource-variable/big-shoulders/index.css',
+    '@fontsource-variable/big-shoulders/opsz.css',
     '@fontsource/lalezar/index.css',
     '@fontsource-variable/archivo/index.css',
     '@fontsource-variable/cairo/index.css',
