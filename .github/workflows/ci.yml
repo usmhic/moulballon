@@ -35,12 +35,12 @@ jobs:
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm --dir web install --frozen-lockfile
       - name: golangci-lint (API)
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v10
         with:
           version: ${{ env.GOLANGCI_LINT_VERSION }}
           working-directory: api
       - name: golangci-lint (push gateway example)
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v10
         with:
           version: ${{ env.GOLANGCI_LINT_VERSION }}
           working-directory: examples/push-gateway
