@@ -16,8 +16,13 @@ const DEMO_EMAIL = process.env.DEMO_EMAIL ?? 'yassine@moulballon.test';
 const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? 'demo-password';
 const CITY = process.env.CITY ?? 'casablanca';
 
-/** Calls the API and returns the parsed JSON body (or null for 204). */
-async function api(method, path, { token, body, query } = {}) {
+const sleep = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
+
+/**
+ * Calls the API and returns the parsed JSON body (or null for 204). Signing up and in is limited
+ * per address: when the API answers 429, it waits as long as `Retry-After` says and tries once more.
+ */
+async function api(method, path, { token, body, query, retry = true } = {}) {
   const url = new URL(API_URL + path);
   for (const [k, v] of Object.entries(query ?? {})) url.searchParams.set(k, String(v));
   const res = await fetch(url, {
@@ -30,6 +35,12 @@ async function api(method, path, { token, body, query } = {}) {
     },
     body: body ? JSON.stringify(body) : undefined,
   });
+  if (res.status === 429 && retry) {
+    const seconds = Number(res.headers.get('Retry-After')) || 60;
+    console.log(`Too many requests: waiting ${seconds} s, as the API asks.`);
+    await sleep(seconds);
+    return api(method, path, { token, body, query, retry: false });
+  }
   const data = res.status === 204 ? null : await res.json();
   if (!res.ok) {
     // Errors look like {"error": {"code": "...", "message": "..."}}.

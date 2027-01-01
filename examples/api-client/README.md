@@ -36,4 +36,5 @@ The demo accounts only exist when the API runs with `APP_ENV=development` or
 | `CITY`          | `casablanca`              | City to browse and sign up in                |
 
 Each run creates a new player. Sign-up and sign-in are rate limited per
-address (10 at once, then 10 a minute), so pause between many quick runs.
+address (10 at once, then 10 a minute). When the API answers `429`, the script
+waits as long as the `Retry-After` header says, then tries once more.
