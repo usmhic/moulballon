@@ -45,6 +45,7 @@ export default {
         ['mobile', 'mobile/README.md'],
         ['configuration', 'docs/configuration.md'],
         ['deployment', 'docs/deployment.md'],
+        ['administration', 'docs/administration.md'],
       ],
     },
     {

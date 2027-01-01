@@ -343,6 +343,10 @@ export default {
     mobile: ['Phone app', 'The iPhone and Android app: how to run it and how it is built'],
     configuration: ['Configuration', 'Every setting, its default and when you need it'],
     deployment: ['Deployment', 'Put it online with HTTPS, backups and updates'],
+    administration: [
+      'Running the platform',
+      'The admin panel, page by page, and what each decision does',
+    ],
     api: ['Using the API', 'Sign in, paginate, handle errors'],
     payments: ['Payments', 'Cash, the sandbox and CMI'],
     'push-notifications': ['Push notifications', 'The webhook, its signature and retries'],

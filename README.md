@@ -67,7 +67,7 @@ and a player's profile) are in the [screenshot gallery](docs/design.md#screensho
 - **Administration:** a panel on the website with the figures of the last thirty
   days, every account, venue, booking, game and group, refunds to make, cities,
   and a log of what each admin did. Suspending an account signs it out at once
-  and hides what it published.
+  and hides what it published. See [running the platform](docs/administration.md).
 - **Four languages:** French, Arabic (right to left), English and Spanish,
   chosen from the browser and saved per account.
 - **Its own identity:** a logo, a palette of pitch green and training-bib
@@ -189,7 +189,8 @@ built from this repository by [docs/site](docs/site/README.md).
 - [Design](docs/design.md): colours, typography, components, accessibility and screenshots
 - [Scaling and hosting](docs/scaling.md): from one server to many, new cities and countries, hosting, costs and optional services
 - [Configuration](docs/configuration.md): every environment variable
-- [Deployment](docs/deployment.md): images, reverse proxy, database, backups
+- [Deployment](docs/deployment.md): images, HTTPS, database, updates, backups
+- [Running the platform](docs/administration.md): the admin panel, page by page, and what each decision does
 - [Development](docs/development.md): setup, tests, translations, screenshots, the API contract
 - [Phone app](mobile/README.md): run it, how it is built, native controls
 - [API](docs/api.md): authentication, errors and conventions of the REST API

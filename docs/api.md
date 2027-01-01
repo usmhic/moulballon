@@ -80,7 +80,7 @@ page.
 
 The first admin is an account you promote from the command line:
 `docker compose exec api moulballon admin you@example.com`. That admin names the
-others from the panel.
+others from the panel, which [running the platform](administration.md) explains.
 
 ## Suspended accounts
 

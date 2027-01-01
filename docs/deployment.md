@@ -26,8 +26,17 @@ Two images are published to the GitHub Container Registry:
 | `main`         | each merge into `main`   | amd64        |
 | `sha-<commit>` | either of the above      | as above     |
 
-Pin a full version such as `0.1.0` in production, and move to a new one on
+Pin a full version such as `1.2.3` in production, and move to a new one on
 purpose. `main` follows the latest merged code and suits a staging server.
+
+No version has been released yet. Until the first one, use `main` on a test server
+and `sha-<commit>` on a real one: it never moves. Each run of the **Docker images**
+workflow on GitHub lists the tags it published.
+
+GitHub keeps new images private. To let any server download them, the owner of
+the repository opens each image under **Packages** and sets **Package settings →
+Change visibility → Public**. Otherwise, run `docker login ghcr.io` on the server
+first, or build the images there.
 
 Both images run as an unprivileged user, have a health check and carry the
 standard `org.opencontainers.image.*` labels (title, description, source,
@@ -109,6 +118,33 @@ docker compose exec api moulballon admin you@example.com
 
 The admin panel is at `/admin` on the website; everyone else gets a "not found"
 page there. Admins name other admins from the panel, under **Accounts**.
+[Running the platform](administration.md) explains each page.
+
+## Updating
+
+1. Read the [changelog](../CHANGELOG.md) for new settings.
+2. Back up the database, as [below](#backups).
+3. Get the new version: change the tags in `API_IMAGE` and `WEB_IMAGE` and run
+   `docker compose pull api web`, or, when you build on the server, `git pull` and
+   `docker compose build api web`.
+4. Run the command you started it with, such as
+   `docker compose --profile https up -d db api web proxy`. With
+   `MIGRATE_ON_START=true`, the API updates the database before it answers.
+5. Check `/readyz` on the API and `/healthz` on the website.
+
+If something is wrong, put the previous tags back and start again. When the new
+version changed the database, restore the backup too: migrations only go forward.
+
+## What a push to `main` publishes
+
+| What              | Workflow            | When                                                                    |
+| ----------------- | ------------------- | ----------------------------------------------------------------------- |
+| Project website   | `pages.yml`         | the documentation or `docs/site` changed                                |
+| Docker images     | `docker.yml`        | every push; a version tag `vX.Y.Z` publishes a release's images         |
+| Phone app, tested | `mobile-native.yml` | the app changed: built and walked through on both systems, not released |
+
+Each can also be started by hand: **Actions**, the workflow, **Run workflow**. Nothing
+updates a server by itself: that is the step above, when you choose.
 
 ## Database and migrations
 

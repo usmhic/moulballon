@@ -24,6 +24,7 @@ First public release.
 - An admin panel at `/admin`: thirty days of bookings, accounts (suspend, restore,
   name an admin), venues, bookings, refunds to make, games, groups, cities, and a
   log of what each admin did. `moulballon admin <email>` makes the first admin.
+  [A guide](docs/administration.md) says what each decision does.
 - Suspended accounts: signed out at once, told why by e-mail, and hidden from the
   public lists until they are restored.
 - Venue owners have a space of their own at `/owner`, with a menu, a page for their

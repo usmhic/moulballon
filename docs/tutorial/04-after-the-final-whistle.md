@@ -11,6 +11,7 @@ shipped a change with its tests. Here is where to go next.
 | Run it for many players, and pick hosting      | [Scaling and hosting](../scaling.md)                         |
 | Change a setting                               | [Configuration](../configuration.md)                         |
 | Put it on a server                             | [Deployment](../deployment.md)                               |
+| Use the admin panel                            | [Running the platform](../administration.md)                 |
 | Run tests, browser tests, regenerate types     | [Development](../development.md)                             |
 | Call the API from another app                  | [API](../api.md) and `GET /openapi.yaml`                     |
 | Work on card payments or push notifications    | [Payments](../payments.md), [push](../push-notifications.md) |
